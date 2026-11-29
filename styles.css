@@ -670,3 +670,34 @@ body{background:#f5f3ed}
 .saga-testimony p{margin:0 0 .9rem;color:#39352d;line-height:1.5}
 .saga-testimony-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:.7rem;flex-wrap:wrap;margin-top:auto;padding-top:.6rem;border-top:1px solid #e1d6bb;font:.75rem var(--f-type);color:#74684e}
 .saga-testimony-foot a{font:700 .82rem var(--f-body);color:var(--navy);text-decoration:underline;text-underline-offset:3px}
+
+/* V18 — ouverture immersive du booster : saisie, déchirure, cartes en éventail */
+.pack-opening-scene .pk{touch-action:pan-y;cursor:grab;transition:filter .25s,transform .25s;}
+.pack-opening-scene .pk.grabbed{cursor:grabbing;filter:drop-shadow(0 25px 28px rgba(0,0,0,.6)) brightness(1.08);}
+.pack-opening-scene .pk::after{content:"";position:absolute;z-index:8;left:7%;right:7%;top:8%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,230,.85),transparent);opacity:0;pointer-events:none;}
+.pack-opening-scene .pk.charge::after{animation:seam-glint .62s ease-out;}
+@keyframes seam-glint{0%{opacity:0;transform:scaleX(.15)}45%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(1) translateY(-9px)}}
+.pk.tear .pk-body{animation:wrapper-open .9s .22s cubic-bezier(.2,.75,.2,1) forwards;transform-origin:50% 5%;}
+@keyframes wrapper-open{0%{clip-path:inset(0 round 10px)}28%{clip-path:polygon(0 0,100% 0,99% 100%,1% 100%)}58%{transform:rotateX(-13deg) translateY(8px);filter:brightness(1.22)}100%{transform:rotateX(-24deg) translateY(24px) scaleY(.88);filter:brightness(.82);opacity:.82}}
+.pk.tear .pk-seal-top{animation:top-seal-rip .58s .1s cubic-bezier(.18,.72,.2,1) forwards;transform-origin:50% 0;}
+@keyframes top-seal-rip{0%{transform:scaleY(1);opacity:1}45%{transform:rotateX(-32deg) translateY(-4px)}100%{transform:rotateX(-105deg) translateY(-15px);opacity:.15}}
+.pk.tear .pk-flap-left{animation:peelLeft .78s .34s cubic-bezier(.2,.7,.2,1) forwards;}
+.pk.tear .pk-flap-right{animation:peelRight .78s .34s cubic-bezier(.2,.7,.2,1) forwards;}
+.pk.tear .pk-side{animation:side-crumple .75s .3s ease-in forwards;}
+@keyframes side-crumple{0%{transform:skewY(-2deg) scaleY(1)}100%{transform:skewY(9deg) scaleY(.72) translateY(20px);opacity:.25}}
+.pk-cards-under{perspective:1000px;}
+.pk-cards-under i{backface-visibility:hidden;transform-origin:50% 90%;}
+.pk-cards-under i:nth-child(1){z-index:1;}
+.pk-cards-under i:nth-child(2){z-index:2;}
+.pk-cards-under i:nth-child(3){z-index:3;}
+.pk-cards-under i:nth-child(4){z-index:4;transform:translate(14px,-7px) rotate(7deg);}
+.pk-cards-under i:nth-child(5){z-index:5;transform:translate(-14px,-10px) rotate(-7deg);}
+.pk-cards-under.emerge{animation:card-fan-rise 1.35s cubic-bezier(.16,.78,.2,1) forwards;}
+@keyframes card-fan-rise{0%{opacity:0;transform:translateX(-50%) translateY(75px) scale(.72) rotateX(24deg)}25%{opacity:1}55%{transform:translateX(-50%) translateY(-52px) scale(1.04) rotateX(-5deg)}78%{transform:translateX(-50%) translateY(-37px) scale(1) rotateX(2deg)}100%{opacity:1;transform:translateX(-50%) translateY(-30px) scale(1)}}
+.pk.collapse .pk-body{transform:rotateX(-36deg) translateY(38px) scaleY(.72);opacity:.4;transition:transform .24s ease,opacity .24s ease;}
+.pk.out{animation:packout .52s cubic-bezier(.4,0,.8,.3) forwards;}
+.deck-arrival{animation:deck-arrive .48s cubic-bezier(.18,.8,.2,1) both;}
+@keyframes deck-arrive{0%{opacity:0;transform:translateY(35px) scale(.92);filter:blur(5px)}100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+.deck .stk{animation:stack-settle .48s cubic-bezier(.2,.8,.2,1) both;}
+@keyframes stack-settle{0%{opacity:0;transform:translateY(-28px) scale(.9) rotate(5deg)}100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
+@media(prefers-reduced-motion:reduce){.pk.tear .pk-body,.pk.tear .pk-seal-top,.pk.tear .pk-side,.pk-cards-under.emerge,.deck-arrival,.deck .stk{animation:none!important}}

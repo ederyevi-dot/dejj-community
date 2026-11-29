@@ -827,22 +827,33 @@ function showStage(pack, wasNew) {
     flash(); sparks(80, col, 1.6); sparks(34, '#ffffff', 1.2); ring(col); shake('shake2'); $('#rays')?.classList.add('on');
   };
   const showPack = () => {
-    body.innerHTML = `<div class="st-center pack-opening-scene"><div class="pk-cards-under" aria-hidden="true"><i></i><i></i><i></i></div>${packHTML('pack')}<p class="hint">Fais glisser ou touche le sachet pour l’ouvrir</p><button class="btn" id="tear">Ouvrir le booster</button></div>`;
-    let started = false;
+    body.innerHTML = `<div class="st-center pack-opening-scene"><div class="pk-cards-under" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>${packHTML('pack')}<p class="hint" id="pack-hint">Fais glisser ton doigt de gauche à droite sur la languette</p><button class="btn" id="tear">Ouvrir le booster</button></div>`;
+    let started = false, downX = 0, downY = 0, dragging = false;
+    const pk = $('#pack');
     const start = async () => {
       if (started) return; started = true;
-      const pk = $('#pack'); const tb = $('#tear'); if (tb) tb.disabled = true;
-      const h = $('.hint', body); if (h) h.textContent = '';
-      pk.classList.add('charge'); await sleep(650);
-      pk.classList.add('tear'); body.querySelector('.pk-cards-under')?.classList.add('emerge');
-      sparks(18, '#ffdca0', .75); await sleep(900);
-      pk.classList.add('out'); await sleep(500);
+      const tb = $('#tear'); if (tb) tb.disabled = true;
+      const h = $('#pack-hint'); if (h) h.textContent = '';
+      pk.classList.add('charge'); await sleep(620);
+      pk.classList.add('tear');
+      body.querySelector('.pk-cards-under')?.classList.add('emerge');
+      sparks(22, '#ffdca0', .8); ring('#ffe5a2'); await sleep(1050);
+      pk.classList.add('collapse'); await sleep(240);
+      pk.classList.add('out'); await sleep(520);
       showDeck();
     };
-    $('#pack').onclick = start; $('#tear').onclick = start;
+    pk.addEventListener('pointerdown', (e) => { if (started) return; downX=e.clientX; downY=e.clientY; dragging=true; pk.setPointerCapture?.(e.pointerId); pk.classList.add('grabbed'); });
+    pk.addEventListener('pointerup', (e) => {
+      if (!dragging || started) return; dragging=false; pk.classList.remove('grabbed');
+      const dx=e.clientX-downX, dy=e.clientY-downY;
+      if (dx>35 || Math.abs(dy)>45) start();
+    });
+    pk.addEventListener('pointercancel', () => { dragging=false; pk.classList.remove('grabbed'); });
+    pk.onclick = () => { if (!dragging) start(); };
+    $('#tear').onclick = start;
   };
   const showDeck = () => {
-    body.innerHTML = `<div class="st-center"><div class="banner" id="banner"></div><div class="deck" id="deck"></div><p class="hint" id="hint"></p><div class="dots" id="dots"></div><button class="btn ghost light" id="skip">Tout révéler</button></div>`;
+    body.innerHTML = `<div class="st-center deck-arrival"><div class="banner" id="banner"></div><div class="deck" id="deck"></div><p class="hint" id="hint"></p><div class="dots" id="dots"></div><button class="btn ghost light" id="skip">Tout révéler</button></div>`;
     $('#skip').onclick = showSummary;
     drawTop();
   };
