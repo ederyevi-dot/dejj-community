@@ -198,24 +198,28 @@ export const SEED_QUIZ = [
 // Cartes « Souvenirs » : objets et moments génériques (aucune personne réelle, aucune donnée inventée sur quelqu'un).
 // Elles peuvent être supprimées depuis l'administration si l'équipe ne souhaite que des personnes réelles.
 const SOUVENIRS = [
-  ['sac-a-dos', 'Le Sac à dos', 'Objet', 'commune', 300, 'Toujours trop lourd, jamais assez rangé : il contient la gourde, le carnet de chants et le pull « au cas où ».', ''],
-  ['feu-de-camp', 'Le Feu de camp', 'Lieu', 'commune', 301, 'On y chante plus qu’on n’y cuit, et personne ne se souvient de qui a allumé le feu.', ''],
-  ['guitare', 'La Guitare', 'Objet', 'rare', 302, 'Trois accords et toute la bande suit. Elle a traversé plus de veillées que n’importe quel animateur.', ''],
-  ['sifflet', 'Le Sifflet', 'Objet', 'commune', 303, 'Un coup : rassemblement. Deux coups : on ne sait jamais, mais tout le monde accourt.', ''],
-  ['carnet-de-chants', 'Le Carnet de chants', 'Objet', 'rare', 304, 'Les pages sont écornées, les refrains connus par cœur, et la couverture a vu passer des générations.', ''],
-  ['badge', 'Le Badge', 'Objet', 'commune', 305, 'Petit objet, grande fierté : on le coud, on le perd, on le réclame.', ''],
-  ['megaphone', 'Le Mégaphone', 'Objet', 'commune', 306, 'Pour les annonces, les départs de bus et les fous rires imprévus.', ''],
-  ['gourde', 'La Gourde', 'Objet', 'commune', 307, 'Plus personne ne sait à qui elle est, mais elle est toujours remplie.', ''],
-  ['bus-du-depart', 'Le Bus du départ', 'Événement', 'rare', 308, 'Tout le monde est là, sauf un. Le départ est retardé de dix minutes, comme chaque année.', ''],
-  ['valise-oubliee', 'La Valise oubliée', 'Objet', 'epique', 309, 'Elle a fait trois fois le tour du camp avant de retrouver son propriétaire.', ''],
-  ['tableau-des-equipes', 'Le Tableau des équipes', 'Objet', 'rare', 310, 'Les rivalités commencent ici, les amitiés aussi.', ''],
-  ['lanterne', 'La Lanterne', 'Objet', 'rare', 311, 'Elle éclaire la veillée, et surtout les visages qui écoutent.', ''],
-  ['grand-jeu', 'Le Grand Jeu', 'Événement', 'epique', 312, 'Un souvenir que tout le monde raconte autrement, avec à chaque fois une nouvelle règle.', ''],
-  ['veillee', 'La Veillée', 'Événement', 'epique', 313, 'Quand tout le monde se tait pour écouter, on sait que la journée est réussie.', ''],
-  ['chaine-humaine', 'La Chaîne humaine', 'Événement', 'rare', 314, 'Une main, puis dix, puis toute la salle : le moment où le groupe devient un groupe.', '']
+  // Photos documentaires génériques issues de Wikimedia Commons. Les crédits et licences
+  // sont conservés dans les champs imageCredit / imageLicense pour attribution.
+  ['sac-a-dos', 'Le Sac à dos', 'Objet', 'commune', 300, 'Toujours trop lourd, jamais assez rangé : il contient la gourde, le carnet de chants et le pull « au cas où ».', 'Sacs à dos avant la randonnée.jpg', 'Ji-Elle', 'CC BY-SA 3.0'],
+  ['feu-de-camp', 'Le Feu de camp', 'Lieu', 'commune', 301, 'On y chante plus qu’on n’y cuit, et personne ne se souvient de qui a allumé le feu.', 'People surrounding campfire.jpg', 'V3N0M V1V14N', 'CC BY-SA 4.0'],
+  ['guitare', 'La Guitare', 'Objet', 'rare', 302, 'Trois accords et toute la bande suit. Elle a traversé plus de veillées que n’importe quel animateur.', 'Acoustic guitar.jpg', 'Massimo Giuliani', 'Domaine public (dédicace de l’auteur)'],
+  ['sifflet', 'Le Sifflet', 'Objet', 'commune', 303, 'Un coup : rassemblement. Deux coups : on ne sait jamais, mais tout le monde accourt.', 'Whistle (FindID 872041).jpg', 'Royal Institution of Cornwall / Anna Tyacke', 'Licence indiquée sur Wikimedia Commons'],
+  ['carnet-de-chants', 'Le Carnet de chants', 'Objet', 'rare', 304, 'Les pages sont écornées, les refrains connus par cœur, et la couverture a vu passer des générations.', 'Notebooks and journals.jpg', 'Dvortygirl', 'CC BY-SA 3.0'],
+  ['badge', 'Le Badge', 'Objet', 'commune', 305, 'Petit objet, grande fierté : on le coud, on le perd, on le réclame.', 'Scout badge.jpg', 'Zani pambukian', 'CC BY-SA (voir page Commons)'],
+  ['megaphone', 'Le Mégaphone', 'Objet', 'commune', 306, 'Pour les annonces, les départs de bus et les fous rires imprévus.', 'HandlingMegaphone.jpg', 'NekoJaNekoJa', 'CC BY-SA / GFDL (voir page Commons)'],
+  ['gourde', 'La Gourde', 'Objet', 'commune', 307, 'Plus personne ne sait à qui elle est, mais elle est toujours remplie.', 'WaterBottle.jpg', 'Lady Orthodoxy', 'CC BY-SA 4.0'],
+  ['bus-du-depart', 'Le Bus du départ', 'Événement', 'rare', 308, 'Tout le monde est là, sauf un. Le départ est retardé de dix minutes, comme chaque année.', 'Coach bus, 07.06.19.jpg', 'VKras', 'Licence indiquée sur Wikimedia Commons'],
+  ['valise-oubliee', 'La Valise oubliée', 'Objet', 'epique', 309, 'Elle a fait trois fois le tour du camp avant de retrouver son propriétaire.', 'Suitcase.jpg', 'William Wesen / Appraiser', 'Domaine public'],
+  ['tableau-des-equipes', 'Le Tableau des équipes', 'Objet', 'rare', 310, 'Les rivalités commencent ici, les amitiés aussi.', 'Scoreboard.jpg', 'WikiManOne', 'CC BY-SA 3.0'],
+  ['lanterne', 'La Lanterne', 'Objet', 'rare', 311, 'Elle éclaire la veillée, et surtout les visages qui écoutent.', 'Old lantern (31928330301).jpg', 'Dmitriy Protsenko', 'CC BY-SA 2.0'],
+  ['grand-jeu', 'Le Grand Jeu', 'Événement', 'epique', 312, 'Un souvenir que tout le monde raconte autrement, avec à chaque fois une nouvelle règle.', '20190724-FS-Jamboree-GN-001 (48941851673).jpg', 'Gary Nebeker / US Forest Service', 'Licence indiquée sur Wikimedia Commons'],
+  ['veillee', 'La Veillée', 'Événement', 'epique', 313, 'Quand tout le monde se tait pour écouter, on sait que la journée est réussie.', 'Danse et Chants autour du Feu.jpg', 'Sid Mbog', 'Licence indiquée sur Wikimedia Commons'],
+  ['chaine-humaine', 'La Chaîne humaine', 'Événement', 'rare', 314, 'Une main, puis dix, puis toute la salle : le moment où le groupe devient un groupe.', 'Climat social - Climate Justice for Peace (23032236469).jpg', 'Jeanne Menjoulet', 'CC BY-SA (voir page Commons)']
 ];
-SEED_CARDS.push(...SOUVENIRS.map(([id, name, category, rarity, order, anecdote, image]) => ({
+const commonsPhoto = (filename) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(filename)}?width=1200`;
+SEED_CARDS.push(...SOUVENIRS.map(([id, name, category, rarity, order, anecdote, filename, imageCredit, imageLicense]) => ({
   id, name, nickname: '', role: 'Souvenir du DEJJ', category: category.toLowerCase() === 'objet' ? 'objet' : category.toLowerCase() === 'lieu' ? 'lieu' : 'evenement',
-  collection: 'Souvenirs', rarity, order, anecdote, career: [], years: '', quote: '', image,
-  sources: 'Carte « souvenir » générique (aucune personne réelle)', published: true, inPack: true
+  collection: 'Souvenirs', rarity, order, anecdote, career: [], years: '', quote: '', image: commonsPhoto(filename), imageCredit, imageLicense,
+  imageSource: `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(filename.replaceAll(' ', '_'))}`,
+  sources: 'Photographie illustrative Wikimedia Commons ; ne représente pas nécessairement une archive du DEJJ', published: true, inPack: true
 })));
