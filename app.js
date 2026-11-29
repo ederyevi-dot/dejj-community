@@ -159,6 +159,16 @@ const allCards = () => {
       if (typeof cloud[key] === 'string' && (!cloud[key].trim() || (key === 'name' && /^(à|a)\s+compléter$/i.test(cloud[key].trim())))) merged[key] = base[key];
     }
     if (!Array.isArray(cloud.career) || !cloud.career.length) merged.career = base.career;
+    // Les cartes Souvenirs font partie du catalogue de référence : une ancienne
+    // valeur Firestore (published:false ou collection modifiée) ne doit pas les faire disparaître.
+    if (base.collection === 'Souvenirs') {
+      merged.collection = 'Souvenirs';
+      merged.published = true;
+      merged.image = base.image;
+      merged.imageCredit = base.imageCredit;
+      merged.imageLicense = base.imageLicense;
+      merged.imageSource = base.imageSource;
+    }
     return merged;
   }).concat(S.cards.filter((c) => !SEED_CARDS.some((b) => b.id === c.id)));
 };

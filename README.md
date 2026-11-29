@@ -29,3 +29,8 @@ Aucune date, fonction, citation ou anecdote n'est inventée. Les fiches historiq
 publiées par [DEJJ La Saga](https://www.dejjlasaga.com/fr/) et sont marquées « à valider » jusqu'à la relecture
 d'un administrateur. Les photos fournies sont conservées telles quelles : aucune image générée par IA ne représente
 une personne réelle.
+
+
+## Version 20 – restauration des cartes Souvenirs
+
+Cette version empêche les anciennes valeurs Firestore (`published:false` ou collection modifiée) de masquer les 15 cartes Souvenirs du catalogue de référence. Elle rétablit aussi leurs images et crédits depuis `seed.js`. Le cache PWA a été renouvelé. Les photos sont référencées via Wikimedia Commons et nécessitent une connexion réseau.
