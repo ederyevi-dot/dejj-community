@@ -1455,7 +1455,7 @@ function adminHelp() {
 /* ---------- Chargement de l'admin ---------- */
 async function loadAdmin(tab = S.adm.tab) {
   const cfg = TABS[tab];
-  if (!db || !cfg || !can(cfg.min)) return;
+  if ((!db && !DEMO) || !cfg || !can(cfg.min)) return;
   if (tab === 'config' || tab === 'help') {
     S.adm = { ...S.adm, tab, docs: [S.cfgBooster, S.cfgChabbat, S.cfgApp], edit: null };
     return refresh(true);

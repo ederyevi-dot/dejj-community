@@ -1,7 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#0f2a5c"/>
-  <circle cx="420" cy="90" r="120" fill="#f26a1b"/>
-  <rect x="60" y="150" width="392" height="212" fill="#f4ecd8" transform="rotate(-4 256 256)"/>
-  <text x="256" y="322" text-anchor="middle" font-family="Impact,Anton,sans-serif" font-size="190" fill="#0f2a5c" letter-spacing="8" transform="rotate(-4 256 256)">DEJJ</text>
-  <rect x="60" y="380" width="392" height="18" fill="#ffc934"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#000"/><image href="logo-flame.png" x="96" y="52" width="320" height="408" preserveAspectRatio="xMidYMid meet"/></svg>

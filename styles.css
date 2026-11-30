@@ -670,3 +670,13 @@ body{background:#f5f3ed}
 .saga-testimony p{margin:0 0 .9rem;color:#39352d;line-height:1.5}
 .saga-testimony-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:.7rem;flex-wrap:wrap;margin-top:auto;padding-top:.6rem;border-top:1px solid #e1d6bb;font:.75rem var(--f-type);color:#74684e}
 .saga-testimony-foot a{font:700 .82rem var(--f-body);color:var(--navy);text-decoration:underline;text-underline-offset:3px}
+
+
+/* V21 — finitions demandées */
+.brand-logo{width:48px;height:48px;object-fit:contain;box-sizing:border-box;padding:7px;border-radius:50%;background:#050505;transform:none}
+.tcg-seal{overflow:hidden;isolation:isolate;background:radial-gradient(circle at 35% 30%,#171717,#050505 72%);box-shadow:0 .3cqw .9cqw rgba(0,0,0,.55),inset 0 0 0 .35cqw rgba(255,255,255,.55)}
+.tcg-seal img{position:relative;inset:auto;width:76%;height:76%;max-width:76%;max-height:76%;object-fit:contain;filter:drop-shadow(0 .2cqw .3cqw rgba(0,0,0,.45))}
+.tcg-seal b{color:#fff}
+.tcg-foot .lab{font-size:1.32em;font-weight:800;letter-spacing:.11em}
+.tcg-foot .lab img{height:4.7cqw;width:auto;max-width:4.7cqw;object-fit:contain}
+.mini .tcg-foot .lab{font-size:1.42em}
