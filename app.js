@@ -618,7 +618,10 @@ function renderModal() {
     if (!ev) { closeModal(); return; }
     const d = toDate(ev.date); const st = evStats(ev);
     let actions = '';
-    if (!S.user) actions = '<a class="btn" href="#/compte">Connecte-toi pour participer</a>';
+    const registrationEnabled = ev.registrationOpen !== false;
+    if (!registrationEnabled) actions = '<p class="muted">Les inscriptions ne sont pas ouvertes pour cet événement.</p>';
+    else if (ev.registrationUrl) actions = `<a class="btn" href="${esc(ev.registrationUrl)}" target="_blank" rel="noopener noreferrer">S’inscrire</a>`;
+    else if (!S.user) actions = '<a class="btn" href="#/compte">Connecte-toi pour participer</a>';
     else if (st.capN) {
       actions = st.myStatus === 'yes' || st.myStatus === 'wait'
         ? `<button class="btn navy" data-act="rsvp" data-id="${esc(ev.id)}" data-ans="no">Me désister</button>`
@@ -636,6 +639,7 @@ function renderModal() {
       <span class="kicker">${esc(fmtDay(d))} · ${fmtTime(d)}${ev.endDate ? ` → ${fmtTime(toDate(ev.endDate))}` : ''}</span>
       <h2 class="serif" style="font-size:1.8rem;margin:.5rem 0">${esc(ev.title)}</h2>
       <p class="type">${esc(ev.place || 'Lieu à préciser')}${ev.delegation ? ` · ${esc(ev.delegation)}` : ''}</p>
+      ${ev.animators?.length ? `<p><b>Animateurs :</b> ${ev.animators.map(esc).join(', ')}</p>` : ''}
       <p>${esc(ev.description || '').replace(/\n/g, '<br>')}</p>
       ${S.user ? (st.capN ? `<div class="bar"><i style="width:${pct}%"></i></div><p><b>${st.confirmed.length}</b> ${st.confirmed.length > 1 ? 'inscrits' : 'inscrit'} sur ${st.capN} · ${st.left ? `<b>${plural(st.left, 'place')} restante${st.left > 1 ? 's' : ''}</b>` : '<b>Complet</b>'}${st.waitlist.length ? ` · ${st.waitlist.length} en attente` : ''}</p>`
         : `<p><span class="chip g">${plural(st.confirmed.length, 'présent')}</span> <span class="chip r">${plural(st.no.length, 'absent')}</span></p>`) : '<p class="muted">Connecte-toi pour voir les inscriptions.</p>'}
@@ -1224,6 +1228,9 @@ const TABS = {
     fields: [F('title', 'Titre'), F('date', 'Date et heure de début', 'datetime'), F('endDate', 'Fin (facultatif)', 'datetime', { opt: 1 }),
       F('place', 'Lieu'), F('delegation', 'Délégation', 'select', { options: CITY_OPTS(), opt: 1 }),
       F('capacity', 'Places (0 = illimité, liste d’attente possible)', 'number', { def: 0 }),
+      F('animators', 'Animateurs (facultatif, un nom par ligne)', 'lines', { rows: 3, opt: 1 }),
+      F('registrationOpen', 'Activer les inscriptions sur l’application', 'bool', { def: true }),
+      F('registrationUrl', 'Lien externe d’inscription (facultatif)', 'text', { opt: 1, ph: 'https://…' }),
       F('description', 'Description (visible sur la fiche)', 'textarea'),
       F('image', 'Visuel (photo)', 'photo', { opt: 1 }),
       F('published', 'Publié', 'bool', { def: true })]
@@ -1368,7 +1375,7 @@ function adminCrud(cfg) {
     ${idField}${cfg.fields.map((f) => fieldHtml(f, ed)).join('')}
     <div class="form-actions"><button class="btn" type="submit">${ed ? 'Enregistrer' : 'Ajouter'}</button>${ed ? '<button type="button" class="btn ghost" data-act="admcancel">Annuler</button>' : ''}${['cards', 'words', 'anecdotes', 'quiz'].includes(cfg.coll) ? `<button type="button" class="btn alt" data-act="seedextra" data-coll="${cfg.coll}">Importer le contenu de départ</button>` : ''}</div></form>`;
   const list = `<div class="admin-tools"><input id="adm-q" placeholder="Filtrer…" value="${esc(S.adm.q)}"><span class="muted">${docs.length} élément${docs.length > 1 ? 's' : ''}</span></div>
-    <div class="admin-list">${docs.map((d) => `<div class="admin-item"><span><b>${esc(cfg.title(d) || d.id)}</b><br><small class="muted">${esc(cfg.sub(d) || '')}</small>${d.toVerify ? ' <span class="chip y">à valider</span>' : ''}${d.published === false ? ' <span class="chip">masqué</span>' : ''}</span>
+    <div class="admin-list">${docs.map((d) => `<div class="admin-item"><span><b>${esc(cfg.title(d) || d.id)}</b><br><small class="muted">${esc(cfg.sub(d) || '')}${cfg.coll === 'events' && d.animators?.length ? ` · Animateurs : ${esc(d.animators.join(', '))}` : ''}${cfg.coll === 'events' && d.registrationOpen === false ? ' · inscriptions fermées' : ''}</small>${d.toVerify ? ' <span class="chip y">à valider</span>' : ''}${d.published === false ? ' <span class="chip">masqué</span>' : ''}</span>
       <span class="row">${cfg.coll === 'events' ? `<button class="btn btn-small alt" data-act="csv" data-id="${esc(d.id)}">CSV</button><button class="btn btn-small alt" data-act="xls" data-id="${esc(d.id)}">Excel</button>` : ''}${cfg.coll === 'cards' ? `<button class="btn btn-small alt" data-act="cardpreview" data-id="${esc(d.id)}">Aperçu</button>` : ''}<button class="btn btn-small navy" data-act="admedit" data-id="${esc(d.id)}">Modifier</button><button class="btn btn-small danger" data-act="admdel" data-id="${esc(d.id)}">Supprimer</button></span></div>`).join('') || '<div class="empty">Rien pour le moment.</div>'}</div>`;
   return `${cfg.planning ? planningGrid(cfg.planning) : ''}${form}${list}`;
 }
@@ -1723,7 +1730,7 @@ document.addEventListener('click', async (e) => {
     case 'notifs': openModal({ type: 'notifs' }); break;
     case 'askperm': askPermission(); break;
     case 'rsvp': await setRsvp(id, t.dataset.ans); break;
-    case 'rsvpview': openModal({ type: 'event', id }); break;
+    case 'rsvpview': if (!DEMO && canSeeRsvps()) await loadRsvpNames([id]); openModal({ type: 'event', id }); break;
     case 'openpack': openBooster(); break;
     case 'closestage': closeStage(); break;
     case 'albumfilter': S.album.filter = t.dataset.v; render(); break;
