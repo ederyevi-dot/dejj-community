@@ -680,3 +680,27 @@ body{background:#f5f3ed}
 .tcg-foot .lab{font-size:1.32em;font-weight:800;letter-spacing:.11em}
 .tcg-foot .lab img{height:4.7cqw;width:auto;max-width:4.7cqw;object-fit:contain}
 .mini .tcg-foot .lab{font-size:1.42em}
+
+
+/* V22 — ajustements demandés après contrôle visuel */
+.hero .cut.big{
+  display:flex; flex-wrap:nowrap; white-space:nowrap; width:100%; max-width:100%;
+  gap:0; align-items:center; font-size:clamp(1.25rem,5.7vw,4.35rem);
+  letter-spacing:-.045em; line-height:1; overflow:visible;
+}
+.hero .cut.big span{padding:.035em .075em; flex:0 0 auto; transform:none!important}
+.hero .cut.big .sp{width:.28em;flex:0 0 .28em}
+.tcg-seal{
+  display:grid;place-items:center;overflow:hidden;
+  background:radial-gradient(circle at 35% 30%,#171717,#000 76%);
+  border:1px solid rgba(255,255,255,.55);
+}
+.tcg-seal img{
+  display:block;width:54%!important;height:54%!important;max-width:54%;max-height:54%;
+  object-fit:contain;object-position:center;filter:none;transform:none;margin:0;
+}
+.tcg-seal b{color:#fff!important}
+@media(max-width:420px){
+  .hero .cut.big{font-size:clamp(1.18rem,5.65vw,1.55rem);letter-spacing:-.055em}
+  .hero .cut.big span{padding:.025em .055em}
+}

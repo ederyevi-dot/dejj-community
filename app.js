@@ -1467,7 +1467,8 @@ async function loadAdmin(tab = S.adm.tab) {
     else docs = Object.entries(D[cfg.coll] || {}).map(([id, v]) => ({ id, ...v }));
     if (cfg.sort) docs.sort(cfg.sort);
     S.adm = { ...S.adm, tab, docs, edit: null };
-    return refresh(true);
+    if (route().startsWith('#/admin')) refresh(true);
+    return;
   }
   try {
     let docs = [];
@@ -1762,7 +1763,16 @@ document.addEventListener('click', async (e) => {
       break;
     }
     // Administration
-    case 'admtab': S.adm = { ...S.adm, tab: t.dataset.v, docs: [], edit: null, q: '' }; render(); loadAdmin(t.dataset.v); break;
+    case 'admtab': {
+      const next = t.dataset.v;
+      const cfg = TABS[next];
+      if (!cfg) return toast('Onglet administrateur inconnu.');
+      if (!can(cfg.min)) return toast('Ton rôle ne permet pas d’accéder à cette rubrique.');
+      S.adm = { ...S.adm, tab: next, docs: [], edit: null, q: '' };
+      render();
+      await loadAdmin(next);
+      break;
+    }
     case 'admedit': S.adm.edit = { id, data: (S.adm.docs || []).find((d) => d.id === id) }; render(); window.scrollTo(0, 0); break;
     case 'admcancel': S.adm.edit = null; render(); break;
     case 'admdel': {
