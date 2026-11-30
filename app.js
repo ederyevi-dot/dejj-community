@@ -140,7 +140,7 @@ const S = {
   quizState: { i: 0, score: 0, picked: null, done: false, order: null },
   album: { filter: 'toutes', cat: 'toutes', sort: 'rarete', q: '', owned: 'toutes' },
   saga: { cat: 'toutes' },
-  adm: { tab: 'events', docs: [], edit: null, q: '', planMonth: new Date(), busy: false },
+  adm: { tab: 'events', docs: [], edit: null, q: '', planMonth: new Date(), busy: false, loadedTab: null, loadingTab: null },
   modal: null, rsvpBusy: false, loading: false
 };
 
@@ -1456,40 +1456,44 @@ function adminHelp() {
 async function loadAdmin(tab = S.adm.tab) {
   const cfg = TABS[tab];
   if ((!db && !DEMO) || !cfg || !can(cfg.min)) return;
-  if (tab === 'config' || tab === 'help') {
-    S.adm = { ...S.adm, tab, docs: [S.cfgBooster, S.cfgChabbat, S.cfgApp], edit: null };
-    return refresh(true);
-  }
-  if (DEMO) {
-    if (!D) demoLoad();
-    let docs = [];
-    if (cfg.special === 'members') docs = Object.entries(D.users).map(([id, v]) => ({ id, ...v }));
-    else docs = Object.entries(D[cfg.coll] || {}).map(([id, v]) => ({ id, ...v }));
-    if (cfg.sort) docs.sort(cfg.sort);
-    S.adm = { ...S.adm, tab, docs, edit: null };
-    if (route().startsWith('#/admin')) refresh(true);
-    return;
-  }
+  if (S.adm.loadingTab === tab || S.adm.loadedTab === tab) return;
+  S.adm = { ...S.adm, loadingTab: tab };
   try {
-    let docs = [];
-    if (cfg.special === 'members') {
-      const snap = await getDocs(collection(db, 'users'));
-      docs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      docs.sort((a, b) => roleRank(b.role) - roleRank(a.role) || String(a.name || '').localeCompare(String(b.name || ''), 'fr'));
-    } else {
-      const snap = await getDocs(collection(db, cfg.coll));
-      docs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    if (tab === 'config' || tab === 'help') {
+      S.adm = { ...S.adm, tab, docs: [S.cfgBooster, S.cfgChabbat, S.cfgApp], edit: null, loadedTab: tab };
+    } else if (DEMO) {
+      if (!D) demoLoad();
+      let docs = [];
+      if (cfg.special === 'members') docs = Object.entries(D.users).map(([id, v]) => ({ id, ...v }));
+      else docs = Object.entries(D[cfg.coll] || {}).map(([id, v]) => ({ id, ...v }));
       if (cfg.sort) docs.sort(cfg.sort);
+      S.adm = { ...S.adm, tab, docs, edit: null, loadedTab: tab };
+    } else {
+      let docs = [];
+      if (cfg.special === 'members') {
+        const snap = await getDocs(collection(db, 'users'));
+        docs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        docs.sort((a, b) => roleRank(b.role) - roleRank(a.role) || String(a.name || '').localeCompare(String(b.name || ''), 'fr'));
+      } else {
+        const snap = await getDocs(collection(db, cfg.coll));
+        docs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (cfg.sort) docs.sort(cfg.sort);
+      }
+      S.adm = { ...S.adm, tab, docs, edit: null, loadedTab: tab };
     }
-    S.adm = { ...S.adm, tab, docs, edit: null };
   } catch (e) {
     console.error(e);
     toast('Lecture impossible : vérifie les règles Firestore. ' + (e.code || ''));
-    S.adm = { ...S.adm, tab, docs: [], edit: null };
+    S.adm = { ...S.adm, tab, docs: [], edit: null, loadedTab: tab };
+  } finally {
+    if (S.adm.loadingTab === tab) S.adm = { ...S.adm, loadingTab: null };
   }
-  if (route().startsWith('#/admin')) refresh(true);
+  if (route().startsWith('#/admin') && S.adm.tab === tab) refresh(true);
 }
-function hydrateAdmin() { if (can('animateur') && !(S.adm.docs || []).length) loadAdmin(S.adm.tab); }
+function hydrateAdmin() {
+  const tab = S.adm.tab;
+  if (can('animateur') && S.adm.loadedTab !== tab && S.adm.loadingTab !== tab) loadAdmin(tab);
+}
 
 async function loadRsvpNames(ids) {
   if (DEMO || !db || !canSeeRsvps() || !ids?.length) return;
@@ -1768,7 +1772,7 @@ document.addEventListener('click', async (e) => {
       const cfg = TABS[next];
       if (!cfg) return toast('Onglet administrateur inconnu.');
       if (!can(cfg.min)) return toast('Ton rôle ne permet pas d’accéder à cette rubrique.');
-      S.adm = { ...S.adm, tab: next, docs: [], edit: null, q: '' };
+      S.adm = { ...S.adm, tab: next, docs: [], edit: null, q: '', loadedTab: null, loadingTab: null };
       render();
       await loadAdmin(next);
       break;
