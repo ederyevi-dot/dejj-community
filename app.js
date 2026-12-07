@@ -3,6 +3,7 @@
 import { firebaseConfig } from './firebase-config.js';
 import { SEED_CARDS, SEED_ANECDOTES, SEED_QUIZ } from './seed.js';
 import { SAGA_TESTIMONIALS } from './saga-testimonials.js';
+import { FICHES_JUIVES } from './fiches-juives.js';
 // Le SDK Firebase est chargé dynamiquement : en mode démo (ou hors ligne), l'application
 // fonctionne sans aucun appel réseau. En production, les modules officiels sont récupérés au démarrage.
 let app = null, auth = null, db = null;
@@ -893,32 +894,43 @@ function dailyCard() {
   return cards[dayNumber() % cards.length];
 }
 
-/* ============================== Boîte à outils des animateurs ============================== */
-const ANIMATOR_RESOURCES = [
-  {cat:'activites', title:'Le blason de mon équipe', age:'6–12 ans', time:'30–40 min', materials:'Grandes feuilles, feutres, crayons, ruban adhésif', goal:'Créer une identité collective et faire participer chaque enfant.', steps:['Former des équipes de 4 à 6 enfants.','Chaque équipe dessine un blason avec un nom, une devise et trois valeurs communes.','Chaque enfant propose un symbole et explique son choix.','Présenter les blasons et afficher celui du groupe.'], adapt:'Pour les plus jeunes, proposer des pictogrammes à découper.'},
-  {cat:'activites', title:'Défi coopération : la tour silencieuse', age:'7–14 ans', time:'20 min', materials:'Feuilles A4 ou gobelets en carton', goal:'Développer l’écoute, la coopération et la communication non verbale.', steps:['Répartir les enfants en petites équipes.','Construire la tour la plus haute sans parler.','Après un premier essai, accorder deux minutes pour préparer une stratégie.','Faire un retour : qu’est-ce qui a aidé l’équipe à réussir ?'], adapt:'Remplacer la compétition par un défi collectif où toutes les équipes construisent une seule tour.'},
-  {cat:'veillees', title:'La veillée des souvenirs', age:'Tous âges', time:'35–45 min', materials:'Cartes de questions, lumière douce, enceinte facultative', goal:'Faire circuler les souvenirs positifs et renforcer le sentiment d’appartenance.', steps:['Installer le groupe en cercle.','Proposer des questions simples : un moment drôle, une découverte, un geste d’amitié.','Chacun peut raconter, passer son tour ou répondre en dessinant.','Terminer par un mot que chacun souhaite garder de la journée.'], adapt:'Ne jamais obliger un enfant à prendre la parole ; prévoir une boîte à réponses anonymes.'},
-  {cat:'veillees', title:'Le grand quiz des équipes', age:'8–15 ans', time:'30 min', materials:'Questions préparées, papier, stylos, tableau de scores', goal:'Créer une veillée dynamique qui valorise les connaissances et l’esprit d’équipe.', steps:['Préparer 4 manches : culture générale, musique, DEJJ, défis mime.','Former des équipes équilibrées.','Alterner questions, défis rapides et questions bonus.','Faire gagner des points pour la coopération et l’encouragement, pas seulement les bonnes réponses.'], adapt:'Prévoir des questions de difficulté différente pour que chacun puisse contribuer.'},
-  {cat:'jeux', title:'Le jeu des missions secrètes', age:'8–15 ans', time:'20–30 min', materials:'Petits papiers avec missions adaptées', goal:'Encourager les interactions positives et l’attention aux autres.', steps:['Distribuer à chacun une mission discrète et bienveillante.','Exemples : faire rire quelqu’un, remercier un camarade, aider à ranger.','Laisser le jeu se dérouler pendant une activité.','À la fin, chacun peut deviner les missions sans désigner ni ridiculiser personne.'], adapt:'Interdire les missions qui impliquent de mentir, exclure ou mettre quelqu’un mal à l’aise.'},
-  {cat:'jeux', title:'Relais des énigmes', age:'7–13 ans', time:'25 min', materials:'Enveloppes, cartes d’énigmes, crayons', goal:'Associer mouvement, réflexion et entraide.', steps:['Installer 4 à 6 postes avec une énigme par poste.','Chaque équipe doit résoudre l’énigme pour obtenir l’indice suivant.','Un enfant différent devient lecteur à chaque étape.','La dernière énigme mène à un message collectif ou à un petit trésor symbolique.'], adapt:'Prévoir des indices gradués et des postes accessibles à tous.'},
-  {cat:'juif', title:'Le calendrier juif vivant', age:'8–15 ans', time:'30 min', materials:'Cartes des fêtes, ficelle, pinces, feuilles', goal:'Découvrir les grandes fêtes et les repères du calendrier juif.', steps:['Distribuer des cartes avec les noms des fêtes et des saisons.','Les enfants les placent dans l’ordre sur une ligne du temps.','Associer à chaque fête un symbole, une valeur ou une tradition.','Conclure en demandant ce que ces rendez-vous apportent à la vie collective.'], adapt:'Faire valider les explications et les traditions locales par le responsable pédagogique.'},
-  {cat:'juif', title:'Les valeurs en action', age:'9–15 ans', time:'25–35 min', materials:'Cartes de situations, tableau', goal:'Relier des valeurs juives à des situations concrètes de la vie quotidienne.', steps:['Présenter une valeur à la fois : tsédaka, hessed, kavod, responsabilité.','Lire une situation vécue à l’école, en famille ou en groupe.','En petits groupes, imaginer une action concrète qui incarne cette valeur.','Partager les idées et choisir un engagement réalisable pour la semaine.'], adapt:'Présenter les notions avec des mots simples et faire vérifier les formulations religieuses par un référent compétent.'},
-  {cat:'enfants', title:'La chasse aux cinq sens', age:'4–8 ans', time:'15–20 min', materials:'Objets du quotidien, sacs opaques, images', goal:'Développer l’observation et le vocabulaire par le jeu sensoriel.', steps:['Préparer plusieurs petits ateliers : toucher, écouter, observer, sentir.','Les enfants devinent les objets sans se mettre en difficulté.','Associer chaque découverte à un mot ou à un dessin.','Terminer par un petit tour de partage.'], adapt:'Vérifier les allergies, éviter les aliments et respecter les sensibilités sensorielles.'},
-  {cat:'enfants', title:'L’histoire en images', age:'5–9 ans', time:'20–25 min', materials:'Images séquentielles, feuilles, crayons', goal:'Développer l’expression orale, l’imagination et l’écoute.', steps:['Distribuer 3 à 5 images dans le désordre.','Les enfants les remettent dans un ordre cohérent.','Ils inventent ensemble une histoire et lui donnent un titre.','Chaque groupe présente son histoire en quelques phrases.'], adapt:'Accepter les réponses par dessin, mime ou parole.'}
-];
-const ANIMATOR_CATS = [['tous','Toutes les ressources'],['activites','Activités'],['veillees','Veillées'],['jeux','Jeux'],['juif','Contenus juifs'],['enfants','Idées pour les enfants']];
-const animatorState = {cat:'tous'};
+/* ============================== Bibliothèque pédagogique des animateurs ============================== */
+const animatorState = { query: '', theme: 'tous', age: 'redef' };
+const AGE_LABELS = { redef: 'Redef', pionniers: 'Pionniers', jac: 'JAC' };
+const ficheThemes = () => [...new Map(FICHES_JUIVES.map(f => [f.theme_num, f.theme_name])).entries()].sort((a,b)=>a[0]-b[0]);
+function ficheContentBlock(block) {
+  const content = (block.contenu || []).map(c => c.type === 'bullets'
+    ? `<ul>${(c.items || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`
+    : `<p>${esc(c.text || '')}</p>`).join('');
+  return `<section class="fiche-section"><h4>${esc(block.titre || '')}</h4>${content}</section>`;
+}
+function ficheCard(f) {
+  const level = f[animatorState.age] || f.redef || {};
+  const acts = (f.activites || []).map(a => `<div class="fiche-activity"><h4>${esc(a.type || 'Activité')} · ${esc(a.niveau || '')}</h4><p>${esc(a.desc || '')}</p>${a.duree ? `<p class="muted type">Durée : ${esc(a.duree)}</p>` : ''}${a.materiel ? `<p><span class="fiche-label">Matériel :</span> ${esc(a.materiel)}</p>` : ''}</div>`).join('');
+  const note = f.note_animateur || {};
+  const history = (f.histoire?.paragraphes || []).map(x => `<p>${esc(x)}</p>`).join('');
+  return `<article class="block fiche-card"><div class="fiche-meta"><span class="chip">Thème ${f.theme_num} · ${esc(f.theme_name)}</span><span class="muted type">Fiche ${f.page_num}/${f.pages_total}</span></div><h3 class="serif">${esc(f.titre)}</h3>${f.sous_titre ? `<p class="muted">${esc(f.sous_titre)}</p>` : ''}<details><summary>Ouvrir la fiche pédagogique</summary>
+    ${note.points_cles?.length ? `<div class="fiche-section"><h4>Repères pour l’animateur</h4><ul>${note.points_cles.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${note.morale ? `<p><span class="fiche-label">À retenir :</span> ${esc(note.morale)}</p>` : ''}</div>` : ''}
+    ${history ? `<div class="fiche-section"><h4>Histoire et mise en contexte</h4>${history}${f.histoire?.question_pivot ? `<p class="fiche-question"><span class="fiche-label">Question pivot :</span> ${esc(f.histoire.question_pivot)}</p>` : ''}</div>` : ''}
+    <div class="fiche-section"><h4>Contenu · ${AGE_LABELS[animatorState.age]}</h4>${(level.questions || []).length ? `<h5>Questions pour lancer l’échange</h5><ol>${level.questions.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>` : ''}${(level.sections || []).map(ficheContentBlock).join('')}</div>
+    ${acts ? `<div class="fiche-section"><h4>Propositions d’animation</h4>${acts}</div>` : ''}
+    ${f.citation?.texte ? `<blockquote class="fiche-quote">« ${esc(f.citation.texte)} »<cite>${esc(f.citation.source || '')}</cite></blockquote>` : ''}
+    </details></article>`;
+}
 function pageAnimateurs() {
-  if (!can('animateur')) return `<span class="kicker">Espace réservé à l’équipe</span>${cut('Boîte à outils des animateurs','big')}<section class="block"><p>Cette rubrique est réservée aux animateurs, responsables et administrateurs. Connecte-toi avec un compte autorisé pour accéder aux fiches de préparation.</p><a class="btn" href="#/compte">Connexion / Mon compte</a></section>`;
-  const cat = animatorState.cat;
-  const items = ANIMATOR_RESOURCES.filter((r) => cat === 'tous' || r.cat === cat);
-  return `<span class="kicker">Espace équipe · préparation pédagogique</span>${cut('Boîte à outils des animateurs','big')}
-    <p class="serif" style="font-size:1.08rem;max-width:52rem">Des idées prêtes à adapter pour préparer les activités, les veillées et les temps de vie juive. Chaque fiche précise l’âge, la durée, le matériel et le déroulé.</p>
-    <section class="block animator-intro" style="margin:1rem 0"><h2 class="serif">Préparer simplement, animer collectivement</h2><p>Choisis une rubrique, ouvre une fiche et adapte-la à ton groupe, au lieu et au temps disponible. Pense à vérifier les besoins particuliers des enfants et les consignes de sécurité avant chaque activité.</p></section>
-    <div class="tabs animator-tabs" aria-label="Filtrer les ressources">${ANIMATOR_CATS.map(([v,l])=>`<button class="${cat===v?'on':''}" data-act="animcat" data-v="${v}">${l}</button>`).join('')}</div>
-    <p class="type muted">${items.length} fiches disponibles · Ressources à adapter à chaque groupe</p>
-    <div class="animator-grid">${items.map((r)=>`<article class="block animator-card"><span class="kicker">${ANIMATOR_CATS.find(([v])=>v===r.cat)?.[1]||''}</span><h3 class="serif">${r.title}</h3><div class="animator-meta"><span>${r.age}</span><span>${r.time}</span></div><p>${r.goal}</p><details><summary>Voir la fiche de préparation</summary><p><strong>Matériel :</strong> ${r.materials}</p><ol>${r.steps.map(x=>`<li>${x}</li>`).join('')}</ol><p><strong>Adaptation :</strong> ${r.adapt}</p></details></article>`).join('')}</div>
-    <section class="block" style="margin-top:1.2rem"><h2 class="serif">Un outil à enrichir</h2><p>Cette première bibliothèque constitue une base de départ. Les responsables pourront la compléter avec les fiches validées par l’équipe : déroulés de veillées, grands jeux, chants, contenus de fêtes et activités par tranche d’âge.</p></section>`;
+  if (!can('animateur')) return `<span class="kicker">Espace réservé à l’équipe</span>${cut('Boîte à outils des animateurs','big')}<section class="block"><p>Cette bibliothèque est réservée aux animateurs, responsables et administrateurs. Connecte-toi avec un compte autorisé pour consulter les fiches.</p><a class="btn" href="#/compte">Connexion / Mon compte</a></section>`;
+  const q = norm(animatorState.query);
+  const selectedTheme = animatorState.theme;
+  const items = FICHES_JUIVES.filter(f => (selectedTheme === 'tous' || String(f.theme_num) === selectedTheme) && (!q || norm([f.titre,f.sous_titre,f.theme_name,...(f.note_animateur?.points_cles||[]),...(f[animatorState.age]?.questions||[])].join(' ')).includes(q)));
+  const themes = ficheThemes();
+  return `<span class="kicker">Espace équipe · bibliothèque pédagogique</span>${cut('Boîte à outils des animateurs','big')}
+    <p class="serif" style="font-size:1.08rem;max-width:52rem">Une bibliothèque de 319 fiches pour préparer des activités, des veillées, des jeux et des temps de transmission autour de la culture et de la vie juives.</p>
+    <section class="block animator-intro" style="margin:1rem 0"><h2 class="serif">Trouver une idée et préparer son animation</h2><p>Recherche par mot-clé ou par thème, puis choisis le niveau adapté : Redef, Pionniers ou JAC. Les fiches comprennent des repères pour l’animateur, des questions, des contenus et des propositions d’activités lorsqu’ils sont disponibles.</p></section>
+    <section class="block fiche-tools"><form id="fiche-search" class="fiche-search"><label for="fiche-q">Rechercher dans les fiches</label><div class="row"><input id="fiche-q" type="search" value="${esc(animatorState.query)}" placeholder="Ex. Chabbat, Israël, tsédaka…"><button class="btn" type="submit">Rechercher</button></div></form>
+    <div class="fiche-filters"><label for="fiche-theme">Thème</label><select id="fiche-theme"><option value="tous">Tous les thèmes</option>${themes.map(([n,t])=>`<option value="${n}" ${selectedTheme===String(n)?'selected':''}>${esc(t.replace(/_/g,' '))}</option>`).join('')}</select>
+    <label for="fiche-age">Niveau</label><select id="fiche-age">${Object.entries(AGE_LABELS).map(([v,l])=>`<option value="${v}" ${animatorState.age===v?'selected':''}>${l}</option>`).join('')}</select></div></section>
+    <p class="type muted">${items.length} fiche${items.length>1?'s':''} affichée${items.length>1?'s':''} sur ${FICHES_JUIVES.length} · ${themes.length} thèmes</p>
+    <div class="fiche-grid">${items.map(ficheCard).join('') || '<div class="empty">Aucune fiche ne correspond à cette recherche. Essaie un autre mot-clé ou un autre thème.</div>'}</div>`;
 }
 
 /* ============================== Chabbat ============================== */
@@ -1644,6 +1656,16 @@ async function uploadPhoto(file, fieldName) {
   } catch (e) { console.error(e); toast('Téléversement impossible : ' + (e.code || e.message) + ' — tu peux déposer la photo dans le dépôt GitHub.'); }
 }
 
+/* Filtres de la bibliothèque pédagogique */
+document.addEventListener('submit', (e) => {
+  if (e.target.id !== 'fiche-search') return;
+  e.preventDefault(); animatorState.query = $('#fiche-q')?.value || ''; render();
+});
+document.addEventListener('change', (e) => {
+  if (e.target.id === 'fiche-theme') { animatorState.theme = e.target.value; render(); }
+  if (e.target.id === 'fiche-age') { animatorState.age = e.target.value; render(); }
+});
+
 /* ============================== Actions (clics, saisies) ============================== */
 document.addEventListener('click', async (e) => {
   const t = e.target.closest('[data-act]');
@@ -1664,7 +1686,6 @@ document.addEventListener('click', async (e) => {
     case 'albumsort': S.album.sort = t.dataset.v; render(); break;
     case 'albumowned': S.album.owned = t.dataset.v; render(); break;
     case 'albumcat': S.album.cat = t.dataset.v; render(); break;
-    case 'animcat': animatorState.cat = t.dataset.v; render(); break;
     case 'quizpick': {
       const quiz = S.quiz.length ? S.quiz : SEED_QUIZ; const i = Number(t.dataset.i);
       const cur = quiz[S.quizState.order[S.quizState.i]];

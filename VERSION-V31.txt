@@ -1,0 +1,1 @@
+V31 - Bibliothèque pédagogique des animateurs : intégration des 319 fiches issues du document Les 1000 Pages Juives, recherche, filtre par thème et choix du niveau Redef / Pionniers / JAC. Cache PWA renouvelé.

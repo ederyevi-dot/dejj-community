@@ -712,3 +712,87 @@ body{background:#f5f3ed}
 .animator-card ol{padding-left:1.25rem}
 .animator-card li{margin:.35rem 0}
 .animator-intro{background:#f8f2e4}
+
+/* Bibliothèque des fiches pédagogiques DEJJ */
+.fiche-tools{margin:1rem 0}.fiche-search label,.fiche-filters label{display:block;font-weight:700;margin:.35rem 0}.fiche-search input,.fiche-filters select{width:100%;min-width:0;padding:.75rem;border:2px solid var(--navy);border-radius:3px;background:#fff;color:var(--ink);font:inherit}.fiche-search .row{align-items:stretch;gap:.5rem}.fiche-filters{display:grid;grid-template-columns:1fr 1fr;gap:.35rem .8rem;margin-top:.8rem}.fiche-filters select{grid-row:2}.fiche-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:1rem}.fiche-card h3{font-size:1.2rem;margin:.65rem 0}.fiche-meta{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}.fiche-card details{margin-top:.8rem;border-top:1px solid var(--cream-d);padding-top:.7rem}.fiche-card summary{cursor:pointer;font-weight:700;color:var(--navy);padding:.35rem 0}.fiche-section{margin:.85rem 0;padding:.75rem;background:#fffdf6;border-left:4px solid var(--orange)}.fiche-section h4{font-family:var(--f-title);font-size:1.05rem;text-transform:uppercase;margin:0 0 .5rem;color:var(--navy)}.fiche-section h5{font-size:.9rem;margin:.6rem 0}.fiche-section p{margin:.45rem 0;line-height:1.55}.fiche-section li{margin:.4rem 0;line-height:1.5}.fiche-label{font-weight:700;color:var(--navy)}.fiche-question{padding:.6rem;background:#fff1cf}.fiche-activity{padding:.65rem 0;border-top:1px dashed var(--cream-d)}.fiche-activity h4{font-size:.95rem}.fiche-quote{margin:.8rem 0;padding:.8rem 1rem;background:var(--navy);color:var(--cream);font-family:var(--f-serif)}.fiche-quote cite{display:block;margin-top:.4rem;font:600 .75rem var(--f-body);color:var(--yellow)}
+@media(max-width:520px){.fiche-search .row{display:grid}.fiche-filters{grid-template-columns:1fr}.fiche-filters select{grid-row:auto}}
+
+
+/* V32 — Ouverture des boosters inspirée de la séquence vidéo de référence */
+.stage{
+  position:fixed;inset:0;z-index:1200;overflow:hidden;
+  background:#050509;color:#f7f7fb;
+}
+.stage .st-bg{
+  background:
+    radial-gradient(ellipse at 50% 48%,rgba(29,35,74,.42) 0%,rgba(9,10,19,.9) 42%,#030306 78%),
+    #030306;
+}
+.stage .st-bg::after{
+  background-image:
+    radial-gradient(circle,rgba(255,255,255,.36) 0 1px,transparent 1.5px),
+    radial-gradient(circle,rgba(211,67,255,.26) 0 1px,transparent 1.5px);
+  background-size:76px 76px,118px 118px;
+  opacity:.22;
+}
+.stage-in{padding:3.2rem 1rem 2rem;min-height:100%;box-sizing:border-box}
+.pack-opening-scene{gap:1.35rem}
+.pack-opening-scene .pack-preview{padding:0;filter:drop-shadow(0 20px 34px rgba(0,0,0,.7))}
+.pack-opening-scene .pk{
+  width:min(66vw,270px);
+  filter:drop-shadow(0 0 22px rgba(211,52,255,.22)) drop-shadow(0 18px 22px rgba(0,0,0,.65));
+}
+.pack-opening-scene .hint{
+  color:#e7e8f4;font-size:.82rem;letter-spacing:.02em;
+}
+.stage #tear,.stage .btn:not(.ghost){
+  min-width:min(82vw,300px);border:0;border-radius:999px;
+  background:linear-gradient(100deg,#16d9ed,#39c9f0);
+  color:#061018;font-weight:800;letter-spacing:.01em;
+  box-shadow:0 0 22px rgba(22,217,237,.25);
+}
+.stage .btn.ghost{
+  border:1px solid rgba(255,255,255,.32);border-radius:999px;
+  color:#f4f4fa;background:rgba(255,255,255,.045);
+}
+.stage .x{
+  width:38px;height:38px;border:1px solid rgba(255,255,255,.2);
+  border-radius:50%;background:rgba(255,255,255,.08);color:#fff;
+}
+.stage .st-center{gap:1rem}
+.stage .deck{width:min(72vw,330px);height:min(112vw,500px);max-height:58vh}
+.stage .flip{border-radius:18px}
+.stage .fl-back,.stage .fl-front{border-radius:18px;overflow:hidden}
+.stage .fl-back{
+  background:radial-gradient(circle at 50% 42%,#30354b,#11131d 58%,#07080d);
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 0 34px rgba(148,95,255,.25),0 18px 50px rgba(0,0,0,.55);
+}
+.stage .fl-back::after{
+  content:"DEJJ";position:absolute;inset:0;display:grid;place-items:center;
+  color:#f5f4ff;font:800 1.2rem var(--f-type);letter-spacing:.28em;
+  text-shadow:0 0 18px rgba(190,100,255,.85);
+}
+.stage .hint{color:#d8d8e6;font-size:.83rem}
+.stage .dots i{width:7px;height:7px;background:rgba(255,255,255,.2)}
+.stage .dots i.cur{background:#20d9ed;box-shadow:0 0 12px #20d9ed}
+.stage .dots i.done{background:#a45cff}
+.stage .banner{color:#fff}
+.stage .sum{grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;max-width:680px}
+.stage .sum-item{filter:drop-shadow(0 8px 18px rgba(0,0,0,.5))}
+.stage .sum-item .card{border-radius:12px}
+.stage .rv-badge{font-size:.62rem;top:-8px}
+.stage .rv-badge:not(.dup){background:#19d8eb;color:#041116}
+.stage .rv-badge.dup{background:#8c58e8;color:#fff}
+.stage .type{color:#d8d8e6!important}
+.stage .rays.purple{opacity:.9}
+.stage .ring{filter:drop-shadow(0 0 12px var(--c))}
+@media(max-width:480px){
+  .stage-in{padding:3rem .85rem 1.5rem}
+  .pack-opening-scene .pk{width:min(68vw,250px)}
+  .stage .deck{width:min(74vw,310px);height:min(116vw,470px)}
+  .stage .sum{grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
+}
+@media(prefers-reduced-motion:reduce){
+  .stage .st-bg::after{animation:none}
+}
