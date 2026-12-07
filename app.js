@@ -523,11 +523,6 @@ function anecdoteOfDay() {
   return list[dayNumber() % list.length];
 }
 
-function quickLinks() {
-  const links = [['#/agenda', 'calendar', 'Agenda'], ['#/album', 'album', 'Mon album'], ['#/compte', 'user', 'Espace membre'], ['#/boosters', 'cards', 'Booster'], ['#/animateurs', 'user', 'Animateurs'], ['#/chabbat', 'candle', 'Chabbat']];
-  return `<section class="quick">${links.map(([h, i, l]) => `<a href="${h}"><b>${icon(i)}</b>${l}</a>`).join('')}</section>`;
-}
-
 function pageHome() {
   const evs = upcomingEvents().slice(0, 3);
   const dc = S.dayCard || dailyCard();
@@ -544,7 +539,6 @@ function pageHome() {
     </div>
     <img class="hero-logo" src="logo-tagline.png" alt="DEJJ · Un mouvement pour tous">
   </section>
-  ${quickLinks()}
   <div class="grid g2">
     <section class="block span2">
       <span class="kicker">À venir</span>${cut('Prochains événements', 'mid')}

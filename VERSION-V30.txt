@@ -1,0 +1,2 @@
+V30 - Suppression complète de la rangée de six raccourcis sur la page d’accueil.
+La fonction quickLinks et ses styles CSS sont retirés. Cache PWA renouvelé.
