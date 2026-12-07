@@ -1,7 +1,7 @@
 // DEJJ Community — application principale
 // Un mouvement pour tous. 0 € d'abonnement : hébergement GitHub Pages + offre gratuite Firebase (Spark).
 import { firebaseConfig } from './firebase-config.js';
-import { SEED_CARDS, SEED_WORDS, SEED_ANECDOTES, SEED_QUIZ } from './seed.js';
+import { SEED_CARDS, SEED_ANECDOTES, SEED_QUIZ } from './seed.js';
 import { SAGA_TESTIMONIALS } from './saga-testimonials.js';
 // Le SDK Firebase est chargé dynamiquement : en mode démo (ou hors ligne), l'application
 // fonctionne sans aucun appel réseau. En production, les modules officiels sont récupérés au démarrage.
@@ -214,13 +214,13 @@ const icon = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-h
 /* ============================== Routage ============================== */
 const NAV = [
   ['#/', 'Accueil', 'home'], ['#/agenda', 'Agenda', 'calendar'], ['#/boosters', 'Boosters', 'cards'],
-  ['#/album', 'Album', 'album'], ['#/saga', 'La Saga', 'news'], ['#/infos', 'Infos & dons', 'heart'], ['#/chabbat', 'Chabbat', 'candle']
+  ['#/album', 'Album', 'album'], ['#/animateurs', 'Animateurs', 'user'], ['#/chabbat', 'Chabbat', 'candle']
 ];
 const route = () => location.hash || '#/';
 
 function renderNav() {
   const r = route();
-  const items = [...NAV];
+  const items = NAV.filter(([h]) => h !== '#/animateurs' || can('animateur'));
   if (canManageEvents() || isAdmin()) items.push(['#/admin', 'Admin', 'gear']);
   const on = (h) => (h === '#/' ? r === '#/' : r.startsWith(h));
   $('#nav').innerHTML = items.map(([h, l]) => `<a href="${h}" class="${on(h) ? 'on' : ''}">${l}</a>`).join('');
@@ -253,8 +253,8 @@ function render() {
   if (r === '#/agenda') html = pageAgenda();
   else if (r === '#/boosters') html = pageBoosters();
   else if (r === '#/album') html = pageAlbum();
-  else if (r === '#/saga') html = pageSaga();
-  else if (r === '#/infos') html = pageInfos();
+  else if (r === '#/animateurs') html = pageAnimateurs();
+  else if (r === '#/saga' || r === '#/infos') { location.replace('#/'); html = pageHome(); }
   else if (r === '#/chabbat') html = pageChabbat();
   else if (r === '#/compte') html = pageAccount();
   else if (r.startsWith('#/admin')) html = pageAdmin();
@@ -515,24 +515,23 @@ function eventRow(ev) {
 }
 
 function anecdoteOfDay() {
-  const list = S.anecdotes.length ? S.anecdotes : SEED_ANECDOTES;
-  if (!list.length) return null;
   const today = localDay();
-  const scheduled = list.filter((a) => a.date === today);
-  if (scheduled.length) return scheduled[0];
-  const pub = list.filter((a) => a.published !== false);
-  return pub.length ? pub[dayNumber() % pub.length] : list[0];
+  const authored = (S.anecdotes || []).filter((a) => a.published !== false && a.id !== 'bienvenue');
+  const list = authored.length ? authored : SAGA_TESTIMONIALS;
+  if (!list.length) return null;
+  const scheduled = list.find((a) => a.date === today);
+  if (scheduled) return scheduled;
+  return list[dayNumber() % list.length];
 }
 
 function quickLinks() {
-  const links = [['#/agenda', 'calendar', 'Agenda'], ['#/album', 'album', 'Mon album'], ['#/compte', 'user', 'Espace membre'], ['#/boosters', 'cards', 'Booster'], ['#/saga', 'news', 'La Saga'], ['#/infos', 'heart', 'Infos & dons'], ['#/chabbat', 'candle', 'Chabbat']];
+  const links = [['#/agenda', 'calendar', 'Agenda'], ['#/album', 'album', 'Mon album'], ['#/compte', 'user', 'Espace membre'], ['#/boosters', 'cards', 'Booster'], ['#/animateurs', 'user', 'Animateurs'], ['#/chabbat', 'candle', 'Chabbat']];
   return `<section class="quick">${links.map(([h, i, l]) => `<a href="${h}"><b>${icon(i)}</b>${l}</a>`).join('')}</section>`;
 }
 
 function pageHome() {
   const evs = upcomingEvents().slice(0, 3);
   const dc = S.dayCard || dailyCard();
-  const word = todayWord();
   const an = anecdoteOfDay();
   const all = visibleCards();
   return `
@@ -554,10 +553,6 @@ function pageHome() {
       ${S.events.length ? '<p><a href="#/agenda">Tout l’agenda →</a></p>' : ''}
     </section>
     <section class="block alt tape">
-      <span class="kicker">Mot du jour</span>
-      ${wordBlock(word)}
-    </section>
-    <section class="block tape">
       <span class="kicker">Carte du jour</span>
       <div style="margin-top:.9rem;display:grid;place-items:center">${dc ? `<div style="width:min(250px,100%)" data-act="card" data-id="${esc(dc.id)}">${cardHTML(dc, { full: true, num: all.indexOf(dc) + 1, total: all.length })}</div>` : '<div class="empty">Pas de carte programmée aujourd’hui.</div>'}</div>
     </section>
@@ -572,9 +567,8 @@ function pageHome() {
       <a class="btn" href="#/boosters">${S.user && canOpenBooster() ? 'Ouvrir' : 'Voir les boosters'}</a>
     </section>
     <section class="block span2">
-      <span class="kicker">Anecdote</span>
-      ${an ? `<h3 class="serif" style="font-size:1.3rem;margin:.5rem 0">${esc(an.title)}</h3>${an.year ? `<div class="muted type">${esc(an.year)}</div>` : ''}<p style="font-family:var(--f-serif)">${esc(an.body).replace(/\n/g, '<br>')}</p>` : '<p class="muted">Les anecdotes arrivent bientôt.</p>'}
-      <a class="btn btn-small alt" href="#/saga">Toutes les anecdotes →</a>
+      <span class="kicker">Anecdote du jour · La Saga</span>
+      ${an ? `<h3 class="serif" style="font-size:1.3rem;margin:.5rem 0">${esc(an.title)}</h3>${an.year ? `<div class="muted type">${esc(an.year)}${an.person ? ` · ${esc(an.person)}` : ''}</div>` : ''}<p style="font-family:var(--f-serif)">${esc(an.body || an.summary || '').replace(/\n/g, '<br>')}</p>${an.url ? `<p><a href="${esc(an.url)}" target="_blank" rel="noopener noreferrer">Lire le témoignage dans les archives de La Saga ↗</a></p>` : ''}` : '<p class="muted">Une anecdote de la Saga sera publiée ici chaque jour.</p>'}
     </section>
     <section class="block span2">
       <span class="kicker">Actualités</span>${cut('Les dernières nouvelles', 'mid')}
@@ -582,7 +576,6 @@ function pageHome() {
     </section>
   </div>`;
 }
-
 function newsItem(n) {
   const d = toDate(n.createdAt);
   return `<article class="timeline-item"><h3>${esc(n.title)}</h3>${d ? `<div class="muted type">${esc(fmtDay(d))}</div>` : ''}<p>${esc(n.body).replace(/\n/g, '<br>')}</p></article>`;
@@ -899,93 +892,40 @@ function showStage(pack, wasNew) {
 }
 function closeStage() { S.lock = false; const st = $('#stage'); st.hidden = true; st.innerHTML = ''; refresh(true); }
 
-/* ============================== Mot du jour, carte du jour ============================== */
-function todayWord() {
-  const today = localDay();
-  const sched = (S.words || []).find((w) => w.id === today || w.date === today);
-  if (sched) return sched;
-  if (S.dayWord) return S.dayWord;
-  return SEED_WORDS[dayNumber() % SEED_WORDS.length];
-}
+/* ============================== Carte du jour ============================== */
 function dailyCard() {
   const cards = visibleCards(); if (!cards.length) return null;
   if (S.dayCard) return S.dayCard;
   // Rotation automatique si aucune carte n'est programmée pour aujourd'hui.
   return cards[dayNumber() % cards.length];
 }
-function wordBlock(w) {
-  if (!w) return '<p class="muted">Pas de mot programmé aujourd’hui.</p>';
-  const ws = S.wordState;
-  const len = String(w.word || '').length;
-  return `<div style="margin-top:.8rem">
-    ${ws.revealed ? `<div class="word">${esc(w.word)}</div><div class="reveal">${esc(w.definition || '')}</div>` : `<div class="word" aria-label="Mot caché">${'?'.repeat(Math.min(len, 12))}</div>`}
-    ${ws.hint && !ws.revealed ? `<p class="type">💡 ${esc(w.hint || 'Pas d’indice aujourd’hui.')}</p>` : ''}
-    ${ws.result ? `<p class="${ws.result === 'ok' ? 'good' : 'bad'}">${ws.result === 'ok' ? 'Bravo, bonne réponse.' : 'Ce n’est pas ça, essaie encore.'}</p>` : ''}
-    ${!ws.revealed ? `<div class="row"><input id="word-guess" placeholder="Ta réponse" value="${esc(ws.guess)}" style="flex:1;min-width:120px" aria-label="Ta réponse" autocomplete="off"><button class="btn btn-small" data-act="wordguess">Valider</button></div>
-      <div class="row" style="margin-top:.5rem"><button class="btn btn-small navy" data-act="wordhint">Indice</button><button class="btn btn-small alt" data-act="wordreveal">Révéler</button></div>`
-      : '<button class="btn btn-small ghost" data-act="wordreset">Rejouer demain</button>'}
-  </div>`;
-}
 
-/* ============================== Page : La Saga ============================== */
-function pageSaga() {
-  const an = (S.anecdotes.length ? S.anecdotes : SEED_ANECDOTES).filter((a) => a.published !== false);
-  const quiz = S.quiz.length ? S.quiz : SEED_QUIZ;
-  const terms = [...new Set(SAGA_TESTIMONIALS.map((t) => t.category).filter(Boolean))];
-  const shown = SAGA_TESTIMONIALS.filter((t) => S.saga.cat === 'toutes' || t.category === S.saga.cat);
-  if (!S.quizState.order || S.quizState.order.length !== quiz.length) S.quizState.order = quiz.map((_, i) => i);
-  const order = S.quizState.order;
-  const q = S.quizState;
-  let quizHtml;
-  if (!quiz.length) quizHtml = '<p class="muted">Quiz à venir.</p>';
-  else if (q.done) quizHtml = `<p class="serif" style="font-size:1.3rem">Score : <b>${q.score} / ${quiz.length}</b></p><button class="btn" data-act="quizreset">Rejouer</button>`;
-  else {
-    const cur = quiz[order[q.i]];
-    quizHtml = `<p class="type">Question ${q.i + 1} / ${quiz.length}</p><h3 class="serif">${esc(cur.question)}</h3>
-      ${(cur.options || []).map((o, i) => `<button class="quiz-opt ${q.picked !== null ? (i === cur.answer ? 'ok' : i === q.picked ? 'ko' : '') : ''}" data-act="quizpick" data-i="${i}" ${q.picked !== null ? 'disabled' : ''}>${esc(o)}</button>`).join('')}
-      ${q.picked !== null ? `<button class="btn" data-act="quiznext">${q.i + 1 >= quiz.length ? 'Voir mon score' : 'Question suivante'}</button>` : ''}`;
-  }
-  return `<span class="kicker">Archives de DEJJ La Saga</span>${cut('Témoignages', 'big')}
-  <p class="serif" style="font-size:1.1rem;max-width:48rem">Retrouve les récits, souvenirs et hommages publiés dans les archives de DEJJ La Saga. Chaque entrée renvoie vers le témoignage original.</p>
-  <p class="type muted">${SAGA_TESTIMONIALS.length} témoignages référencés · Archives de 1959 à 2026</p>
-  <div class="tabs saga-tabs">${['toutes', ...terms].map((c) => `<button class="${S.saga.cat === c ? 'on' : ''}" data-act="sagacat" data-v="${esc(c)}">${c === 'toutes' ? 'Tous les témoignages' : esc(c)}</button>`).join('')}</div>
-  <div class="saga-list">${shown.map((t) => `<article class="saga-testimony">
-    <div class="saga-testimony-meta"><span>${esc(t.year || 'Archives')}</span><span>${esc(t.person)}</span></div>
-    <h3>${esc(t.title)}</h3><p>${esc(t.summary)}</p>
-    <div class="saga-testimony-foot"><span>${esc(t.category)}${t.region ? ` · ${esc(t.region)}` : ''}</span><a href="${esc(t.url)}" target="_blank" rel="noopener noreferrer">Lire le témoignage original ↗</a></div>
-  </article>`).join('') || '<div class="empty">Aucun témoignage dans cette catégorie.</div>'}</div>
-  <p class="muted" style="margin-top:1rem">Source : <a href="https://www.dejjlasaga.com/fr/temoignages.php" target="_blank" rel="noopener noreferrer">DEJJ La Saga — Témoignages</a>. Les résumés sont des présentations courtes ; le texte intégral reste sur le site source.</p>
-  <div class="grid g2" style="margin-top:1.6rem">
-    <section class="block"><span class="kicker">Anecdotes</span>
-      ${an.length ? an.map((a) => `<article class="timeline-item"><h3>${esc(a.title)}</h3>${a.year ? `<div class="muted type">${esc(a.year)}</div>` : ''}<p>${esc(a.body).replace(/\n/g, '<br>')}</p></article>`).join('') : '<p class="muted">Aucune anecdote publiée.</p>'}
-    </section>
-    <section class="block alt tape"><span class="kicker">Quiz</span><div style="margin-top:.8rem">${quizHtml}</div></section>
-  </div>`;
-}
-
-
-function pageInfos() {
-  return `<span class="kicker">Le mouvement</span>${cut('Infos & dons', 'big')}
-    <section class="block info-block">
-      <h2 class="serif">Les tranches d’âge</h2>
-      <div class="age-cards">
-        <article><span class="age-label">REDEF</span><h3>Primaire</h3><p>À partir du CP.</p></article>
-        <article><span class="age-label">PIONNIERS</span><h3>Collège</h3><p>De la 6e à la 4e.</p></article>
-        <article><span class="age-label">JAC</span><h3>Lycée</h3><p>De la 3e à la Terminale.</p></article>
-      </div>
-      <p class="muted">Repères publiés par le DEJJ dans sa présentation des séjours. Les groupes et critères d’inscription peuvent être précisés par l’équipe locale.</p>
-    </section>
-    <section class="block info-block">
-      <h2 class="serif">Soutenir le DEJJ</h2>
-      <p>Les dons contribuent notamment aux activités éducatives, aux journées en centre de vacances, aux formations BAFA et aux séjours.</p>
-      <div class="donation-list">
-        ${[['1,90 €','Le petit DEJJ'],['4,90 €','La pause DEJJ'],['9,90 €',"Le DEJJ’euner"],['15,90 €',"DEJJ’Flix"],['19,90 €','Le bouquet du DEJJ'],['29,90 €','Le caddie du DEJJ']].map(([price,label]) => `<div><b>${price}/mois</b><span>${label}</span></div>`).join('')}
-      </div>
-      <a class="btn" href="https://www.dejj.fr/copie-de-faire-un-don" target="_blank" rel="noopener">Faire un don au DEJJ</a>
-    </section>
-    <p class="info-source">Les informations sur les activités locales sont limitées aux événements du DEJJ Marseille.</p>
-    <a href="https://www.dejj.fr/event-list" target="_blank" rel="noopener">Consulter la page officielle des événements du DEJJ</a>
-  `;
+/* ============================== Boîte à outils des animateurs ============================== */
+const ANIMATOR_RESOURCES = [
+  {cat:'activites', title:'Le blason de mon équipe', age:'6–12 ans', time:'30–40 min', materials:'Grandes feuilles, feutres, crayons, ruban adhésif', goal:'Créer une identité collective et faire participer chaque enfant.', steps:['Former des équipes de 4 à 6 enfants.','Chaque équipe dessine un blason avec un nom, une devise et trois valeurs communes.','Chaque enfant propose un symbole et explique son choix.','Présenter les blasons et afficher celui du groupe.'], adapt:'Pour les plus jeunes, proposer des pictogrammes à découper.'},
+  {cat:'activites', title:'Défi coopération : la tour silencieuse', age:'7–14 ans', time:'20 min', materials:'Feuilles A4 ou gobelets en carton', goal:'Développer l’écoute, la coopération et la communication non verbale.', steps:['Répartir les enfants en petites équipes.','Construire la tour la plus haute sans parler.','Après un premier essai, accorder deux minutes pour préparer une stratégie.','Faire un retour : qu’est-ce qui a aidé l’équipe à réussir ?'], adapt:'Remplacer la compétition par un défi collectif où toutes les équipes construisent une seule tour.'},
+  {cat:'veillees', title:'La veillée des souvenirs', age:'Tous âges', time:'35–45 min', materials:'Cartes de questions, lumière douce, enceinte facultative', goal:'Faire circuler les souvenirs positifs et renforcer le sentiment d’appartenance.', steps:['Installer le groupe en cercle.','Proposer des questions simples : un moment drôle, une découverte, un geste d’amitié.','Chacun peut raconter, passer son tour ou répondre en dessinant.','Terminer par un mot que chacun souhaite garder de la journée.'], adapt:'Ne jamais obliger un enfant à prendre la parole ; prévoir une boîte à réponses anonymes.'},
+  {cat:'veillees', title:'Le grand quiz des équipes', age:'8–15 ans', time:'30 min', materials:'Questions préparées, papier, stylos, tableau de scores', goal:'Créer une veillée dynamique qui valorise les connaissances et l’esprit d’équipe.', steps:['Préparer 4 manches : culture générale, musique, DEJJ, défis mime.','Former des équipes équilibrées.','Alterner questions, défis rapides et questions bonus.','Faire gagner des points pour la coopération et l’encouragement, pas seulement les bonnes réponses.'], adapt:'Prévoir des questions de difficulté différente pour que chacun puisse contribuer.'},
+  {cat:'jeux', title:'Le jeu des missions secrètes', age:'8–15 ans', time:'20–30 min', materials:'Petits papiers avec missions adaptées', goal:'Encourager les interactions positives et l’attention aux autres.', steps:['Distribuer à chacun une mission discrète et bienveillante.','Exemples : faire rire quelqu’un, remercier un camarade, aider à ranger.','Laisser le jeu se dérouler pendant une activité.','À la fin, chacun peut deviner les missions sans désigner ni ridiculiser personne.'], adapt:'Interdire les missions qui impliquent de mentir, exclure ou mettre quelqu’un mal à l’aise.'},
+  {cat:'jeux', title:'Relais des énigmes', age:'7–13 ans', time:'25 min', materials:'Enveloppes, cartes d’énigmes, crayons', goal:'Associer mouvement, réflexion et entraide.', steps:['Installer 4 à 6 postes avec une énigme par poste.','Chaque équipe doit résoudre l’énigme pour obtenir l’indice suivant.','Un enfant différent devient lecteur à chaque étape.','La dernière énigme mène à un message collectif ou à un petit trésor symbolique.'], adapt:'Prévoir des indices gradués et des postes accessibles à tous.'},
+  {cat:'juif', title:'Le calendrier juif vivant', age:'8–15 ans', time:'30 min', materials:'Cartes des fêtes, ficelle, pinces, feuilles', goal:'Découvrir les grandes fêtes et les repères du calendrier juif.', steps:['Distribuer des cartes avec les noms des fêtes et des saisons.','Les enfants les placent dans l’ordre sur une ligne du temps.','Associer à chaque fête un symbole, une valeur ou une tradition.','Conclure en demandant ce que ces rendez-vous apportent à la vie collective.'], adapt:'Faire valider les explications et les traditions locales par le responsable pédagogique.'},
+  {cat:'juif', title:'Les valeurs en action', age:'9–15 ans', time:'25–35 min', materials:'Cartes de situations, tableau', goal:'Relier des valeurs juives à des situations concrètes de la vie quotidienne.', steps:['Présenter une valeur à la fois : tsédaka, hessed, kavod, responsabilité.','Lire une situation vécue à l’école, en famille ou en groupe.','En petits groupes, imaginer une action concrète qui incarne cette valeur.','Partager les idées et choisir un engagement réalisable pour la semaine.'], adapt:'Présenter les notions avec des mots simples et faire vérifier les formulations religieuses par un référent compétent.'},
+  {cat:'enfants', title:'La chasse aux cinq sens', age:'4–8 ans', time:'15–20 min', materials:'Objets du quotidien, sacs opaques, images', goal:'Développer l’observation et le vocabulaire par le jeu sensoriel.', steps:['Préparer plusieurs petits ateliers : toucher, écouter, observer, sentir.','Les enfants devinent les objets sans se mettre en difficulté.','Associer chaque découverte à un mot ou à un dessin.','Terminer par un petit tour de partage.'], adapt:'Vérifier les allergies, éviter les aliments et respecter les sensibilités sensorielles.'},
+  {cat:'enfants', title:'L’histoire en images', age:'5–9 ans', time:'20–25 min', materials:'Images séquentielles, feuilles, crayons', goal:'Développer l’expression orale, l’imagination et l’écoute.', steps:['Distribuer 3 à 5 images dans le désordre.','Les enfants les remettent dans un ordre cohérent.','Ils inventent ensemble une histoire et lui donnent un titre.','Chaque groupe présente son histoire en quelques phrases.'], adapt:'Accepter les réponses par dessin, mime ou parole.'}
+];
+const ANIMATOR_CATS = [['tous','Toutes les ressources'],['activites','Activités'],['veillees','Veillées'],['jeux','Jeux'],['juif','Contenus juifs'],['enfants','Idées pour les enfants']];
+const animatorState = {cat:'tous'};
+function pageAnimateurs() {
+  if (!can('animateur')) return `<span class="kicker">Espace réservé à l’équipe</span>${cut('Boîte à outils des animateurs','big')}<section class="block"><p>Cette rubrique est réservée aux animateurs, responsables et administrateurs. Connecte-toi avec un compte autorisé pour accéder aux fiches de préparation.</p><a class="btn" href="#/compte">Connexion / Mon compte</a></section>`;
+  const cat = animatorState.cat;
+  const items = ANIMATOR_RESOURCES.filter((r) => cat === 'tous' || r.cat === cat);
+  return `<span class="kicker">Espace équipe · préparation pédagogique</span>${cut('Boîte à outils des animateurs','big')}
+    <p class="serif" style="font-size:1.08rem;max-width:52rem">Des idées prêtes à adapter pour préparer les activités, les veillées et les temps de vie juive. Chaque fiche précise l’âge, la durée, le matériel et le déroulé.</p>
+    <section class="block animator-intro" style="margin:1rem 0"><h2 class="serif">Préparer simplement, animer collectivement</h2><p>Choisis une rubrique, ouvre une fiche et adapte-la à ton groupe, au lieu et au temps disponible. Pense à vérifier les besoins particuliers des enfants et les consignes de sécurité avant chaque activité.</p></section>
+    <div class="tabs animator-tabs" aria-label="Filtrer les ressources">${ANIMATOR_CATS.map(([v,l])=>`<button class="${cat===v?'on':''}" data-act="animcat" data-v="${v}">${l}</button>`).join('')}</div>
+    <p class="type muted">${items.length} fiches disponibles · Ressources à adapter à chaque groupe</p>
+    <div class="animator-grid">${items.map((r)=>`<article class="block animator-card"><span class="kicker">${ANIMATOR_CATS.find(([v])=>v===r.cat)?.[1]||''}</span><h3 class="serif">${r.title}</h3><div class="animator-meta"><span>${r.age}</span><span>${r.time}</span></div><p>${r.goal}</p><details><summary>Voir la fiche de préparation</summary><p><strong>Matériel :</strong> ${r.materials}</p><ol>${r.steps.map(x=>`<li>${x}</li>`).join('')}</ol><p><strong>Adaptation :</strong> ${r.adapt}</p></details></article>`).join('')}</div>
+    <section class="block" style="margin-top:1.2rem"><h2 class="serif">Un outil à enrichir</h2><p>Cette première bibliothèque constitue une base de départ. Les responsables pourront la compléter avec les fiches validées par l’équipe : déroulés de veillées, grands jeux, chants, contenus de fêtes et activités par tranche d’âge.</p></section>`;
 }
 
 /* ============================== Chabbat ============================== */
@@ -1136,7 +1076,7 @@ function pageAccount() {
         <h4 class="type" style="margin:1rem 0 .3rem">Préférences d’alertes</h4>
         <label class="chk"><input type="checkbox" name="notifyEvents" ${p.notifyEvents !== false ? 'checked' : ''}> Rappels d’événements (J-7, J-3, jour J)</label>
         <label class="chk"><input type="checkbox" name="notifyCards" ${p.notifyCards !== false ? 'checked' : ''}> Nouvelle carte et carte du jour</label>
-        <label class="chk"><input type="checkbox" name="notifyContent" ${p.notifyContent !== false ? 'checked' : ''}> Nouveaux contenus (anecdotes, quiz, mot du jour)</label>
+        <label class="chk"><input type="checkbox" name="notifyContent" ${p.notifyContent !== false ? 'checked' : ''}> Nouveaux contenus (anecdotes et quiz)</label>
         <div class="form-actions"><button class="btn" type="submit">Enregistrer</button><button class="btn navy" type="button" data-act="logout">Se déconnecter</button></div>
       </form>
     </section>
@@ -1178,8 +1118,7 @@ function notifications() {
     const dc = dailyCard(); if (dc) list.push({ key: `card-${localDay()}-${dc.id}`, icon: '✨', text: `Carte du jour : ${dc.name}`, href: '#/' });
   }
   if (p.notifyContent !== false) {
-    const an = anecdoteOfDay(); if (an) list.push({ key: `an-${localDay()}-${an.id}`, icon: '📖', text: `Anecdote du jour : ${an.title}`, href: '#/saga' });
-    const w = todayWord(); if (w) list.push({ key: `word-${localDay()}`, icon: '🔤', text: 'Le mot du jour t’attend.', href: '#/' });
+    const an = anecdoteOfDay(); if (an) list.push({ key: `an-${localDay()}-${an.id}`, icon: '📖', text: `Anecdote du jour : ${an.title}`, href: '#/' });
   }
   return list;
 }
@@ -1263,11 +1202,6 @@ const TABS = {
       F('toVerify', 'Marquer « à valider » (visible en admin)', 'bool', { def: false }),
       F('published', 'Publiée', 'bool', { def: true }),
       F('inPack', 'Tirable dans les boosters', 'bool', { def: true })]
-  },
-  words: {
-    label: 'Mots du jour', coll: 'words', min: 'responsable', id: { label: 'Date (AAAA-MM-JJ)', date: true },
-    title: (d) => d.word, sub: (d) => d.id, sort: (a, b) => b.id.localeCompare(a.id), planning: 'words',
-    fields: [F('word', 'Mot'), F('hint', 'Indice', 'text', { opt: 1 }), F('definition', 'Définition (révélée après la réponse)', 'textarea')]
   },
   daily: {
     label: 'Carte du jour', coll: 'daily', min: 'responsable', id: { label: 'Date (AAAA-MM-JJ)', date: true },
@@ -1737,16 +1671,7 @@ document.addEventListener('click', async (e) => {
     case 'albumsort': S.album.sort = t.dataset.v; render(); break;
     case 'albumowned': S.album.owned = t.dataset.v; render(); break;
     case 'albumcat': S.album.cat = t.dataset.v; render(); break;
-    case 'sagacat': S.saga.cat = t.dataset.v; render(); break;
-    case 'wordguess': {
-      const w = todayWord(); const g = $('#word-guess')?.value || ''; S.wordState.guess = g;
-      S.wordState.result = normWord(g) === normWord(w?.word) ? 'ok' : 'ko';
-      if (S.wordState.result === 'ok') S.wordState.revealed = true;
-      render(); break;
-    }
-    case 'wordhint': S.wordState.hint = true; S.wordState.guess = $('#word-guess')?.value || ''; render(); break;
-    case 'wordreveal': S.wordState.revealed = true; render(); break;
-    case 'wordreset': S.wordState = { guess: '', hint: false, revealed: false, result: '' }; render(); break;
+    case 'animcat': animatorState.cat = t.dataset.v; render(); break;
     case 'quizpick': {
       const quiz = S.quiz.length ? S.quiz : SEED_QUIZ; const i = Number(t.dataset.i);
       const cur = quiz[S.quizState.order[S.quizState.i]];
@@ -1859,7 +1784,6 @@ document.addEventListener('click', async (e) => {
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { if (!$('#stage').hidden && !S.lock) closeStage(); closeModal(); }
-  if (e.key === 'Enter' && e.target.id === 'word-guess') { e.preventDefault(); $('[data-act="wordguess"]')?.click(); }
 });
 
 // Recherche dans l'album / les listes admin sans re-render complet (on garde le curseur)
