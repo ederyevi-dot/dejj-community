@@ -224,7 +224,6 @@ function renderNav() {
   if (canManageEvents() || isAdmin()) items.push(['#/admin', 'Admin', 'gear']);
   const on = (h) => (h === '#/' ? r === '#/' : r.startsWith(h));
   $('#nav').innerHTML = items.map(([h, l]) => `<a href="${h}" class="${on(h) ? 'on' : ''}">${l}</a>`).join('');
-  $('#tabbar').innerHTML = items.map(([h, l, i]) => `<a href="${h}" class="${on(h) ? 'on' : ''}"><b>${icon(i)}</b>${l}</a>`).join('');
   const acc = $('#head-account');
   acc.textContent = S.user ? (S.profile?.name || 'Mon compte') : 'Connexion';
   const n = notifications().length;

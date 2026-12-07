@@ -6,7 +6,7 @@
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--cream) var(--paper);color:var(--ink);font-family:var(--f-body);line-height:1.5;padding-bottom:76px;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--cream) var(--paper);color:var(--ink);font-family:var(--f-body);line-height:1.5;padding-bottom:0;-webkit-tap-highlight-color:transparent}
 img{max-width:100%}
 a{color:var(--navy)}
 h1,h2,h3{margin:0}
@@ -24,18 +24,7 @@ h1,h2,h3{margin:0}
 .head-actions{display:flex;align-items:center;gap:.5rem;margin-left:auto}
 .bell{position:relative;background:none;border:0;font-size:1.3rem;cursor:pointer;color:#fff}
 .bell span{position:absolute;top:-6px;right:-6px;background:var(--orange);color:#fff;font:700 .7rem var(--f-body);border-radius:50%;min-width:18px;height:18px;display:grid;place-items:center}
-@media(min-width:860px){.nav{display:flex}.head-actions{margin-left:0}.tabbar{display:none!important}body{padding-bottom:0}}
-/* Barre d'onglets mobile : défilement horizontal si beaucoup de sections */
-.tabbar{overflow-x:auto;scrollbar-width:none}
-.tabbar::-webkit-scrollbar{display:none}
-.tabbar a{flex:0 0 auto;min-width:62px}
-.tabbar a b{display:grid;place-items:center}
-
-.tabbar{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--navy);border-top:4px solid var(--orange);z-index:60;padding-bottom:env(safe-area-inset-bottom)}
-.tabbar a{flex:1;text-align:center;color:var(--cream);text-decoration:none;font:600 .68rem var(--f-body);padding:.45rem 0;text-transform:uppercase;letter-spacing:.04em}
-.tabbar a b{display:block;font-size:1.25rem;line-height:1.1}
-.tabbar a.on{background:var(--yellow);color:var(--navy)}
-
+@media(min-width:860px){.nav{display:flex}.head-actions{margin-left:0}}
 main{max-width:1100px;margin:0 auto;padding:1.2rem 1rem 2rem;outline:none}
 .foot{text-align:center;font:.8rem var(--f-type);color:#6b6248;padding:1.5rem 1rem}
 
@@ -534,7 +523,6 @@ input[type="file"]{border:2px dashed var(--ink);background:#fffdf6;padding:.45re
 
 /* Icônes */
 .ic{width:1.5em;height:1.5em;display:inline-block;vertical-align:-.3em}
-.tabbar .ic{width:1.35rem;height:1.35rem}
 .bell .ic{width:1.5rem;height:1.5rem}
 .quick .ic{width:1.45rem;height:1.45rem;color:var(--navy)}
 .quick a:hover .ic{color:var(--orange)}
@@ -553,8 +541,7 @@ input[type="file"]{border:2px dashed var(--ink);background:#fffdf6;padding:.45re
 }
 body{background:#f5f3ed}
 .masthead{border-bottom:1px solid #d7d2c6;box-shadow:none}
-.tabbar{border-top:1px solid #d7d2c6}
-.nav a:hover,.nav a.on,.tabbar a.on{background:#e8e4d9;color:var(--navy);transform:none}
+.nav a:hover,.nav a.on,{background:#e8e4d9;color:var(--navy);transform:none}
 .cut span,.cut span:nth-child(n){background:var(--navy);color:#fff;border:0;box-shadow:none;clip-path:none;transform:none}
 .kicker{background:#e8e4d9;color:#34465c;transform:none;border-radius:3px}
 .hero{background:var(--navy);clip-path:none;border-radius:12px}
@@ -590,7 +577,6 @@ body{background:#f5f3ed}
 .donation-list b{font-size:1.05rem;color:var(--navy)}
 .donation-list span{font-size:.86rem;color:#596575}
 .info-source{margin-top:1rem;color:#657080;font-size:.85rem}
-@media(max-width:520px){.tabbar a{font-size:.58rem;min-width:52px}.tabbar a b{font-size:1.05rem}}
 
 
 /* Bannière d'installation PWA */
