@@ -930,11 +930,13 @@ function pageAnimateurs() {
   return `<span class="kicker">Espace équipe · bibliothèque pédagogique</span>${cut('Boîte à outils des animateurs','big')}
     <p class="serif" style="font-size:1.08rem;max-width:52rem">Une bibliothèque de 319 fiches pour préparer des activités, des veillées, des jeux et des temps de transmission autour de la culture et de la vie juives.</p>
     <section class="block animator-downloads" style="margin:1rem 0">
-      <h2 class="serif">Fiches pratiques à télécharger</h2>
-      <p>Prépare tes activités avec les modèles de la Boîte à Anim’. Tu peux imprimer la fiche PDF ou compléter la version Word puis l’enregistrer.</p>
+      <h2 class="serif">Fiche de préparation d’activité</h2>
+      <p>Cette fiche sert à construire une animation avant de la proposer au groupe. Elle aide l’animateur à clarifier ce qu’il veut transmettre, à prévoir le matériel et à organiser les étapes, pour que l’activité soit adaptée à l’âge des participants et au temps disponible.</p>
+      <p>Elle se remplit en amont de l’activité : indique le nom, la tranche d’âge et la durée, puis précise les objectifs, le thème ou le message, le lieu et les ressources nécessaires. Décris ensuite les étapes dans l’ordre, le rôle de chaque animateur, les points de vigilance ou adaptations à prévoir, et les critères qui permettront de voir si l’activité a atteint son objectif.</p>
+      <p>Utilise le PDF pour imprimer et remplir à la main. Utilise le document Word pour compléter la fiche sur ordinateur, puis l’enregistrer et la partager avec ton équipe.</p>
       <div class="animator-download-grid">
-        <a class="btn" href="documents-animateurs/fiche-activite-dejj.pdf" download="Fiche-activite-DEJJ.pdf">Télécharger la fiche PDF</a>
-        <a class="btn alt" href="documents-animateurs/fiche-activite-dejj-modifiable.docx" download="Fiche-activite-DEJJ-modifiable.docx">Télécharger la fiche Word modifiable</a>
+        <a class="btn" href="./fiche-activite-dejj.pdf" download="Fiche-activite-DEJJ.pdf">Télécharger la fiche PDF</a>
+        <a class="btn alt" href="./fiche-activite-dejj-modifiable.docx" download="Fiche-activite-DEJJ-modifiable.docx">Télécharger la fiche Word modifiable</a>
       </div>
     </section>
     <section class="block animator-intro" style="margin:1rem 0"><h2 class="serif">Trouver une idée et préparer son animation</h2><p>Recherche par mot-clé ou par thème, puis choisis le niveau adapté : Redef, Pionniers ou JAC. Les fiches comprennent des repères pour l’animateur, des questions, des contenus et des propositions d’activités lorsqu’ils sont disponibles.</p></section>
