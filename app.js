@@ -1349,13 +1349,37 @@ function adminCrud(cfg) {
   const ed = S.adm.edit;
   const idField = cfg.id ? `<label class="f" for="f-docid">${cfg.id.label}</label><input id="f-docid" name="__id" ${cfg.id.date ? 'type="date"' : ''} value="${esc(ed?.id || (cfg.id.date ? localDay() : ''))}" ${ed ? 'readonly' : ''} placeholder="${cfg.id.from ? 'Laisser vide pour le générer depuis le nom' : ''}" ${cfg.id.from || cfg.id.date ? '' : 'required'}>` : '';
   const q = S.adm.q ? norm(S.adm.q) : '';
-  const docs = (S.adm.docs || []).filter((d) => !q || norm(`${cfg.title(d)} ${cfg.sub(d)}`).includes(q));
+  const cardFilter = S.adm.cardFilter || 'all';
+  const allDocs = S.adm.docs || [];
+  const docs = allDocs.filter((d) => {
+    if (cfg.coll === 'cards') {
+      if (cardFilter === 'published' && d.published === false) return false;
+      if (cardFilter === 'hidden' && d.published !== false) return false;
+      if (cardFilter === 'pack' && d.inPack === false) return false;
+      if (cardFilter === 'notpack' && d.inPack !== false) return false;
+    }
+    return !q || norm(`${cfg.title(d)} ${cfg.sub(d)} ${d.id}`).includes(q);
+  });
   const form = `<form class="block" data-form="admin">${ed ? '<span class="chip o">Modification</span>' : '<span class="chip y">Nouveau</span>'}
     ${cfg.note ? `<p class="muted">${esc(cfg.note)}</p>` : ''}
     ${idField}${cfg.fields.map((f) => fieldHtml(f, ed)).join('')}
     <div class="form-actions"><button class="btn" type="submit">${ed ? 'Enregistrer' : 'Ajouter'}</button>${ed ? '<button type="button" class="btn ghost" data-act="admcancel">Annuler</button>' : ''}${['cards', 'words', 'anecdotes', 'quiz'].includes(cfg.coll) ? `<button type="button" class="btn alt" data-act="seedextra" data-coll="${cfg.coll}">Importer le contenu de départ</button>` : ''}</div></form>`;
-  const list = `<div class="admin-tools"><input id="adm-q" placeholder="Filtrer…" value="${esc(S.adm.q)}"><span class="muted">${docs.length} élément${docs.length > 1 ? 's' : ''}</span></div>
-    <div class="admin-list">${docs.map((d) => `<div class="admin-item"><span><b>${esc(cfg.title(d) || d.id)}</b><br><small class="muted">${esc(cfg.sub(d) || '')}${cfg.coll === 'events' && d.animators?.length ? ` · Animateurs : ${esc(d.animators.join(', '))}` : ''}${cfg.coll === 'events' && d.registrationOpen === false ? ' · inscriptions fermées' : ''}</small>${d.toVerify ? ' <span class="chip y">à valider</span>' : ''}${d.published === false ? ' <span class="chip">masqué</span>' : ''}</span>
+  const cardCounts = cfg.coll === 'cards' ? {
+    all: allDocs.length,
+    published: allDocs.filter((d) => d.published !== false).length,
+    hidden: allDocs.filter((d) => d.published === false).length,
+    pack: allDocs.filter((d) => d.inPack !== false).length,
+    notpack: allDocs.filter((d) => d.inPack === false).length
+  } : null;
+  const cardFilters = cardCounts ? `<div class="admin-card-filters" role="group" aria-label="Filtrer les cartes">
+    <button type="button" class="btn btn-small ${cardFilter === 'all' ? 'navy' : 'alt'}" data-act="cardadminfilter" data-v="all">Toutes (${cardCounts.all})</button>
+    <button type="button" class="btn btn-small ${cardFilter === 'published' ? 'navy' : 'alt'}" data-act="cardadminfilter" data-v="published">Publiées (${cardCounts.published})</button>
+    <button type="button" class="btn btn-small ${cardFilter === 'hidden' ? 'navy' : 'alt'}" data-act="cardadminfilter" data-v="hidden">Non publiées (${cardCounts.hidden})</button>
+    <button type="button" class="btn btn-small ${cardFilter === 'pack' ? 'navy' : 'alt'}" data-act="cardadminfilter" data-v="pack">Dans les boosters (${cardCounts.pack})</button>
+    <button type="button" class="btn btn-small ${cardFilter === 'notpack' ? 'navy' : 'alt'}" data-act="cardadminfilter" data-v="notpack">Hors boosters (${cardCounts.notpack})</button>
+  </div>` : '';
+  const list = `${cardFilters}<div class="admin-tools"><input id="adm-q" placeholder="Filtrer…" value="${esc(S.adm.q)}"><span class="muted">${docs.length} / ${allDocs.length} carte${allDocs.length > 1 ? 's' : ''}</span></div>
+    <div class="admin-list">${docs.map((d) => `<div class="admin-item"><span><b>${esc(cfg.title(d) || d.id)}</b><br><small class="muted">${esc(cfg.sub(d) || '')}${cfg.coll === 'events' && d.animators?.length ? ` · Animateurs : ${esc(d.animators.join(', '))}` : ''}${cfg.coll === 'events' && d.registrationOpen === false ? ' · inscriptions fermées' : ''}</small>${d.toVerify ? ' <span class="chip y">à valider</span>' : ''}${cfg.coll === 'cards' ? (d.published === false ? ' <span class="chip">Non publiée</span>' : ' <span class="chip g">Publiée</span>') : (d.published === false ? ' <span class="chip">masqué</span>' : '')}${cfg.coll === 'cards' ? (d.inPack === false ? ' <span class="chip">Hors booster</span>' : '') : ''}</span>
       <span class="row">${cfg.coll === 'events' ? `<button class="btn btn-small alt" data-act="csv" data-id="${esc(d.id)}">CSV</button><button class="btn btn-small alt" data-act="xls" data-id="${esc(d.id)}">Excel</button>` : ''}${cfg.coll === 'cards' ? `<button class="btn btn-small alt" data-act="cardpreview" data-id="${esc(d.id)}">Aperçu</button>` : ''}<button class="btn btn-small navy" data-act="admedit" data-id="${esc(d.id)}">Modifier</button><button class="btn btn-small danger" data-act="admdel" data-id="${esc(d.id)}">Supprimer</button></span></div>`).join('') || '<div class="empty">Rien pour le moment.</div>'}</div>`;
   return `${cfg.planning ? planningGrid(cfg.planning) : ''}${form}${list}`;
 }
@@ -1453,6 +1477,11 @@ async function loadAdmin(tab = S.adm.tab) {
       let docs = [];
       if (cfg.special === 'members') docs = Object.entries(D.users).map(([id, v]) => ({ id, ...v }));
       else docs = Object.entries(D[cfg.coll] || {}).map(([id, v]) => ({ id, ...v }));
+      if (tab === 'cards') {
+        const merged = new Map(allCards().map((c) => [c.id, c]));
+        docs.forEach((c) => merged.set(c.id, { ...(merged.get(c.id) || {}), ...c }));
+        docs = [...merged.values()];
+      }
       if (cfg.sort) docs.sort(cfg.sort);
       S.adm = { ...S.adm, tab, docs, edit: null, loadedTab: tab };
     } else {
@@ -1464,6 +1493,11 @@ async function loadAdmin(tab = S.adm.tab) {
       } else {
         const snap = await getDocs(collection(db, cfg.coll));
         docs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (tab === 'cards') {
+          const merged = new Map(allCards().map((c) => [c.id, c]));
+          docs.forEach((c) => merged.set(c.id, { ...(merged.get(c.id) || {}), ...c }));
+          docs = [...merged.values()];
+        }
         if (cfg.sort) docs.sort(cfg.sort);
       }
       S.adm = { ...S.adm, tab, docs, edit: null, loadedTab: tab };
@@ -1785,6 +1819,7 @@ document.addEventListener('click', async (e) => {
       await loadAdmin(next);
       break;
     }
+    case 'cardadminfilter': S.adm.cardFilter = t.dataset.v || 'all'; render(); break;
     case 'admedit': S.adm.edit = { id, data: (S.adm.docs || []).find((d) => d.id === id) }; render(); window.scrollTo(0, 0); break;
     case 'admcancel': S.adm.edit = null; render(); break;
     case 'admdel': {
