@@ -208,23 +208,27 @@ const ICONS = {
   candle: '<path d="M12 3c2.2 2.2 3 3.1 3 4.4A3 3 0 0 1 9 7.4C9 6.1 9.8 5.2 12 3z"/><rect x="8.5" y="11" width="7" height="10" rx="1"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',
+  book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 5.5v16.5M8 7h8M8 11h8"/>',
+  shield: '<path d="M12 3 20 6v5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V6z"/><path d="m8.5 12 2.2 2.2 4.8-5"/>',
   bell: '<path d="M6 9a6 6 0 1 1 12 0c0 4 1.5 5.5 2 6H4c.5-.5 2-2 2-6z"/><path d="M10 20a2 2 0 0 0 4 0"/>'
 };
 const icon = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[n] || ''}</svg>`;
 
 /* ============================== Routage ============================== */
 const NAV = [
-  ['#/', 'Accueil', 'home'], ['#/agenda', 'Agenda', 'calendar'], ['#/boosters', 'Boosters', 'cards'],
-  ['#/album', 'Album', 'album'], ['#/animateurs', 'Animateurs', 'user'], ['#/chabbat', 'Chabbat', 'candle']
+  ['#/agenda', 'Agenda', 'calendar'], ['#/boosters', 'Booster', 'cards'], ['#/album', 'Album', 'album'],
+  ['#/', 'Accueil', 'home'], ['#/animateurs', 'Animateurs', 'user'], ['#/chabbat', 'Chabbat', 'candle']
 ];
 const route = () => location.hash || '#/';
 
 function renderNav() {
   const r = route();
-  const items = NAV.filter(([h]) => h !== '#/animateurs' || can('animateur'));
-  if (canManageEvents() || isAdmin()) items.push(['#/admin', 'Admin', 'gear']);
+  const items = NAV.slice();
+  if (isAdmin()) items.push(['#/admin', 'Admin', 'gear']);
   const on = (h) => (h === '#/' ? r === '#/' : r.startsWith(h));
-  $('#nav').innerHTML = items.map(([h, l]) => `<a href="${h}" class="${on(h) ? 'on' : ''}">${l}</a>`).join('');
+  const markup = items.map(([h, l, ic]) => `<a href="${h}" class="${on(h) ? 'on' : ''}" aria-label="${l}">${icon(ic)}<span>${l}</span></a>`).join('');
+  $('#nav').innerHTML = markup;
+  const mobile = $('#mobile-nav'); if (mobile) mobile.innerHTML = markup;
   const acc = $('#head-account');
   acc.textContent = S.user ? (S.profile?.name || 'Mon compte') : 'Connexion';
   const n = notifications().length;

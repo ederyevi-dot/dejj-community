@@ -824,3 +824,62 @@ body{background:#f5f3ed}
 .stage .stk{
   box-shadow:0 4px 8px rgba(0,0,0,.32),inset 0 0 0 1px rgba(255,255,255,.13);
 }
+
+
+/* V34 — interface mobile simplifiée et navigation fixe */
+.mobile-nav{display:none}
+@media(max-width:859px){
+  body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+  .masthead{position:relative}
+  .nav{display:none!important}
+  .head-actions{margin-left:auto}
+  .mobile-nav{
+    display:flex;position:fixed;z-index:1000;left:0;right:0;bottom:0;
+    min-height:62px;padding:7px 4px calc(7px + env(safe-area-inset-bottom));
+    background:#fff;border-top:1px solid #e6e8ed;
+    box-shadow:0 -4px 16px rgba(12,28,58,.08);
+    justify-content:space-around;align-items:center;gap:0;
+  }
+  .mobile-nav a{
+    flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:3px;text-decoration:none;color:#667085;
+    font:600 9px/1.1 Inter,Arial,sans-serif;padding:3px 0;
+    border-radius:9px;white-space:nowrap;
+  }
+  .mobile-nav a .ic{width:21px;height:21px;vertical-align:0}
+  .mobile-nav a.on{color:#17458a;background:#edf3ff}
+  .mobile-nav a.on .ic{stroke-width:2.3}
+  .mobile-nav a span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  #view{padding-bottom:12px}
+}
+@media(min-width:860px){
+  .mobile-nav{display:none!important}
+}
+
+/* Nettoyage visuel : cartes plates, arrondis cohérents, suppression des effets décoratifs */
+.block,.block.alt,.block.dark,.card,.admin-item,.event-card,.tool-card,.fiche-card,
+.modal-in,.tabs button,.btn,.input,.form-control{
+  border-radius:12px!important;
+}
+.block,.block.alt,.block.dark{
+  box-shadow:none!important;border:1px solid rgba(20,35,60,.12)!important;
+  transform:none!important;clip-path:none!important;
+}
+.block:nth-child(odd),.block:nth-child(even){transform:none!important}
+.card,.admin-item,.event-card,.tool-card,.fiche-card{
+  box-shadow:none!important;transform:none!important;
+}
+.kicker{
+  display:block!important;width:fit-content;background:transparent!important;
+  color:var(--navy)!important;padding:0!important;margin:0 0 .45rem!important;
+  transform:none!important;border-radius:0!important;letter-spacing:.08em;
+}
+.block.dark .kicker{color:#fff!important}
+.badge,.badge-free,.rv-badge,.tag-badge{display:none!important}
+.tape::before{display:none!important}
+.cut span{transform:none!important;clip-path:none!important;box-shadow:none!important}
+.btn,.tabs button{transform:none!important}
+a:hover,button:hover{transform:none!important}
+@media(prefers-reduced-motion:no-preference){
+  .nav a,.mobile-nav a,.block,.card,.btn{transition:color .15s ease,background-color .15s ease,border-color .15s ease!important}
+}
