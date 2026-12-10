@@ -1,0 +1,15 @@
+IMPORT DE CONTENUS — DEJJ COMMUNITY
+
+Depuis Administration (compte administrateur), importer un fichier JSON.
+
+Le fichier doit contenir un objet avec une ou plusieurs listes :
+cards, events, news, anecdotes, quiz, parashot.
+
+Chaque ligne d'une liste est un objet dont les propriétés reprennent les champs de la rubrique.
+Pour mettre à jour un élément existant, renseigner son id. Sans id, les cartes utilisent le nom et les parachiot le nom normalisé ; les autres éléments reçoivent un identifiant généré.
+
+Pour une carte ou un événement avec visuel, renseigner image avec une URL publique ou un chemin relatif du dépôt GitHub (par exemple photos/visuel.jpg). Le fichier image lui-même doit être placé dans le dépôt GitHub ; l'import JSON ne téléverse pas les images dans Firebase Storage.
+
+Les actualités acceptent durationDays (1 à 365 jours). Après ce délai, elles ne sont plus affichées dans la rubrique publique. Valeur par défaut : 7 jours.
+
+L'import est réservé au rôle administrateur. Les éléments importés sont ajoutés ou fusionnés avec les éléments ayant le même identifiant.

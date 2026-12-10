@@ -568,11 +568,25 @@ function pageHome() {
       <span class="kicker">Anecdote du jour · La Saga</span>
       ${an ? `<h3 class="serif" style="font-size:1.3rem;margin:.5rem 0">${esc(an.title)}</h3>${an.year ? `<div class="muted type">${esc(an.year)}${an.person ? ` · ${esc(an.person)}` : ''}</div>` : ''}<p style="font-family:var(--f-serif)">${esc(an.body || an.summary || '').replace(/\n/g, '<br>')}</p>${an.url ? `<p><a href="${esc(an.url)}" target="_blank" rel="noopener noreferrer">Lire le témoignage dans les archives de La Saga ↗</a></p>` : ''}` : '<p class="muted">Une anecdote de la Saga sera publiée ici chaque jour.</p>'}
     </section>
+    <section class="block span2 history-dejj">
+      <span class="kicker">Mémoire · Depuis 1949</span>${cut('L’histoire du DEJJ', 'mid')}
+      <p>Le DEJJ s’inscrit dans une histoire de transmission, d’engagement et de vie collective. Le mouvement prend ses racines au Maroc en 1949, avant de se développer en France à partir de 1962.</p>
+      <p>Au fil des années, il construit un réseau de délégations et fait vivre des activités éducatives, culturelles et communautaires. Dans les années 1970, le projet ALEH DEJJ participe à cette dynamique de structuration et de transmission.</p>
+      <p>Cette histoire continue grâce aux jeunes, aux animateurs, aux responsables et aux bénévoles qui font vivre le mouvement et transmettent ses valeurs de génération en génération.</p>
+    </section>
     <section class="block span2">
-      <span class="kicker">Actualités</span>${cut('Les dernières nouvelles', 'mid')}
-      <div style="margin-top:.8rem">${S.news.length ? S.news.slice(0, 3).map(newsItem).join('') : '<div class="empty">Pas encore d’actualité.</div>'}</div>
+      <span class="kicker">Actualités du moment</span>${cut('Les nouvelles de la communauté', 'mid')}
+      <div style="margin-top:.8rem">${activeNews().length ? activeNews().slice(0, 6).map(newsItem).join('') : '<div class="empty">Aucune actualité en cours.</div>'}</div>
     </section>
   </div>`;
+}
+function activeNews() {
+  const now = Date.now();
+  return (S.news || []).filter((n) => {
+    if (n.published === false) return false;
+    const end = toDate(n.expiresAt);
+    return !end || end.getTime() > now;
+  }).sort((a, b) => (toDate(b.createdAt) || 0) - (toDate(a.createdAt) || 0));
 }
 function newsItem(n) {
   const d = toDate(n.createdAt);
@@ -1195,9 +1209,9 @@ const TABS = {
   },
   rsvps: { label: 'Inscriptions', coll: 'events', min: 'animateur', special: 'rsvps' },
   news: {
-    label: 'Actualités', coll: 'news', min: 'responsable', stamp: true, title: (d) => d.title, sub: (d) => (d.body || '').slice(0, 70),
+    label: 'Actualités', coll: 'news', min: 'responsable', stamp: true, title: (d) => d.title, sub: (d) => `${(d.body || '').slice(0, 55)} · ${d.durationDays || 7} jours`,
     sort: (a, b) => (toDate(b.createdAt) || 0) - (toDate(a.createdAt) || 0),
-    fields: [F('title', 'Titre'), F('body', 'Texte', 'textarea', { rows: 6 }), F('published', 'Publié', 'bool', { def: true })]
+    fields: [F('title', 'Titre'), F('body', 'Texte', 'textarea', { rows: 6 }), F('durationDays', 'Durée de publication (en jours)', 'number', { def: 7 }), F('published', 'Publié', 'bool', { def: true })]
   },
   cards: {
     label: 'Cartes', coll: 'cards', min: 'admin', id: { label: 'Identifiant (sans espace, ex. animateur-boucles)', from: 'name' },
@@ -1258,13 +1272,27 @@ function pageAdmin() {
   if (!avail.some(([k]) => k === S.adm.tab)) S.adm.tab = avail[0][0];
   const cfg = TABS[S.adm.tab];
   const tabs = `<div class="tabs">${avail.map(([k, v]) => `<button class="${S.adm.tab === k ? 'on' : ''}" data-act="admtab" data-v="${k}">${v.label}</button>`).join('')}</div>`;
+  const importPanel = isAdmin() ? adminImportPanel() : '';
   let body = '<p>Chargement…</p>';
   if (cfg.special === 'members') body = adminMembers();
   else if (cfg.special === 'config') body = adminConfig();
   else if (cfg.special === 'help') body = adminHelp();
   else if (cfg.special === 'rsvps') body = adminRsvps();
   else body = adminCrud(cfg);
-  return `<span class="kicker">Espace sécurisé</span>${cut('Administration', 'big')}<p class="muted">Rôle : <b>${esc(ROLES[myRole()]?.label || 'Membre')}</b> · ${esc(ROLES[myRole()]?.desc || '')}</p>${tabs}${body}`;
+  return `<span class="kicker">Espace sécurisé</span>${cut('Administration', 'big')}<p class="muted">Rôle : <b>${esc(ROLES[myRole()]?.label || 'Membre')}</b> · ${esc(ROLES[myRole()]?.desc || '')}</p>${importPanel}${tabs}${body}`;
+}
+
+function adminImportPanel() {
+  return `<section class="block admin-import" style="margin:1rem 0">
+    <span class="kicker">Outils administrateur</span><h3 class="serif">Importer des contenus</h3>
+    <p>Importe un fichier JSON pour ajouter ou mettre à jour plusieurs cartes, événements, actualités, anecdotes, quiz ou parachiot en une seule opération. Les images doivent être indiquées par une URL ou un chemin du dépôt GitHub dans le champ <code>image</code>.</p>
+    <form data-form="bulkimport">
+      <label class="f" for="admin-import-file">Fichier de contenus (.json)</label>
+      <input id="admin-import-file" name="importFile" type="file" accept=".json,application/json" required>
+      <small class="muted">Format attendu : un objet JSON avec des listes nommées « cards », « events », « news », « anecdotes », « quiz » ou « parashot ». Chaque élément doit contenir les champs habituels de sa rubrique.</small>
+      <div class="form-actions"><button class="btn" type="submit">Importer le fichier</button></div>
+    </form>
+  </section>`;
 }
 
 function fieldValue(f, ed) {
@@ -1485,6 +1513,11 @@ async function saveAdmin(form) {
     if (data.answer < 0 || data.answer >= data.options.length) return toast('Numéro de bonne réponse invalide.');
   }
   if (S.adm.tab === 'cards' && !data.anecdote) return toast('L’anecdote est obligatoire : elle doit apparaître avant le parcours sur la carte.');
+  if (S.adm.tab === 'news') {
+    const days = Number(data.durationDays);
+    if (!Number.isFinite(days) || days < 1 || days > 365) return toast('La durée doit être comprise entre 1 et 365 jours.');
+    data.expiresAt = new Date(Date.now() + days * 86400000);
+  }
   let id = S.adm.edit?.id;
   if (!id) {
     if (cfg.id) {
@@ -1865,6 +1898,60 @@ document.addEventListener('submit', async (e) => {
   const f = e.target.closest('form[data-form]'); if (!f) return;
   e.preventDefault();
   const kind = f.dataset.form; const fd = new FormData(f);
+  if (kind === 'bulkimport') {
+    if (!isAdmin()) return toast('Import réservé à l’administrateur.');
+    const file = fd.get('importFile');
+    if (!file || !file.name) return toast('Choisis un fichier JSON.');
+    try {
+      const parsed = JSON.parse(await file.text());
+      const allowed = ['cards', 'events', 'news', 'anecdotes', 'quiz', 'parashot'];
+      const groups = Array.isArray(parsed) ? null : parsed;
+      if (!groups || typeof groups !== 'object') return toast('Le fichier doit contenir un objet JSON organisé par rubrique.');
+      const tasks = [];
+      for (const coll of allowed) {
+        const rows = groups[coll];
+        if (rows === undefined) continue;
+        if (!Array.isArray(rows)) throw new Error(`La rubrique ${coll} doit être une liste.`);
+        rows.forEach((row) => {
+          if (!row || typeof row !== 'object' || Array.isArray(row)) throw new Error(`Un élément de ${coll} n’est pas un objet valide.`);
+          const item = { ...row };
+          let id = String(item.id || '').trim();
+          delete item.id;
+          if (!id) id = coll === 'cards' ? slug(item.name || '') : coll === 'parashot' ? norm(item.name || '') : '';
+          if (coll === 'cards' && !item.anecdote) throw new Error('Chaque carte doit contenir le champ anecdote.');
+          if (coll === 'news') {
+            const days = Number(item.durationDays || 7);
+            if (!Number.isFinite(days) || days < 1 || days > 365) throw new Error('La durée des actualités doit être comprise entre 1 et 365 jours.');
+            item.durationDays = days;
+            item.expiresAt = new Date(Date.now() + days * 86400000);
+            if (item.published === undefined) item.published = true;
+            if (!item.createdAt) item.createdAt = DEMO ? new Date().toISOString() : serverTimestamp();
+          }
+          if (coll === 'events' && !item.title) throw new Error('Chaque événement doit avoir un titre.');
+          if (!id) id = DEMO ? `import-${coll}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,7)}` : doc(collection(db, coll)).id;
+          tasks.push({ coll, id, item });
+        });
+      }
+      if (!tasks.length) return toast('Aucun contenu reconnu. Vérifie les noms de rubriques du fichier.');
+      if (DEMO) {
+        tasks.forEach(({coll,id,item}) => { D[coll] = D[coll] || {}; D[coll][id] = { ...(D[coll][id] || {}), ...item }; });
+        demoPersist(); startDemoData();
+      } else {
+        for (let i = 0; i < tasks.length; i += 400) {
+          const batch = writeBatch(db);
+          tasks.slice(i, i + 400).forEach(({coll,id,item}) => batch.set(doc(db, coll, id), item, { merge: true }));
+          await batch.commit();
+        }
+      }
+      toast(`${tasks.length} élément(s) importé(s).`);
+      f.reset();
+      await loadAdmin();
+    } catch (err) {
+      console.error(err);
+      toast('Import impossible : ' + (err.message || err.code || 'fichier invalide'));
+    }
+    return;
+  }
   if (kind === 'auth') {
     if (!CONFIGURED) return showAuthErr('Firebase n’est pas configuré.');
     const email = String(fd.get('email')).trim(), pw = String(fd.get('password'));
