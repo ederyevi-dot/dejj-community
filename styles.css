@@ -883,3 +883,10 @@ a:hover,button:hover{transform:none!important}
 @media(prefers-reduced-motion:no-preference){
   .nav a,.mobile-nav a,.block,.card,.btn{transition:color .15s ease,background-color .15s ease,border-color .15s ease!important}
 }
+
+/* V35 — téléchargements des fiches animateurs */
+.animator-downloads{border:1px solid var(--line);background:var(--paper)}
+.animator-downloads h2{margin:.1rem 0 .45rem}
+.animator-download-grid{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:.85rem}
+.animator-download-grid .btn{display:inline-flex;align-items:center;justify-content:center;text-align:center}
+@media(max-width:560px){.animator-download-grid{display:grid;grid-template-columns:1fr}.animator-download-grid .btn{width:100%;box-sizing:border-box}}

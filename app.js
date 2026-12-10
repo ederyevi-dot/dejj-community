@@ -929,6 +929,14 @@ function pageAnimateurs() {
   const themes = ficheThemes();
   return `<span class="kicker">Espace équipe · bibliothèque pédagogique</span>${cut('Boîte à outils des animateurs','big')}
     <p class="serif" style="font-size:1.08rem;max-width:52rem">Une bibliothèque de 319 fiches pour préparer des activités, des veillées, des jeux et des temps de transmission autour de la culture et de la vie juives.</p>
+    <section class="block animator-downloads" style="margin:1rem 0">
+      <h2 class="serif">Fiches pratiques à télécharger</h2>
+      <p>Prépare tes activités avec les modèles de la Boîte à Anim’. Tu peux imprimer la fiche PDF ou compléter la version Word puis l’enregistrer.</p>
+      <div class="animator-download-grid">
+        <a class="btn" href="documents-animateurs/fiche-activite-dejj.pdf" download="Fiche-activite-DEJJ.pdf">Télécharger la fiche PDF</a>
+        <a class="btn alt" href="documents-animateurs/fiche-activite-dejj-modifiable.docx" download="Fiche-activite-DEJJ-modifiable.docx">Télécharger la fiche Word modifiable</a>
+      </div>
+    </section>
     <section class="block animator-intro" style="margin:1rem 0"><h2 class="serif">Trouver une idée et préparer son animation</h2><p>Recherche par mot-clé ou par thème, puis choisis le niveau adapté : Redef, Pionniers ou JAC. Les fiches comprennent des repères pour l’animateur, des questions, des contenus et des propositions d’activités lorsqu’ils sont disponibles.</p></section>
     <section class="block fiche-tools"><form id="fiche-search" class="fiche-search"><label for="fiche-q">Rechercher dans les fiches</label><div class="row"><input id="fiche-q" type="search" value="${esc(animatorState.query)}" placeholder="Ex. Chabbat, Israël, tsédaka…"><button class="btn" type="submit">Rechercher</button></div></form>
     <div class="fiche-filters"><label for="fiche-theme">Thème</label><select id="fiche-theme"><option value="tous">Tous les thèmes</option>${themes.map(([n,t])=>`<option value="${n}" ${selectedTheme===String(n)?'selected':''}>${esc(t.replace(/_/g,' '))}</option>`).join('')}</select>
