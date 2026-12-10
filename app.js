@@ -1058,14 +1058,13 @@ async function hydrate() {
 
 /* ============================== Espace membre ============================== */
 function photoField(v = '', name = 'image') {
-  const storageReady = !!S.cfgApp?.storageEnabled;
-  return `<label class="f">Photo (fichier d’origine — jamais remplacée par une image générée)</label>
+  return `<label class="f">Photo d’origine (fichier personnel ou visuel officiel)</label>
     <div class="photo-row">
       ${v ? `<img src="${esc(v)}" alt="" class="photo-prev">` : '<span class="photo-prev empty-prev">?</span>'}
       <div style="flex:1;min-width:190px">
-        <input type="file" accept="image/*" data-photo-input="${esc(name)}" ${storageReady ? '' : 'disabled'} aria-label="Téléverser une photo">
-        <input name="${esc(name)}" id="f-${esc(name)}" value="${esc(v)}" placeholder="ex. photos/nom.jpg ou URL de l’image" style="margin-top:.35rem">
-        <small class="muted">${storageReady ? 'Le téléversement range la photo dans Firebase Storage et remplit le champ. ' : 'Téléversement désactivé : active Storage dans la console Firebase (offre gratuite) ou dépose le fichier dans le dépôt GitHub. '}La photo n’est jamais retouchée ni générée : on peut seulement la recadrer.</small>
+        <input type="file" accept="image/*" data-photo-input="${esc(name)}" aria-label="Choisir une photo">
+        <input name="${esc(name)}" id="f-${esc(name)}" value="${esc(v)}" placeholder="Choisir un fichier ou coller une URL publique" style="margin-top:.35rem">
+        <small class="muted">Choisis une image depuis ton appareil. Elle sera automatiquement allégée et enregistrée avec la carte ou l’événement, sans Firebase Storage. Pour une image très lourde, utilise plutôt une URL ou un chemin GitHub.</small>
       </div>
     </div>`;
 }
@@ -1424,7 +1423,7 @@ function adminHelp() {
   <ul class="help">
     <li><b>GitHub Pages</b> — hébergement : <b>0 €</b> (site public).</li>
     <li><b>Firebase Authentication</b> (e-mail/mot de passe), <b>Cloud Firestore</b>, <b>Security Rules</b> : offre <b>Spark gratuite</b> dans les quotas (50 000 lectures et 20 000 écritures par jour, 1 Gio stocké). Une communauté de quelques centaines de membres reste largement dedans.</li>
-    <li><b>Firebase Storage</b> (photos téléversées) : gratuit dans l’offre Spark avec un quota limité ; au-delà il faut passer au plan Blaze (paiement à l’usage). Solution 0 € garantie : déposer les photos dans le dépôt GitHub.</li>
+    <li><b>Photos</b> : l’administrateur peut choisir un fichier image directement depuis son appareil. L’application le compresse et l’enregistre dans la fiche Firestore (limite de taille volontairement réduite). Pour les images volumineuses ou nombreuses, privilégier les fichiers hébergés dans le dépôt GitHub.</li>
     <li><b>Hebcal</b> (horaires de Chabbat, paracha) : API <b>gratuite</b>, sans clé.</li>
     <li><b>Notifications push</b> (application fermée) : Firebase Cloud Messaging est gratuit, mais l’envoi programmé (J-7, J-3, jour J) demande <b>Cloud Functions</b> — plan Blaze obligatoire, avec un coût généralement de quelques centimes à quelques euros par mois selon le volume — ou un petit serveur. <b>Les alertes internes (cloche) et les notifications locales fonctionnent sans serveur et à 0 €.</b></li>
     <li><b>Booster</b> : le tirage et le quota quotidien sont vérifiés côté serveur (transaction + journal <code>boosters</code> + règles Firestore), ce qui empêche une seconde ouverture et le rejeu sur un autre appareil. Reste une limite honnête : un utilisateur malveillant qui connaît son propre navigateur peut inspecter le code du tirage ; la valeur marchande étant nulle, ce n’est pas un risque réel. Pour un tirage « aveugle » total, il faudrait une Cloud Function.</li>
@@ -1664,43 +1663,59 @@ async function setRsvp(eventId, answer) {
 
 /* ---------- Photos : compression légère puis téléversement (facultatif) ---------- */
 async function uploadPhoto(file, fieldName) {
-  if (!file || !S.user) return;
-  if (DEMO) {
-    const url = await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => res(''); fr.readAsDataURL(file); });
-    const input = $(`input[name="${fieldName}"]`);
-    if (input && url) { input.value = url; const prev = input.closest('.photo-row')?.querySelector('.photo-prev'); if (prev) prev.outerHTML = `<img src="${esc(url)}" alt="" class="photo-prev">`; }
-    return toast('Photo chargée en mode démo (aucun envoi).');
-  }
-  if (!S.cfgApp?.storageEnabled) return toast('Téléversement désactivé : colle un chemin de fichier ou active Firebase Storage (Admin → Boosters & réglages).');
+  if (!file) return;
+  if (!file.type || !file.type.startsWith('image/')) return toast('Choisis un fichier image (JPG, PNG ou WEBP).');
+  const input = $(`input[name="${fieldName}"]`);
+  if (!input) return toast('Champ image introuvable.');
+  const row = input.closest('.photo-row');
+  const status = row?.querySelector('small.muted');
+  if (status) status.textContent = 'Préparation de l’image…';
   toast('Préparation de la photo…');
-  let blob = file;
   try {
-    blob = await new Promise((resolve) => {
-      const img = new Image(); const url = URL.createObjectURL(file);
-      img.onload = () => {
-        const max = 1100; const scale = Math.min(1, max / Math.max(img.width, img.height));
-        const cv = document.createElement('canvas'); cv.width = Math.round(img.width * scale); cv.height = Math.round(img.height * scale);
-        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-        URL.revokeObjectURL(url);
-        cv.toBlob((b) => resolve(b || file), 'image/jpeg', 0.86);
-      };
-      img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
-      img.src = url;
+    const sourceUrl = URL.createObjectURL(file);
+    const img = await new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = () => reject(new Error('Image illisible.'));
+      image.src = sourceUrl;
     });
-  } catch { blob = file; }
-  try {
-    const { getStorage, ref, uploadBytes, getDownloadURL } = await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js');
-    const storage = getStorage(app);
-    const path = `photos/${Date.now()}-${slug(file.name.replace(/\.[^.]+$/, '')).slice(0, 40)}.jpg`;
-    const r = ref(storage, path);
-    await uploadBytes(r, blob, { contentType: 'image/jpeg' });
-    const url = await getDownloadURL(r);
-    const input = $(`input[name="${fieldName}"]`);
-    if (input) input.value = url;
-    const prev = input?.closest('.photo-row')?.querySelector('.photo-prev');
-    if (prev) { if (prev.tagName === 'IMG') prev.src = url; else prev.outerHTML = `<img src="${esc(url)}" alt="" class="photo-prev">`; }
-    toast('Photo envoyée. Elle est conservée telle quelle (seul le recadrage d’affichage change).');
-  } catch (e) { console.error(e); toast('Téléversement impossible : ' + (e.code || e.message) + ' — tu peux déposer la photo dans le dépôt GitHub.'); }
+    const maxDim = 1000;
+    const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(img.width * scale));
+    canvas.height = Math.max(1, Math.round(img.height * scale));
+    const ctx = canvas.getContext('2d', { alpha: false });
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    URL.revokeObjectURL(sourceUrl);
+    let blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.72));
+    if (!blob) throw new Error('Conversion de la photo impossible.');
+    let quality = 0.72;
+    while (blob.size > 420 * 1024 && quality > 0.38) {
+      quality -= 0.08;
+      blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+      if (!blob) throw new Error('Compression de la photo impossible.');
+    }
+    if (blob.size > 420 * 1024) throw new Error('Photo trop lourde après compression. Choisis une image plus petite ou utilise une URL GitHub.');
+    const dataUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(new Error('Lecture du fichier impossible.'));
+      reader.readAsDataURL(blob);
+    });
+    input.value = dataUrl;
+    const prev = row?.querySelector('.photo-prev');
+    if (prev) {
+      if (prev.tagName === 'IMG') prev.src = dataUrl;
+      else prev.outerHTML = `<img src="${esc(dataUrl)}" alt="" class="photo-prev">`;
+    }
+    if (status) status.textContent = `Photo prête (${Math.round(blob.size / 1024)} Ko). Elle sera enregistrée quand tu cliqueras sur « Enregistrer » ou « Ajouter ».`;
+    toast('Photo prête. Enregistre maintenant la carte ou l’événement.');
+  } catch (e) {
+    console.error(e);
+    if (status) status.textContent = 'Échec de préparation : ' + (e.message || 'fichier invalide');
+    toast('Photo non chargée : ' + (e.message || 'erreur inconnue'));
+  }
 }
 
 /* Filtres de la bibliothèque pédagogique */
