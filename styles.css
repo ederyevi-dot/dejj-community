@@ -959,3 +959,83 @@ a:hover,button:hover{transform:none!important}
 @media(prefers-reduced-motion:reduce){
   .dejj-intro{display:none!important}
 }
+
+
+/* V41 — flamme DEJJ haute définition et embrasement plus organique */
+.dejj-intro{background:radial-gradient(ellipse at 50% 54%,#142b55 0%,#07142b 52%,#010208 100%)}
+.intro-mark{
+  position:relative;z-index:2;width:clamp(170px,35vw,300px);
+  aspect-ratio:260/484;display:block;transform:translateZ(0);
+  animation:intro-mark-zoom 5.15s cubic-bezier(.42,0,.78,1) forwards;
+  will-change:transform;
+}
+.intro-flame{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+  transform:none;animation:none;
+  filter:drop-shadow(0 8px 18px rgba(0,0,0,.24));
+  image-rendering:auto;
+}
+.intro-logo-fire{
+  position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(0deg,#ff3b08 0%,#ff7a12 26%,#ffb52e 55%,#fff0ad 82%,rgba(255,255,255,.15) 100%);
+  -webkit-mask:url("logo-flame-hd.png") center/contain no-repeat;
+  mask:url("logo-flame-hd.png") center/contain no-repeat;
+  opacity:0;
+  clip-path:inset(100% 0 0);
+  animation:intro-burn-fill 4.65s ease-in-out .18s forwards;
+  filter:drop-shadow(0 0 12px rgba(255,91,15,.8));
+}
+.intro-tongues{
+  position:absolute;inset:-9% -8% -7%;width:116%;height:116%;
+  overflow:visible;pointer-events:none;opacity:0;
+  animation:intro-tongues-in .55s ease-out .25s forwards;
+}
+.intro-tongues .tongue{
+  transform-box:fill-box;transform-origin:50% 100%;
+  animation:intro-tongue-motion 1.05s ease-in-out infinite alternate;
+}
+.intro-tongues .t2{animation-delay:-.38s}
+.intro-tongues .t3{animation-delay:-.72s}
+.intro-fire{
+  width:min(80vw,560px);filter:blur(15px);
+  animation:intro-fire-bloom-v41 5s ease-out forwards;
+}
+.intro-fire::before,.intro-fire::after{
+  filter:url(#fireWarp) blur(8px);
+  animation:intro-fire-flicker-v41 .32s ease-in-out infinite alternate;
+}
+.intro-caption{animation:intro-caption-in .8s ease-out .45s forwards}
+@keyframes intro-mark-zoom{
+  0%{transform:scale(.78) translateY(8px)}
+  15%{transform:scale(.88) translateY(2px)}
+  42%{transform:scale(1.06) translateY(0)}
+  70%{transform:scale(2.15) translateY(-2px)}
+  100%{transform:scale(13.5) translateY(-2px)}
+}
+@keyframes intro-burn-fill{
+  0%{opacity:0;clip-path:inset(100% 0 0)}
+  12%{opacity:.08}
+  36%{opacity:.72;clip-path:inset(55% 0 0)}
+  72%{opacity:.96;clip-path:inset(8% 0 0)}
+  100%{opacity:.98;clip-path:inset(0 0 0)}
+}
+@keyframes intro-tongues-in{to{opacity:.96}}
+@keyframes intro-tongue-motion{
+  from{transform:scaleY(.84) skewX(-2deg);opacity:.72}
+  to{transform:scaleY(1.12) skewX(3deg);opacity:1}
+}
+@keyframes intro-fire-bloom-v41{
+  0%{opacity:0;transform:scale(.42)}
+  24%{opacity:.78;transform:scale(.82)}
+  55%{opacity:.88;transform:scale(1.16)}
+  82%{opacity:.4;transform:scale(1.65)}
+  100%{opacity:0;transform:scale(2.1)}
+}
+@keyframes intro-fire-flicker-v41{
+  from{filter:blur(12px) brightness(1);transform:rotate(-4deg) scale(.96)}
+  to{filter:blur(17px) brightness(1.5);transform:rotate(5deg) scale(1.09)}
+}
+@media(prefers-reduced-motion:reduce){
+ .intro-mark,.intro-logo-fire,.intro-tongues,.intro-fire{animation:none!important}
+}

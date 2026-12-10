@@ -2242,7 +2242,7 @@ render();
   window.setTimeout(() => {
     intro.classList.add('is-leaving');
     window.setTimeout(() => intro.remove(), 700);
-  }, 3250);
+  }, 5150);
 })();
 // Rafraîchissement automatique des contenus quotidiens (changement de jour, nouveaux horaires)
 let __lastDay = localDay();

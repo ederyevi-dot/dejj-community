@@ -31,7 +31,25 @@
 <body>
   <div id="dejj-intro" class="dejj-intro" aria-label="Bienvenue dans DEJJ Community">
     <div class="intro-fire" aria-hidden="true"></div>
-    <img class="intro-flame" src="logo-flame.png" alt="Flamme DEJJ">
+    <div class="intro-mark">
+      <img class="intro-flame" src="logo-flame-hd.png" alt="Flamme DEJJ">
+      <div class="intro-logo-fire" aria-hidden="true"></div>
+      <svg class="intro-tongues" viewBox="0 0 360 620" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="fireGold" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff3b08"/><stop offset=".48" stop-color="#ff8a19"/><stop offset=".78" stop-color="#ffd36a"/><stop offset="1" stop-color="#fff5c8"/></linearGradient>
+          <filter id="fireWarp" x="-35%" y="-35%" width="170%" height="170%">
+            <feTurbulence type="fractalNoise" baseFrequency=".018 .045" numOctaves="2" seed="8" result="noise"><animate attributeName="baseFrequency" dur="1.8s" values=".018 .045;.024 .06;.018 .045" repeatCount="indefinite"/></feTurbulence>
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="17" xChannelSelector="R" yChannelSelector="G"/>
+            <feGaussianBlur stdDeviation="1.2"/>
+          </filter>
+        </defs>
+        <g fill="url(#fireGold)" filter="url(#fireWarp)" opacity=".94">
+          <path class="tongue t1" d="M52 548 C22 490 76 458 52 408 C101 449 84 478 100 496 C119 454 91 414 130 366 C126 435 157 460 135 518 C119 558 82 579 52 548Z"/>
+          <path class="tongue t2" d="M151 570 C125 518 175 484 158 426 C208 468 190 500 208 518 C235 476 206 435 247 379 C243 458 274 484 251 540 C231 590 179 604 151 570Z"/>
+          <path class="tongue t3" d="M256 548 C232 500 279 472 268 428 C307 461 297 489 311 503 C328 474 310 444 342 405 C342 465 355 488 339 531 C325 568 282 581 256 548Z"/>
+        </g>
+      </svg>
+    </div>
     <div class="intro-caption">UN MOUVEMENT POUR TOUS</div>
   </div>
   <div id="cfg-banner" hidden></div>
