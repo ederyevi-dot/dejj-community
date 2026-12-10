@@ -897,3 +897,65 @@ a:hover,button:hover{transform:none!important}
 .admin-import{border:1px solid var(--line);background:var(--paper)}
 .admin-import input[type=file]{display:block;width:100%;padding:.75rem;border:1px dashed var(--line);border-radius:12px;background:var(--cream)}
 .admin-import small{display:block;line-height:1.5;margin-top:.4rem}
+
+
+/* V40 — ouverture cinématique : la flamme DEJJ s'embrase et plonge vers l'accueil */
+.dejj-intro{
+  position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 48%,#182f60 0%,#09152f 46%,#02040a 100%);
+  opacity:1;visibility:visible;pointer-events:auto;
+}
+.dejj-intro.is-leaving{animation:intro-screen-out .65s ease-in forwards}
+.intro-flame{
+  position:relative;z-index:2;width:clamp(150px,34vw,280px);height:auto;
+  object-fit:contain;transform:scale(.62);
+  filter:drop-shadow(0 0 8px rgba(255,173,54,.22)) drop-shadow(0 0 22px rgba(255,91,20,.12));
+  animation:intro-flame-zoom 3.25s cubic-bezier(.58,0,.92,.48) forwards;
+  will-change:transform,filter;
+}
+.intro-fire{
+  position:absolute;z-index:1;width:min(78vw,520px);aspect-ratio:1;border-radius:50%;
+  background:
+    radial-gradient(ellipse at 50% 68%,rgba(255,244,179,.95) 0%,rgba(255,164,45,.8) 9%,rgba(255,76,15,.55) 22%,rgba(213,34,8,.22) 39%,transparent 68%),
+    radial-gradient(ellipse at 50% 50%,rgba(255,91,16,.22),transparent 70%);
+  filter:blur(19px);opacity:0;transform:scale(.35);
+  animation:intro-fire-bloom 3.25s ease-out forwards;
+}
+.intro-fire::before,.intro-fire::after{
+  content:"";position:absolute;inset:-12%;border-radius:48% 52% 58% 42%;
+  background:
+    radial-gradient(ellipse at 50% 18%,rgba(255,195,73,.8),transparent 25%),
+    radial-gradient(ellipse at 24% 55%,rgba(255,85,12,.7),transparent 29%),
+    radial-gradient(ellipse at 78% 52%,rgba(255,111,12,.68),transparent 30%),
+    radial-gradient(ellipse at 50% 85%,rgba(255,51,10,.55),transparent 35%);
+  filter:blur(15px);animation:intro-fire-flicker .42s ease-in-out infinite alternate;
+}
+.intro-fire::after{transform:rotate(38deg) scale(.8);opacity:.7;animation-duration:.31s}
+.intro-caption{
+  z-index:3;margin-top:1.2rem;color:#f6e5bb;font:600 .68rem "Special Elite",serif;
+  letter-spacing:.28em;text-align:center;opacity:0;
+  animation:intro-caption-in .8s ease-out .35s forwards;
+}
+@keyframes intro-flame-zoom{
+  0%{transform:scale(.62);filter:drop-shadow(0 0 8px rgba(255,173,54,.22))}
+  18%{transform:scale(.82);filter:drop-shadow(0 0 22px rgba(255,166,45,.75)) drop-shadow(0 0 45px rgba(255,71,12,.5))}
+  48%{transform:scale(1.18);filter:drop-shadow(0 0 34px rgba(255,189,72,.95)) drop-shadow(0 0 85px rgba(255,57,9,.85))}
+  72%{transform:scale(2.7);filter:drop-shadow(0 0 40px rgba(255,108,16,.9))}
+  100%{transform:scale(17);filter:drop-shadow(0 0 0 transparent)}
+}
+@keyframes intro-fire-bloom{
+  0%{opacity:0;transform:scale(.35)}
+  22%{opacity:.95;transform:scale(.9)}
+  58%{opacity:.85;transform:scale(1.28)}
+  100%{opacity:0;transform:scale(2.4)}
+}
+@keyframes intro-fire-flicker{
+  from{filter:blur(13px) brightness(.9);transform:rotate(-5deg) scale(.94)}
+  to{filter:blur(19px) brightness(1.35);transform:rotate(6deg) scale(1.08)}
+}
+@keyframes intro-caption-in{to{opacity:.88}}
+@keyframes intro-screen-out{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){
+  .dejj-intro{display:none!important}
+}

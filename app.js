@@ -2231,6 +2231,19 @@ if (!DEMO && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.
 if (DEMO || window.__dejjTest) window.DEJJ = { S, D: () => D, refresh, render, pageHome, openBooster, showStage, demoLoad, startDemoData, cardHTML, drawPack, openModal };
 renderNav();
 render();
+// Intro de lancement : elle se joue une fois à chaque ouverture de l'application.
+(() => {
+  const intro = document.getElementById('dejj-intro');
+  if (!intro) return;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    intro.remove();
+    return;
+  }
+  window.setTimeout(() => {
+    intro.classList.add('is-leaving');
+    window.setTimeout(() => intro.remove(), 700);
+  }, 3250);
+})();
 // Rafraîchissement automatique des contenus quotidiens (changement de jour, nouveaux horaires)
 let __lastDay = localDay();
 setInterval(() => {
