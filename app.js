@@ -1082,7 +1082,7 @@ function pageAccount() {
         <label class="f" for="a-del">Délégation</label><select id="a-del" name="delegation">${cities.map((d) => `<option>${d}</option>`).join('')}</select>` : ''}
         <label class="f" for="a-mail">E-mail</label><input id="a-mail" name="email" type="email" required autocomplete="email">
         <label class="f" for="a-pw">Mot de passe</label><input id="a-pw" name="password" type="password" required minlength="6" autocomplete="${reg ? 'new-password' : 'current-password'}">
-        <p class="muted" style="font-size:.82rem">En créant un compte, tu acceptes que ton nom, ton e-mail et tes inscriptions soient enregistrés pour le fonctionnement de l’application. Ils ne sont visibles que par toi et par les responsables du DEJJ.</p>
+        <p class="muted" style="font-size:.82rem">En créant un compte, tu acceptes que ton nom, ton e-mail et tes inscriptions soient enregistrés pour le fonctionnement de l’application. Ton e-mail est réservé aux administrateurs ; les animateurs et responsables voient uniquement ton nom et ta délégation.</p>
         <p class="err" id="auth-err" hidden></p>
         <div class="form-actions"><button class="btn" type="submit">${reg ? 'Créer mon compte' : 'Me connecter'}</button>
           <button class="btn ghost" type="button" data-act="authmode">${reg ? 'J’ai déjà un compte' : 'Créer un compte'}</button></div>
@@ -1385,14 +1385,15 @@ function adminCrud(cfg) {
 }
 
 function adminMembers() {
+  if (!isAdmin()) return '<p class="muted">La gestion des membres est réservée aux administrateurs.</p>';
   const q = norm(S.adm.q);
-  const users = (S.adm.docs || []).filter((u) => !q || norm(`${u.name} ${u.email} ${u.delegation}`).includes(q));
+  const users = (S.adm.docs || []).filter((u) => !q || norm(`${u.name} ${isAdmin() ? u.email : ''} ${u.delegation}`).includes(q));
   const count = (r) => (S.adm.docs || []).filter((u) => (u.role || 'member') === r).length;
   return `<div class="block"><h3 class="serif">Rôles et autorisations</h3>
     <p class="muted">Les rôles sont appliqués par les règles Firestore, pas seulement par l’interface : masquer un bouton ne suffit pas.</p>
     <div class="grid g2" style="margin-top:.6rem">${Object.entries(ROLES).map(([k, v]) => `<div class="role-card"><b>${esc(v.label)}</b> <span class="chip">${count(k)}</span><p>${esc(v.desc)}</p></div>`).join('')}</div></div>
     <div class="admin-tools"><input id="adm-q" placeholder="Rechercher un membre…" value="${esc(S.adm.q)}"><span class="muted">${users.length} membre${users.length > 1 ? 's' : ''}</span></div>
-    <div class="admin-list">${users.map((u) => `<div class="admin-item"><span><b>${esc(u.name || '(sans nom)')}</b> · ${esc(u.email || '')} · ${esc(u.delegation || '')} ${u.lastBoosterDay ? `<small class="muted">· dernier booster : ${esc(String(u.lastBoosterDay))}</small>` : ''}</span>
+    <div class="admin-list">${users.map((u) => `<div class="admin-item"><span><b>${esc(u.name || '(sans nom)')}</b> · ${isAdmin() ? `${esc(u.email || '')} · ` : ''}${esc(u.delegation || '')} ${u.lastBoosterDay ? `<small class="muted">· dernier booster : ${esc(String(u.lastBoosterDay))}</small>` : ''}</span>
       <span class="row"><select data-act="setrole" data-id="${esc(u.id)}" ${u.id === S.user?.uid ? 'disabled' : ''} aria-label="Rôle de ${esc(u.name || u.id)}">
         ${Object.entries(ROLES).map(([k, v]) => `<option value="${k}" ${(u.role || 'member') === k ? 'selected' : ''}>${esc(v.label)}</option>`).join('')}
       </select></span></div>`).join('') || '<div class="empty">Aucun membre.</div>'}</div>`;
@@ -1456,8 +1457,8 @@ function adminHelp() {
   </ul></div>
   <div class="block" style="margin-top:1rem"><span class="kicker">Données personnelles</span><h3 class="serif">Bonnes pratiques</h3>
   <ul class="help">
-    <li>Les listes de participants (noms) sont lisibles uniquement par les animateurs et au-dessus : les autres membres ne voient que les compteurs.</li>
-    <li>Chaque membre ne peut lire que son propre profil et sa propre collection.</li>
+    <li>Les listes de participants (nom et délégation) sont lisibles par les animateurs, responsables et administrateurs ; les e-mails sont réservés aux administrateurs.</li>
+    <li>Chaque membre ne peut lire que son propre profil et sa propre collection. Les profils complets des autres membres sont réservés aux administrateurs.</li>
     <li>Les rôles sont stockés dans <code>users/{uid}.role</code> et contrôlés par les règles Firestore.</li>
     <li>Avant diffusion, valider les cartes historiques (sources La Saga) et les droits sur les photos.</li>
   </ul></div>`;
@@ -1487,6 +1488,7 @@ async function loadAdmin(tab = S.adm.tab) {
     } else {
       let docs = [];
       if (cfg.special === 'members') {
+        if (!isAdmin()) throw new Error('admin-required');
         const snap = await getDocs(collection(db, 'users'));
         docs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
         docs.sort((a, b) => roleRank(b.role) - roleRank(a.role) || String(a.name || '').localeCompare(String(b.name || ''), 'fr'));
@@ -1638,13 +1640,13 @@ async function setRsvp(eventId, answer) {
     if (answer === 'no') {
       if (D.myRsvps?.[uid]) delete D.myRsvps[uid][eventId];
       if (Number(ev.capacity) > 0) { delete D.rsvps[eventId][uid]; delete D.names[eventId][uid]; dec(prev); }
-      else { D.rsvps[eventId][uid] = { eventId, uid, answer: 'no' }; D.names[eventId][uid] = { name: S.profile?.name || '', answer: 'no' }; dec(prev); c.no = (c.no || 0) + (prev === 'no' ? 0 : 1); }
+      else { D.rsvps[eventId][uid] = { eventId, uid, answer: 'no' }; D.names[eventId][uid] = { name: S.profile?.name || '', delegation: S.profile?.delegation || '', answer: 'no' }; dec(prev); c.no = (c.no || 0) + (prev === 'no' ? 0 : 1); }
       D.users[uid].lastRsvp = Date.now();
       demoPersist(); startDemoData(); S.rsvpBusy = false;
       return toast('Désistement enregistré.');
     }
     D.rsvps[eventId][uid] = { eventId, uid, answer };
-    D.names[eventId][uid] = { name: S.profile?.name || '', answer };
+    D.names[eventId][uid] = { name: S.profile?.name || '', delegation: S.profile?.delegation || '', answer };
     D.myRsvps = D.myRsvps || {};
     D.myRsvps[uid] = D.myRsvps[uid] || {};
     D.myRsvps[uid][eventId] = { eventId, answer };
@@ -1667,7 +1669,7 @@ async function setRsvp(eventId, answer) {
         batch.set(statRef, { yes: increment(prev === 'yes' ? -1 : 0), wait: increment(prev === 'wait' ? -1 : 0) }, { merge: true });
       } else {
         batch.set(ref, { eventId, uid, answer: 'no', createdAt: serverTimestamp() });
-        batch.set(nameRef, { name: S.profile?.name || '', answer: 'no', createdAt: serverTimestamp() });
+        batch.set(nameRef, { name: S.profile?.name || '', delegation: S.profile?.delegation || '', answer: 'no', createdAt: serverTimestamp() });
         batch.set(mineRef, { eventId, answer: 'no', createdAt: serverTimestamp() });
         batch.set(statRef, {
           yes: increment(prev === 'yes' ? -1 : 0), no: increment(prev === 'no' ? 0 : 1),
@@ -1681,7 +1683,7 @@ async function setRsvp(eventId, answer) {
     } else {
       const batch = writeBatch(db);
       batch.set(ref, { eventId, uid, answer, createdAt: serverTimestamp() });
-      batch.set(nameRef, { name: S.profile?.name || '', answer, createdAt: serverTimestamp() });
+      batch.set(nameRef, { name: S.profile?.name || '', delegation: S.profile?.delegation || '', answer, createdAt: serverTimestamp() });
       batch.set(mineRef, { eventId, answer, createdAt: serverTimestamp() });
       batch.set(statRef, {
         yes: increment(answer === 'yes' ? 1 : 0),
