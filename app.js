@@ -498,8 +498,8 @@ function participantList(ev) {
   const list = [...names.values()].filter((r) => r && r.name);
   const yes = list.filter((r) => r.answer !== 'wait' && r.answer !== 'no');
   const wait = list.filter((r) => r.answer === 'wait');
-  return `<div class="people">${yes.slice(0, 200).map((r) => `<span class="chip y">${esc(r.name)}</span>`).join('')}</div>
-    ${wait.length ? `<p class="type" style="margin:.4rem 0 0">En attente</p><div class="people">${wait.map((r, i) => `<span class="chip">${i + 1}. ${esc(r.name)}</span>`).join('')}</div>` : ''}`;
+  return `<div class="people">${yes.slice(0, 200).map((r) => `<span class="chip y">${esc(r.name)}${r.delegation ? ` · ${esc(r.delegation)}` : ''}</span>`).join('')}</div>
+    ${wait.length ? `<p class="type" style="margin:.4rem 0 0">En attente</p><div class="people">${wait.map((r, i) => `<span class="chip">${i + 1}. ${esc(r.name)}${r.delegation ? ` · ${esc(r.delegation)}` : ''}</span>`).join('')}</div>` : ''}`;
 }
 
 function eventRow(ev) {
