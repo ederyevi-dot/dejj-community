@@ -24,8 +24,8 @@ service cloud.firestore {
 
     // ---------------------- Profils ----------------------
     match /users/{uid} {
-      // Chacun lit son profil ; les animateurs et au-dessus lisent les membres (gestion des rôles).
-      allow read: if signedIn() && (request.auth.uid == uid || isAnimateur());
+      // Un profil complet contient notamment l'e-mail : seul son propriétaire et les administrateurs peuvent le lire.
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
 
       // Création : rôle « member » obligatoire, quota de booster à zéro.
       allow create: if signedIn() && request.auth.uid == uid
@@ -161,8 +161,9 @@ service cloud.firestore {
       allow read: if isAnimateur();
       // Le nom ne peut être écrit que dans le même lot qu'une inscription correspondante.
       allow create, update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['name', 'answer', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['name', 'delegation', 'answer', 'createdAt'])
         && request.resource.data.name == profile().get('name', '')
+        && request.resource.data.delegation == profile().get('delegation', '')
         && request.resource.data.answer in ['yes', 'no', 'wait']
         && getAfter(/databases/$(database)/documents/events/$(eventId)/rsvps/$(uid)).data.answer == request.resource.data.answer;
       // Suppression autorisée uniquement si le document d'inscription est supprimé dans le même lot.
