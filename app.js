@@ -951,7 +951,7 @@ function pageAnimateurs() {
   const selectedTheme = animatorState.theme;
   const items = FICHES_JUIVES.filter(f => (selectedTheme === 'tous' || String(f.theme_num) === selectedTheme) && (!q || norm([f.titre,f.sous_titre,f.theme_name,...(f.note_animateur?.points_cles||[]),...(f[animatorState.age]?.questions||[])].join(' ')).includes(q)));
   const themes = ficheThemes();
-  return `<span class="kicker">Espace équipe · bibliothèque pédagogique</span><h2 class="cut big animator-page-title" aria-label="Boîte à outils des animateurs">${['Boîte','à','outils','des','animateurs'].map(w=>'<span class="cut-word">'+[...w].map(ch=>'<span>'+esc(ch)+'</span>').join('')+'</span>').join(' ')}</h2>`
+  return `<span class="kicker">Espace équipe · bibliothèque pédagogique</span><h2 class="cut big animator-page-title" aria-label="Boîte à outils des animateurs">${['Boîte','à','outils','des','animateurs'].map(w=>'<span class="cut-word">'+[...w].map(ch=>'<span>'+esc(ch)+'</span>').join('')+'</span>').join(' ')}</h2>
     <p class="serif" style="font-size:1.08rem;max-width:52rem">Une bibliothèque de 319 fiches pour préparer des activités, des veillées, des jeux et des temps de transmission autour de la culture et de la vie juives.</p>
     <section class="block animator-downloads activity-prep-print" style="margin:1rem 0">
       <h2 class="serif">Préparer une activité</h2>
