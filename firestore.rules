@@ -24,8 +24,9 @@ service cloud.firestore {
 
     // ---------------------- Profils ----------------------
     match /users/{uid} {
-      // Chacun lit son profil ; les animateurs et au-dessus lisent les membres (gestion des rôles).
-      allow read: if signedIn() && (request.auth.uid == uid || isAnimateur());
+      // Chaque membre lit son propre profil. Seul l'administrateur peut consulter l'annuaire complet,
+      // qui contient notamment les adresses e-mail. Les animateurs utilisent les sous-collections dédiées.
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
 
       // Création : rôle « member » obligatoire, quota de booster à zéro.
       allow create: if signedIn() && request.auth.uid == uid
@@ -147,7 +148,7 @@ service cloud.firestore {
     // ---------------------- Inscriptions aux événements ----------------------
     // events/{eventId}/rsvps/{uid} : une seule inscription par membre (l'ID du document = son uid).
     match /events/{eventId}/rsvps/{uid} {
-      allow read: if signedIn() && (request.auth.uid == uid || isAnimateur());
+      allow read: if signedIn() && request.auth.uid == uid;
       allow create, update: if signedIn() && request.auth.uid == uid
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.eventId == eventId
@@ -202,7 +203,7 @@ service cloud.firestore {
       allow read: if id == 'public';
     }
     match /{path=**}/rsvps/{id} {
-      allow read: if isAnimateur() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
     }
   }
 }
