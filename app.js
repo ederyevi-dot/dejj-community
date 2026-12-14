@@ -933,7 +933,17 @@ function ficheCard(f) {
     <div class="fiche-section"><h4>Contenu · ${AGE_LABELS[animatorState.age]}</h4>${(level.questions || []).length ? `<h5>Questions pour lancer l’échange</h5><ol>${level.questions.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>` : ''}${(level.sections || []).map(ficheContentBlock).join('')}</div>
     ${acts ? `<div class="fiche-section"><h4>Propositions d’animation</h4>${acts}</div>` : ''}
     ${f.citation?.texte ? `<blockquote class="fiche-quote">« ${esc(f.citation.texte)} »<cite>${esc(f.citation.source || '')}</cite></blockquote>` : ''}
-    </details></article>`;
+    </details><button class="btn btn-small fiche-use" type="button" data-act="prepare-fiche" data-title="${esc(f.titre)}" data-theme="${esc(f.theme_name)}" data-level="${esc(AGE_LABELS[animatorState.age])}">Préparer une activité avec cette fiche</button></article>`;
+}
+function activityPrepDraft() {
+  try { return JSON.parse(localStorage.getItem('dejj-activity-prep') || '{}') || {}; } catch { return {}; }
+}
+function activityPrepField(name, label, type = 'text', rows = 2) {
+  const d = activityPrepDraft();
+  const value = esc(d[name] || '');
+  return `<label class="f" for="prep-${name}">${label}</label>${type === 'textarea'
+    ? `<textarea id="prep-${name}" name="${name}" rows="${rows}" data-prep-field>${value}</textarea>`
+    : `<input id="prep-${name}" name="${name}" type="${type}" value="${value}" data-prep-field>`}`;
 }
 function pageAnimateurs() {
   if (!can('animateur')) return `<span class="kicker">Espace réservé à l’équipe</span>${cut('Boîte à outils des animateurs','big')}<section class="block"><p>Cette bibliothèque est réservée aux animateurs, responsables et administrateurs. Connecte-toi avec un compte autorisé pour consulter les fiches.</p><a class="btn" href="#/compte">Connexion / Mon compte</a></section>`;
@@ -941,17 +951,32 @@ function pageAnimateurs() {
   const selectedTheme = animatorState.theme;
   const items = FICHES_JUIVES.filter(f => (selectedTheme === 'tous' || String(f.theme_num) === selectedTheme) && (!q || norm([f.titre,f.sous_titre,f.theme_name,...(f.note_animateur?.points_cles||[]),...(f[animatorState.age]?.questions||[])].join(' ')).includes(q)));
   const themes = ficheThemes();
-  return `<span class="kicker">Espace équipe · bibliothèque pédagogique</span>${cut('Boîte à outils des animateurs','big')}
+  return `<span class="kicker">Espace équipe · bibliothèque pédagogique</span><h2 class="cut big animator-page-title" aria-label="Boîte à outils des animateurs">${['Boîte','à','outils','des','animateurs'].map(w=>'<span class="cut-word">'+[...w].map(ch=>'<span>'+esc(ch)+'</span>').join('')+'</span>').join(' ')}</h2>`
     <p class="serif" style="font-size:1.08rem;max-width:52rem">Une bibliothèque de 319 fiches pour préparer des activités, des veillées, des jeux et des temps de transmission autour de la culture et de la vie juives.</p>
-    <section class="block animator-downloads" style="margin:1rem 0">
-      <h2 class="serif">Fiche de préparation d’activité</h2>
-      <p>Cette fiche sert à construire une animation avant de la proposer au groupe. Elle aide l’animateur à clarifier ce qu’il veut transmettre, à prévoir le matériel et à organiser les étapes, pour que l’activité soit adaptée à l’âge des participants et au temps disponible.</p>
-      <p>Elle se remplit en amont de l’activité : indique le nom, la tranche d’âge et la durée, puis précise les objectifs, le thème ou le message, le lieu et les ressources nécessaires. Décris ensuite les étapes dans l’ordre, le rôle de chaque animateur, les points de vigilance ou adaptations à prévoir, et les critères qui permettront de voir si l’activité a atteint son objectif.</p>
-      <p>Utilise le PDF pour imprimer et remplir à la main. Utilise le document Word pour compléter la fiche sur ordinateur, puis l’enregistrer et la partager avec ton équipe.</p>
-      <div class="animator-download-grid">
-        <a class="btn" href="./fiche-activite-dejj.pdf" download="Fiche-activite-DEJJ.pdf">Télécharger la fiche PDF</a>
-        <a class="btn alt" href="./fiche-activite-dejj-modifiable.docx" download="Fiche-activite-DEJJ-modifiable.docx">Télécharger la fiche Word modifiable</a>
-      </div>
+    <section class="block animator-downloads activity-prep-print" style="margin:1rem 0">
+      <h2 class="serif">Préparer une activité</h2>
+      <p>Remplis directement cette fiche dans l’application. Tes saisies sont conservées sur cet appareil. Tu peux ensuite imprimer la fiche ou l’enregistrer en PDF depuis la fenêtre d’impression.</p>
+      <form id="activity-prep-form" class="activity-prep-form">
+        <div class="activity-prep-grid">
+          ${activityPrepField('title','Nom de l’activité')}
+          ${activityPrepField('animators','Animateur(s)')}
+          ${activityPrepField('age','Tranche d’âge')}
+          ${activityPrepField('duration','Durée prévue','text')}
+          ${activityPrepField('theme','Thème / message')}
+          ${activityPrepField('place','Lieu')}
+        </div>
+        ${activityPrepField('objectives','Objectifs pédagogiques','textarea',3)}
+        ${activityPrepField('materials','Matériel et ressources nécessaires','textarea',3)}
+        ${activityPrepField('steps','Déroulement et étapes dans l’ordre','textarea',5)}
+        ${activityPrepField('roles','Rôle de chaque animateur','textarea',3)}
+        ${activityPrepField('safety','Points de vigilance et adaptations à prévoir','textarea',3)}
+        ${activityPrepField('assessment','Comment évaluer si l’activité a atteint son objectif ?','textarea',3)}
+        <div class="form-actions prep-actions">
+          <button class="btn" type="button" data-act="print-activity">Imprimer / Enregistrer en PDF</button>
+          <button class="btn alt" type="button" data-act="clear-activity">Effacer la fiche</button>
+          <span class="muted prep-saved" id="prep-saved" aria-live="polite">Enregistrement automatique sur cet appareil</span>
+        </div>
+      </form>
     </section>
     <section class="block animator-intro" style="margin:1rem 0"><h2 class="serif">Trouver une idée et préparer son animation</h2><p>Recherche par mot-clé ou par thème, puis choisis le niveau adapté : Redef, Pionniers ou JAC. Les fiches comprennent des repères pour l’animateur, des questions, des contenus et des propositions d’activités lorsqu’ils sont disponibles.</p></section>
     <section class="block fiche-tools"><form id="fiche-search" class="fiche-search"><label for="fiche-q">Rechercher dans les fiches</label><div class="row"><input id="fiche-q" type="search" value="${esc(animatorState.query)}" placeholder="Ex. Chabbat, Israël, tsédaka…"><button class="btn" type="submit">Rechercher</button></div></form>
@@ -1756,8 +1781,17 @@ async function uploadPhoto(file, fieldName) {
 
 /* Filtres de la bibliothèque pédagogique */
 document.addEventListener('submit', (e) => {
+  if (e.target.id === 'activity-prep-form') { e.preventDefault(); return; }
   if (e.target.id !== 'fiche-search') return;
   e.preventDefault(); animatorState.query = $('#fiche-q')?.value || ''; render();
+});
+document.addEventListener('input', (e) => {
+  if (!e.target.matches('[data-prep-field]')) return;
+  const form = $('#activity-prep-form');
+  if (!form) return;
+  const data = Object.fromEntries([...form.querySelectorAll('[data-prep-field]')].map(el => [el.name, el.value]));
+  try { localStorage.setItem('dejj-activity-prep', JSON.stringify(data)); } catch {}
+  const status = $('#prep-saved'); if (status) status.textContent = 'Modifications enregistrées sur cet appareil';
 });
 document.addEventListener('change', (e) => {
   if (e.target.id === 'fiche-theme') { animatorState.theme = e.target.value; render(); }
@@ -1770,6 +1804,34 @@ document.addEventListener('click', async (e) => {
   if (!t) { if (e.target.id === 'modal') closeModal(); return; }
   const a = t.dataset.act, id = t.dataset.id;
   switch (a) {
+    case 'prepare-fiche': {
+      const form = $('#activity-prep-form');
+      if (!form) break;
+      const set = (name, value) => { const el = form.elements.namedItem(name); if (el) el.value = value || ''; };
+      set('title', t.dataset.title || '');
+      set('theme', t.dataset.theme || '');
+      set('age', t.dataset.level || '');
+      const data = Object.fromEntries([...form.querySelectorAll('[data-prep-field]')].map(el => [el.name, el.value]));
+      try { localStorage.setItem('dejj-activity-prep', JSON.stringify(data)); } catch {}
+      form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      toast('Fiche préremplie avec le thème, le titre et le niveau sélectionnés.');
+      break;
+    }
+    case 'print-activity': {
+      const form = $('#activity-prep-form');
+      if (!form) break;
+      const data = Object.fromEntries([...form.querySelectorAll('[data-prep-field]')].map(el => [el.name, el.value]));
+      try { localStorage.setItem('dejj-activity-prep', JSON.stringify(data)); } catch {}
+      window.print();
+      break;
+    }
+    case 'clear-activity': {
+      if (!confirm('Effacer toutes les informations de la fiche de préparation ?')) break;
+      try { localStorage.removeItem('dejj-activity-prep'); } catch {}
+      render();
+      toast('Fiche effacée.');
+      break;
+    }
     case 'event': openModal({ type: 'event', id }); break;
     case 'card': openModal({ type: 'card', id }); break;
     case 'cardpreview': openModal({ type: 'card', id }); break;
