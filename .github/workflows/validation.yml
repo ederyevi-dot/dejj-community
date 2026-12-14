@@ -1,0 +1,54 @@
+name: Validation DEJJ Community
+
+on:
+  push:
+    branches:
+      - main
+      - audit/**
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  static-validation:
+    name: Vérifications statiques
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Vérifier la syntaxe JavaScript
+        run: |
+          node --check app.js
+          node --check seed.js
+          node --check saga-testimonials.js
+          node --check fiches-juives.js
+
+      - name: Vérifier les fichiers JSON et le manifeste PWA
+        run: |
+          node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8')); console.log('Manifeste PWA valide')"
+          node -e "JSON.parse(require('fs').readFileSync('modele-import-contenus-DEJJ.json','utf8')); console.log('Modèle d’import valide')"
+
+      - name: Vérifier les fichiers essentiels
+        run: |
+          test -s index.html
+          test -s app.js
+          test -s styles.css
+          test -s firebase-config.js
+          test -s firestore.rules
+          test -s sw.js
+          grep -q 'id="view"' index.html
+          grep -q 'serviceWorker.register' app.js
+          echo "Fichiers essentiels présents"
+
+      - name: Vérifier que la configuration Firebase est présente sans l’afficher
+        run: |
+          node --input-type=module -e "import('./firebase-config.js').then(({firebaseConfig:c})=>{if(!c.apiKey || !c.projectId || !c.appId) process.exit(1); console.log('Configuration Firebase structurée présente')})"
