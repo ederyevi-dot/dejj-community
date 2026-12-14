@@ -2244,7 +2244,7 @@ render();
   window.setTimeout(() => {
     intro.classList.add('is-leaving');
     window.setTimeout(() => intro.remove(), 700);
-  }, 5150);
+  }, 950);
 })();
 // Rafraîchissement automatique des contenus quotidiens (changement de jour, nouveaux horaires)
 let __lastDay = localDay();
