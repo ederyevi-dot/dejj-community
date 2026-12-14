@@ -79,12 +79,25 @@ service cloud.firestore {
       // Copie privée des inscriptions du membre (évite les index composites et les lectures croisées).
       match /rsvps/{eventId} {
         allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
-        allow write: if signedIn() && request.auth.uid == uid;
+        // Une copie d'inscription ne contient que les champs strictement nécessaires.
+        allow create, update: if signedIn() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['eventId', 'answer', 'createdAt'])
+          && request.resource.data.eventId == eventId
+          && request.resource.data.answer in ['yes', 'no', 'wait']
+          && request.resource.data.createdAt is timestamp;
+        allow delete: if signedIn() && request.auth.uid == uid;
       }
 
       // Jetons de notification push (facultatif)
       match /pushTokens/{tokenId} {
-        allow read, write: if signedIn() && request.auth.uid == uid;
+        allow read: if signedIn() && request.auth.uid == uid;
+        allow create, update: if signedIn() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['token', 'at', 'ua'])
+          && request.resource.data.token is string
+          && request.resource.data.at is timestamp
+          && request.resource.data.ua is string
+          && request.resource.data.ua.size() <= 120;
+        allow delete: if signedIn() && request.auth.uid == uid;
       }
     }
 
@@ -148,10 +161,13 @@ service cloud.firestore {
     // events/{eventId}/rsvps/{uid} : une seule inscription par membre (l'ID du document = son uid).
     match /events/{eventId}/rsvps/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isAnimateur());
+      // Aucun champ libre (notamment e-mail ou téléphone) dans les inscriptions consultables par l'équipe.
       allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['uid', 'eventId', 'answer', 'createdAt'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.eventId == eventId
-        && request.resource.data.answer in ['yes', 'no', 'wait'];
+        && request.resource.data.answer in ['yes', 'no', 'wait']
+        && request.resource.data.createdAt is timestamp;
       allow delete: if signedIn() && (request.auth.uid == uid || isResponsable());
     }
 
