@@ -1075,3 +1075,48 @@ a:hover,button:hover{transform:none!important}
   .foot-brand img{width:min(155px,48vw)!important;max-height:56px!important}
   .foot-signature{font-size:.76rem!important;line-height:1.4!important}
 }
+
+/* V45 — signature du logo : typographie bleue assortie à la flamme */
+.foot-brand{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:.85rem;
+  margin:0 auto .45rem!important;
+  width:fit-content;
+}
+.foot-brand img{
+  display:block;
+  width:auto!important;
+  height:64px!important;
+  max-width:76px;
+  max-height:64px!important;
+  object-fit:contain;
+}
+.foot-brand-copy{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  gap:.12rem;
+  color:#2462a8;
+  text-align:left;
+  line-height:1.15;
+}
+.foot-brand-name{
+  font:700 1.55rem/1.05 var(--f-body);
+  letter-spacing:.015em;
+}
+.foot-brand-tagline{
+  font:500 .9rem/1.25 var(--f-body);
+  letter-spacing:0;
+}
+.foot-signature{
+  color:#6b6248;
+}
+@media(max-width:600px){
+  .foot-brand{gap:.65rem}
+  .foot-brand img{height:52px!important;max-height:52px!important;max-width:62px}
+  .foot-brand-name{font-size:1.3rem}
+  .foot-brand-tagline{font-size:.78rem}
+}
