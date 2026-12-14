@@ -542,7 +542,7 @@ function pageHome() {
       <a class="btn alt" href="#/boosters">Mon booster du jour</a>
       <a class="btn ghost" style="color:var(--cream);border-color:var(--cream)" href="#/agenda">Voir l’agenda</a>
     </div>
-    <img class="hero-logo" src="logo-tagline.png" alt="DEJJ · Un mouvement pour tous">
+    <div class="hero-brand-lockup" aria-label="DEJJ, Un mouvement pour tous"><img src="logo-flame.png" alt=""><span class="hero-brand-copy"><span class="hero-brand-name">DEJJ</span><span class="hero-brand-tagline">Un mouvement pour tous</span></span></div>
   </section>
   <div class="grid g2">
     <section class="block span2">
