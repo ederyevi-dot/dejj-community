@@ -972,8 +972,9 @@ function pageAnimateurs() {
         ${activityPrepField('safety','Points de vigilance et adaptations à prévoir','textarea',3)}
         ${activityPrepField('assessment','Comment évaluer si l’activité a atteint son objectif ?','textarea',3)}
         <div class="form-actions prep-actions">
-          <button class="btn" type="button" data-act="print-activity">Imprimer / Enregistrer en PDF</button>
-          <button class="btn alt" type="button" data-act="clear-activity">Effacer la fiche</button>
+          <button class="btn" type="button" data-act="save-activity">Enregistrer la fiche</button>
+          <button class="btn alt" type="button" data-act="print-activity">Imprimer / Créer le PDF</button>
+          <button class="btn ghost" type="button" data-act="clear-activity">Effacer la fiche</button>
           <span class="muted prep-saved" id="prep-saved" aria-live="polite">Enregistrement automatique sur cet appareil</span>
         </div>
       </form>
@@ -1817,12 +1818,41 @@ document.addEventListener('click', async (e) => {
       toast('Fiche préremplie avec le thème, le titre et le niveau sélectionnés.');
       break;
     }
+    case 'save-activity': {
+      const form = $('#activity-prep-form');
+      if (!form) break;
+      const data = Object.fromEntries([...form.querySelectorAll('[data-prep-field]')].map(el => [el.name, el.value]));
+      try {
+        localStorage.setItem('dejj-activity-prep', JSON.stringify(data));
+        toast('Fiche enregistrée sur cet appareil.');
+        const status = $('#prep-saved'); if (status) status.textContent = 'Fiche enregistrée';
+      } catch {
+        toast('Enregistrement impossible : espace de stockage indisponible.');
+      }
+      break;
+    }
     case 'print-activity': {
       const form = $('#activity-prep-form');
       if (!form) break;
       const data = Object.fromEntries([...form.querySelectorAll('[data-prep-field]')].map(el => [el.name, el.value]));
       try { localStorage.setItem('dejj-activity-prep', JSON.stringify(data)); } catch {}
-      window.print();
+      const fields = [
+        ['title','Nom de l’activité'],['animators','Animateur(s)'],['age','Tranche d’âge'],
+        ['duration','Durée prévue'],['theme','Thème / message'],['place','Lieu'],
+        ['objectives','Objectifs pédagogiques'],['materials','Matériel et ressources nécessaires'],
+        ['steps','Déroulement et étapes dans l’ordre'],['roles','Rôle de chaque animateur'],
+        ['safety','Points de vigilance et adaptations'],['assessment','Évaluation de l’activité']
+      ];
+      const safe = value => String(value || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+      const content = fields.map(([key,label]) => {
+        const value = safe(data[key]).replace(/\n/g,'<br>');
+        return '<section><h2>'+label+'</h2><p>'+(value || '&nbsp;')+'</p></section>';
+      }).join('');
+      const printWindow = window.open('', '_blank');
+      if (!printWindow) { toast('Autorise les fenêtres pop-up pour imprimer la fiche.'); break; }
+      printWindow.document.open();
+      printWindow.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Fiche de préparation DEJJ</title><style>@page{size:A4;margin:15mm}*{box-sizing:border-box}body{font:11pt/1.45 Arial,sans-serif;color:#172b49;margin:0}h1{font-size:21pt;margin:0 0 8mm;border-bottom:3px solid #172b49;padding-bottom:4mm}section{break-inside:avoid;margin:0 0 4mm}h2{font-size:10pt;text-transform:uppercase;margin:0 0 1mm;color:#334d70}p{min-height:7mm;margin:0;padding:1.5mm 2mm;border:1px solid #cbd2dc;border-radius:2mm;overflow-wrap:anywhere;white-space:normal}section:nth-of-type(n+7) p{min-height:17mm}footer{margin-top:8mm;color:#667085;font-size:8pt}@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style></head><body><h1>Fiche de préparation d’activité — DEJJ</h1>'+content+'<footer>DEJJ Community · Bibliothèque pédagogique des animateurs</footer><script>window.addEventListener("load",function(){setTimeout(function(){window.focus();window.print();},300);});<\/script></body></html>');
+      printWindow.document.close();
       break;
     }
     case 'clear-activity': {
