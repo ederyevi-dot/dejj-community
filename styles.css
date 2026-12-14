@@ -1039,3 +1039,39 @@ a:hover,button:hover{transform:none!important}
 @media(prefers-reduced-motion:reduce){
  .intro-mark,.intro-logo-fire,.intro-tongues,.intro-fire{animation:none!important}
 }
+
+
+/* V44 — pied de page compact, aligné sur l'identité DEJJ */
+.foot{
+  margin-top:1.6rem!important;
+  padding:1.1rem 1rem 1.25rem!important;
+  text-align:center;
+  border-top:2px solid var(--orange);
+  background:rgba(244,236,216,.72);
+}
+.foot-brand{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  margin:0 auto .35rem!important;
+}
+.foot-brand img{
+  display:block;
+  width:min(190px,52vw)!important;
+  max-height:68px!important;
+  height:auto;
+  object-fit:contain;
+}
+.foot-signature{
+  max-width:620px;
+  margin:.25rem auto 0!important;
+  padding:0 .5rem;
+  color:#6b6248;
+  font: .88rem/1.45 var(--f-type)!important;
+  letter-spacing:.015em;
+}
+@media(max-width:600px){
+  .foot{margin-top:1.1rem!important;padding:.85rem .75rem 1rem!important}
+  .foot-brand img{width:min(155px,48vw)!important;max-height:56px!important}
+  .foot-signature{font-size:.76rem!important;line-height:1.4!important}
+}
