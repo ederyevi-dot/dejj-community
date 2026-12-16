@@ -1193,3 +1193,50 @@ a:hover,button:hover{transform:none!important}
   .activity-prep-form textarea{min-height:19mm!important;border:1px solid #aaa!important;padding:2mm!important}
   .prep-actions,.fiche-use,.masthead,.mobile-nav,.foot,.dejj-intro{display:none!important}
 }
+
+/* V49 — écran d’accueil DEJJ : apparition sobre, rapide et fluide */
+.dejj-intro{
+  background:radial-gradient(ellipse at 50% 42%,#203f70 0%,#142e57 42%,#09172f 100%)!important;
+  gap:0!important;
+}
+.dejj-intro .intro-mark{
+  width:clamp(112px,22vw,174px)!important;
+  aspect-ratio:260/484;
+  animation:intro-mark-settle .95s cubic-bezier(.2,.8,.2,1) both!important;
+  will-change:transform,opacity;
+}
+.dejj-intro .intro-flame{
+  transform:none!important;animation:none!important;
+  filter:drop-shadow(0 8px 18px rgba(0,0,0,.2)) drop-shadow(0 0 22px rgba(117,166,235,.16))!important;
+}
+.dejj-intro .intro-fire,.dejj-intro .intro-logo-fire,.dejj-intro .intro-tongues{display:none!important;animation:none!important}
+.dejj-intro .intro-wordmark{
+  margin-top:1.05rem;color:#f4ecd8;
+  font:clamp(1.35rem,4vw,2rem)/1 var(--f-title);
+  letter-spacing:.13em;text-align:center;opacity:0;
+  animation:intro-wordmark-in .65s .22s cubic-bezier(.2,.75,.25,1) forwards;
+}
+.dejj-intro .intro-caption{
+  margin-top:.7rem;color:#d5b66b;font:.72rem/1.3 var(--f-type);
+  letter-spacing:.22em;opacity:0;
+  animation:intro-caption-clean .55s .42s ease-out forwards!important;
+}
+.dejj-intro.is-leaving{animation:intro-screen-clean .58s cubic-bezier(.4,0,.2,1) forwards!important}
+@keyframes intro-mark-settle{
+  0%{opacity:0;transform:translateY(14px) scale(.9)}
+  65%{opacity:1;transform:translateY(-3px) scale(1.025)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes intro-wordmark-in{
+  from{opacity:0;transform:translateY(10px);letter-spacing:.2em}
+  to{opacity:1;transform:translateY(0);letter-spacing:.13em}
+}
+@keyframes intro-caption-clean{
+  from{opacity:0;transform:translateY(6px)}
+  to{opacity:.82;transform:translateY(0)}
+}
+@keyframes intro-screen-clean{to{opacity:0;visibility:hidden;transform:scale(1.015)}}
+@media(prefers-reduced-motion:reduce){
+  .dejj-intro,.dejj-intro *{animation:none!important;transition:none!important}
+  .dejj-intro .intro-wordmark,.dejj-intro .intro-caption{opacity:1!important;transform:none!important}
+}
