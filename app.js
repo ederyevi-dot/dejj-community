@@ -681,7 +681,7 @@ function pageHome() {
       </div>
       <div class="desktop-history-cards">
         <article><h3>1949 · Fondation au Maroc</h3><p>Création du Département Éducatif de la Jeunesse Juive (DEJJ) au Maroc. Éducation informelle, formation des cadres et premiers camps d’été pour la jeunesse.</p></article>
-        <article class="history-france"><p class="history-card-heading">1962 · L’arrivée en France</p><p>Accueil et encadrement des familles juives d’Afrique du Nord à Marseille, Lyon et Paris. Rikki Serfaty, figures historiques et essor des activités éducatives.</p></article>
+        <article class="history-france"><p class="dejj-history-title-clean">1962 · L’arrivée en France</p><p>Accueil et encadrement des familles juives d’Afrique du Nord à Marseille, Lyon et Paris. Rikki Serfaty, figures historiques et essor des activités éducatives.</p></article>
         <article><h3>ALEH DEJJ — Un réseau pour la vie</h3><p>Transmission intergénérationnelle, archives vivantes, réunions des anciens et engagement continu au service des jeunes générations.</p></article>
       </div>
       <a class="desktop-text-link" href="#/saga">Découvrir toute l’histoire et les archives</a>
