@@ -228,7 +228,20 @@ function renderNav() {
   const on = (h) => (h === '#/' ? r === '#/' : r.startsWith(h));
   const markup = items.map(([h, l, ic]) => `<a href="${h}" class="${on(h) ? 'on' : ''}" aria-label="${l}">${icon(ic)}<span>${l}</span></a>`).join('');
   $('#nav').innerHTML = markup;
-  const mobile = $('#mobile-nav'); if (mobile) mobile.innerHTML = markup;
+  const mobile = $('#mobile-nav');
+  if (mobile) {
+    const mobileItems = [
+      ['#/', 'Accueil', 'home'],
+      ['#/agenda', 'Agenda', 'calendar'],
+      ['#/album', 'Cartes', 'album'],
+      ['#/chabbat', 'Chabbat', 'candle'],
+      ['#/compte', 'Profil', 'user']
+    ];
+    mobile.innerHTML = mobileItems.map(([h, l, ic]) => {
+      const active = h === '#/' ? r === '#/' : r.startsWith(h);
+      return `<a href="${h}" class="${active ? 'on' : ''}" aria-label="${l}">${icon(ic)}<span>${l}</span></a>`;
+    }).join('');
+  }
   const acc = $('#head-account');
   acc.textContent = S.user ? (S.profile?.name || 'Mon compte') : 'Connexion';
   const n = notifications().length;
@@ -533,51 +546,123 @@ function pageHome() {
   const dc = S.dayCard || dailyCard();
   const an = anecdoteOfDay();
   const all = visibleCards();
+  const ownedCards = all.filter((c) => S.collection?.has(c.id)).slice(0, 3);
+  const memberName = S.profile?.name || S.user?.displayName || S.user?.email?.split('@')[0] || 'Bienvenue';
+  const roleName = ROLES[myRole()]?.label || 'Membre';
+  const featured = evs[0];
+  const featuredDate = featured ? toDate(featured.date) : null;
+  const featuredPct = featured && Number(featured.capacity) > 0
+    ? Math.min(100, Math.round((evCounts(featured).confirmedN / Number(featured.capacity)) * 100)) : null;
+  const news = activeNews().slice(0, 3);
   return `
-  <section class="hero tape">
-    <span class="date">${esc(fmtDay(new Date()))}</span>
-    ${cut('DEJJ Community', 'big')}
-    <p>Événements, cartes à collectionner, mémoire de l’association : toute la communauté au même endroit.</p>
-    <div class="hero-cta">
-      <a class="btn alt" href="#/boosters">Mon booster du jour</a>
-      <a class="btn ghost" style="color:var(--cream);border-color:var(--cream)" href="#/agenda">Voir l’agenda</a>
+  <div class="home-mobile">
+    <section class="mobile-welcome">
+      <div class="mobile-welcome-copy">
+        <span class="mobile-eyebrow">${S.user ? 'Ravi de te retrouver' : 'Bienvenue dans la communauté'}</span>
+        <h1>Bonjour, ${esc(memberName)} !</h1>
+        <span class="mobile-role">${esc(roleName)}</span>
+      </div>
+      <button class="mobile-notif" data-act="notifs" aria-label="Voir les notifications">${icon('bell')}<span>${notifications().length || ''}</span></button>
+    </section>
+    <section class="mobile-brandline">
+      <img src="logo-flame.png" alt="Logo DEJJ">
+      <div><strong>DEJJ COMMUNITY</strong><small>Le réseau de la jeunesse</small></div>
+    </section>
+    <a class="mobile-search" href="#/agenda" aria-label="Rechercher dans les événements">${icon('calendar')}<span>Retrouver un événement ou une activité…</span>${icon('news')}</a>
+
+    <section class="mobile-shabbat-panel">
+      <div class="mobile-section-head"><span>Chabbat & vie juive</span><a href="#/chabbat">Tout voir</a></div>
+      <div class="mobile-shabbat-content">
+        <div class="mobile-shabbat-title">Prochain Chabbat · ${esc(S.del)}</div>
+        <div id="js-shabbat" data-mini="1">Chargement des horaires…</div>
+        <a class="mobile-shabbat-link" href="#/chabbat">Horaires, paracha et infos communautaires</a>
+      </div>
+    </section>
+
+    <nav class="mobile-shortcuts" aria-label="Accès rapides">
+      <a href="#/agenda"><span class="mobile-shortcut-icon">${icon('calendar')}</span><strong>Agenda</strong><small>Les activités</small></a>
+      <a href="#/album"><span class="mobile-shortcut-icon">${icon('album')}</span><strong>Album & cartes</strong><small>${S.collection?.size || 0} débloquée(s)</small></a>
+      <a href="#/chabbat"><span class="mobile-shortcut-icon">${icon('candle')}</span><strong>Chabbat</strong><small>${esc(S.del)}</small></a>
+      <a href="#/compte"><span class="mobile-shortcut-icon">${icon('user')}</span><strong>Mon espace</strong><small>${S.user ? 'Mon profil' : 'Connexion'}</small></a>
+    </nav>
+
+    <section class="mobile-home-section">
+      <div class="mobile-section-head"><h2>Événements à la une</h2><a href="#/agenda">Voir l’agenda</a></div>
+      ${featured ? `
+        <button class="mobile-featured-event" data-act="event" data-id="${esc(featured.id)}">
+          ${featured.image ? `<img class="mobile-featured-image" src="${esc(featured.image)}" alt="" loading="lazy">` : `<div class="mobile-featured-image mobile-event-placeholder">${icon('calendar')}</div>`}
+          <span class="mobile-featured-copy">
+            <strong>${esc(featured.title)}</strong>
+            <small>${esc(featuredDate.toLocaleDateString('fr-FR',{day:'numeric',month:'long'}))}${featured.place ? ' · '+esc(featured.place) : ''}</small>
+            <span class="mobile-event-status">${featured.registrationOpen === false ? 'Inscriptions fermées' : featured.registrationUrl || S.user ? 'Inscriptions ouvertes' : 'Connecte-toi pour t’inscrire'}</span>
+            ${featuredPct !== null ? `<span class="mobile-progress"><i style="width:${featuredPct}%"></i></span><small>${featuredPct}% des places réservées</small>` : ''}
+            <span class="mobile-event-cta">Découvrir l’événement</span>
+          </span>
+        </button>
+      ` : '<div class="mobile-empty">Aucun événement à la une pour le moment.</div>'}
+      ${evs.slice(1,3).map((ev) => `<button class="mobile-event-row" data-act="event" data-id="${esc(ev.id)}"><span>${icon('calendar')}</span><span><strong>${esc(ev.title)}</strong><small>${esc(fmtDay(toDate(ev.date)))} · ${esc(ev.place || 'Lieu à préciser')}</small></span><b>›</b></button>`).join('')}
+    </section>
+
+    <section class="mobile-home-section mobile-collection-section">
+      <div class="mobile-section-head"><h2>Mon album & cartes</h2><a href="#/album">Ouvrir l’album</a></div>
+      <div class="mobile-collection-summary"><span>${icon('album')}</span><strong>${S.collection?.size || 0} / ${all.length}</strong><small>cartes débloquées</small><a href="#/boosters">Ouvrir un booster ›</a></div>
+      <div class="mobile-card-strip">
+        ${ownedCards.length ? ownedCards.map((c) => `<button class="mobile-card-tile" data-act="card" data-id="${esc(c.id)}">${cardImage(c) ? `<img src="${esc(cardImage(c))}" alt="" loading="lazy">` : '<span class="mobile-card-placeholder">DEJJ</span>'}<strong>${esc(c.name || 'Carte DEJJ')}</strong></button>`).join('') : '<p class="mobile-empty">Tes premières cartes t’attendent dans les boosters.</p>'}
+      </div>
+    </section>
+
+    <section class="mobile-home-section">
+      <div class="mobile-section-head"><h2>Actualités & notifications</h2><button data-act="notifs">Notifications</button></div>
+      ${news.length ? news.map((n) => `<article class="mobile-news-item"><span class="mobile-news-dot"></span><div><strong>${esc(n.title)}</strong><p>${esc(n.body)}</p></div></article>`).join('') : an ? `<article class="mobile-news-item"><span class="mobile-news-dot"></span><div><strong>${esc(an.title)}</strong><p>${esc(an.body || an.summary || '')}</p></div></article>` : '<div class="mobile-empty">Les nouvelles de la communauté apparaîtront ici.</div>'}
+    </section>
+  </div>
+
+  <div class="home-desktop">
+    <section class="hero tape">
+      <span class="date">${esc(fmtDay(new Date()))}</span>
+      ${cut('DEJJ Community', 'big')}
+      <p>Événements, cartes à collectionner, mémoire de l’association : toute la communauté au même endroit.</p>
+      <div class="hero-cta">
+        <a class="btn alt" href="#/boosters">Mon booster du jour</a>
+        <a class="btn ghost" style="color:var(--cream);border-color:var(--cream)" href="#/agenda">Voir l’agenda</a>
+      </div>
+      <div class="hero-brand-lockup" aria-label="DEJJ, Un mouvement pour tous"><img src="logo-flame.png" alt=""><span class="hero-brand-copy"><span class="hero-brand-name">DEJJ</span><span class="hero-brand-tagline">Un mouvement pour tous</span></span></div>
+    </section>
+    <div class="grid g2">
+      <section class="block span2">
+        <span class="kicker">À venir</span>${cut('Prochains événements', 'mid')}
+        <div class="events" style="margin-top:.8rem">${evs.length ? evs.map(eventRow).join('') : '<div class="empty">Aucun événement programmé pour le moment.</div>'}</div>
+        ${S.events.length ? '<p><a href="#/agenda">Tout l’agenda →</a></p>' : ''}
+      </section>
+      <section class="block alt tape">
+        <span class="kicker">Carte du jour</span>
+        <div style="margin-top:.9rem;display:grid;place-items:center">${dc ? `<div style="width:min(250px,100%)" data-act="card" data-id="${esc(dc.id)}">${cardHTML(dc, { full: true, num: all.indexOf(dc) + 1, total: all.length })}</div>` : '<div class="empty">Pas de carte programmée aujourd’hui.</div>'}</div>
+      </section>
+      <section class="block dark">
+        <span class="kicker" style="background:var(--yellow);color:var(--navy)">Chabbat · ${esc(S.del)}</span>
+        <div id="js-shabbat-desktop" data-mini="1" style="margin-top:.7rem">Chargement des horaires…</div>
+        <p style="margin:.5rem 0 0"><a href="#/chabbat">Horaires et paracha →</a></p>
+      </section>
+      <section class="block">
+        <span class="kicker">Booster</span>
+        <p class="serif" style="font-size:1.15rem">${!S.user ? 'Connecte-toi pour ouvrir ton booster gratuit du jour.' : canOpenBooster() ? 'Ton booster du jour t’attend.' : 'Booster du jour déjà ouvert. ' + esc(nextBoosterText())}</p>
+        <a class="btn" href="#/boosters">${S.user && canOpenBooster() ? 'Ouvrir' : 'Voir les boosters'}</a>
+      </section>
+      <section class="block span2">
+        <span class="kicker">Anecdote du jour · La Saga</span>
+        ${an ? `<h3 class="serif" style="font-size:1.3rem;margin:.5rem 0">${esc(an.title)}</h3>${an.year ? `<div class="muted type">${esc(an.year)}${an.person ? ` · ${esc(an.person)}` : ''}</div>` : ''}<p style="font-family:var(--f-serif)">${esc(an.body || an.summary || '').replace(/\n/g, '<br>')}</p>${an.url ? `<p><a href="${esc(an.url)}" target="_blank" rel="noopener noreferrer">Lire le témoignage dans les archives de La Saga ↗</a></p>` : ''}` : '<p class="muted">Une anecdote de la Saga sera publiée ici chaque jour.</p>'}
+      </section>
+      <section class="block span2 history-dejj">
+        <span class="kicker">Mémoire · Depuis 1949</span>${cut('L’histoire du DEJJ', 'mid')}
+        <p>Le DEJJ s’inscrit dans une histoire de transmission, d’engagement et de vie collective. Le mouvement prend ses racines au Maroc en 1949, avant de se développer en France à partir de 1962.</p>
+        <p>Au fil des années, il construit un réseau de délégations et fait vivre des activités éducatives, culturelles et communautaires. Dans les années 1970, le projet ALEH DEJJ participe à cette dynamique de structuration et de transmission.</p>
+        <p>Cette histoire continue grâce aux jeunes, aux animateurs, aux responsables et aux bénévoles qui font vivre le mouvement et transmettent ses valeurs de génération en génération.</p>
+      </section>
+      <section class="block span2">
+        <span class="kicker">Actualités du moment</span>${cut('Les nouvelles de la communauté', 'mid')}
+        <div style="margin-top:.8rem">${activeNews().length ? activeNews().slice(0, 6).map(newsItem).join('') : '<div class="empty">Aucune actualité en cours.</div>'}</div>
+      </section>
     </div>
-    <div class="hero-brand-lockup" aria-label="DEJJ, Un mouvement pour tous"><img src="logo-flame.png" alt=""><span class="hero-brand-copy"><span class="hero-brand-name">DEJJ</span><span class="hero-brand-tagline">Un mouvement pour tous</span></span></div>
-  </section>
-  <div class="grid g2">
-    <section class="block span2">
-      <span class="kicker">À venir</span>${cut('Prochains événements', 'mid')}
-      <div class="events" style="margin-top:.8rem">${evs.length ? evs.map(eventRow).join('') : '<div class="empty">Aucun événement programmé pour le moment.</div>'}</div>
-      ${S.events.length ? '<p><a href="#/agenda">Tout l’agenda →</a></p>' : ''}
-    </section>
-    <section class="block alt tape">
-      <span class="kicker">Carte du jour</span>
-      <div style="margin-top:.9rem;display:grid;place-items:center">${dc ? `<div style="width:min(250px,100%)" data-act="card" data-id="${esc(dc.id)}">${cardHTML(dc, { full: true, num: all.indexOf(dc) + 1, total: all.length })}</div>` : '<div class="empty">Pas de carte programmée aujourd’hui.</div>'}</div>
-    </section>
-    <section class="block dark">
-      <span class="kicker" style="background:var(--yellow);color:var(--navy)">Chabbat · ${esc(S.del)}</span>
-      <div id="js-shabbat" data-mini="1" style="margin-top:.7rem">Chargement des horaires…</div>
-      <p style="margin:.5rem 0 0"><a href="#/chabbat">Horaires et paracha →</a></p>
-    </section>
-    <section class="block">
-      <span class="kicker">Booster</span>
-      <p class="serif" style="font-size:1.15rem">${!S.user ? 'Connecte-toi pour ouvrir ton booster gratuit du jour.' : canOpenBooster() ? 'Ton booster du jour t’attend.' : 'Booster du jour déjà ouvert. ' + esc(nextBoosterText())}</p>
-      <a class="btn" href="#/boosters">${S.user && canOpenBooster() ? 'Ouvrir' : 'Voir les boosters'}</a>
-    </section>
-    <section class="block span2">
-      <span class="kicker">Anecdote du jour · La Saga</span>
-      ${an ? `<h3 class="serif" style="font-size:1.3rem;margin:.5rem 0">${esc(an.title)}</h3>${an.year ? `<div class="muted type">${esc(an.year)}${an.person ? ` · ${esc(an.person)}` : ''}</div>` : ''}<p style="font-family:var(--f-serif)">${esc(an.body || an.summary || '').replace(/\n/g, '<br>')}</p>${an.url ? `<p><a href="${esc(an.url)}" target="_blank" rel="noopener noreferrer">Lire le témoignage dans les archives de La Saga ↗</a></p>` : ''}` : '<p class="muted">Une anecdote de la Saga sera publiée ici chaque jour.</p>'}
-    </section>
-    <section class="block span2 history-dejj">
-      <span class="kicker">Mémoire · Depuis 1949</span>${cut('L’histoire du DEJJ', 'mid')}
-      <p>Le DEJJ s’inscrit dans une histoire de transmission, d’engagement et de vie collective. Le mouvement prend ses racines au Maroc en 1949, avant de se développer en France à partir de 1962.</p>
-      <p>Au fil des années, il construit un réseau de délégations et fait vivre des activités éducatives, culturelles et communautaires. Dans les années 1970, le projet ALEH DEJJ participe à cette dynamique de structuration et de transmission.</p>
-      <p>Cette histoire continue grâce aux jeunes, aux animateurs, aux responsables et aux bénévoles qui font vivre le mouvement et transmettent ses valeurs de génération en génération.</p>
-    </section>
-    <section class="block span2">
-      <span class="kicker">Actualités du moment</span>${cut('Les nouvelles de la communauté', 'mid')}
-      <div style="margin-top:.8rem">${activeNews().length ? activeNews().slice(0, 6).map(newsItem).join('') : '<div class="empty">Aucune actualité en cours.</div>'}</div>
-    </section>
   </div>`;
 }
 function activeNews() {
