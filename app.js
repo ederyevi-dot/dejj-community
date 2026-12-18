@@ -924,14 +924,28 @@ async function openBooster() {
 /* ---------- Paquet et ouverture façon Pokémon TCG ---------- */
 function packHTML(id = '') {
   const cfg = boosterCfg();
-  return `<div class="pk tilt" ${id ? `id="${id}"` : ''} aria-label="Sachet de booster scellé à ouvrir">
-    <div class="pk-light"></div><div class="pk-seal pk-seal-top"></div><div class="pk-tear-strip"></div><div class="pk-flap pk-flap-left"></div><div class="pk-flap pk-flap-right"></div>
+  return `<div class="pk tilt dejj-packet" ${id ? `id="${id}"` : ''} aria-label="Booster DEJJ Community scellé à ouvrir">
+    <div class="pk-light"></div>
+    <div class="pk-seal pk-seal-top"></div>
+    <div class="pk-tear-strip"></div>
     <div class="pk-body">
-      <div class="pk-art"><span class="pk-stars"></span>
-        <b class="pk-brand">DEJJ</b><b class="pk-title">BOOSTER</b><small>ÉDITION FONDATEURS</small><span class="pk-count">${cfg.packSize} cartes</span>
-        <span class="pk-bottomline">COLLECTION À DÉCOUVRIR</span></div>
-      <i class="pk-holo"></i><i class="pk-sheen"></i><i class="pk-crease pk-crease-a"></i><i class="pk-crease pk-crease-b"></i>
-    </div><div class="pk-seal pk-seal-bottom"></div><div class="pk-side"></div></div>`;
+      <div class="dejj-pack-art">
+        <span class="dejj-pack-star dejj-star-one">✦</span>
+        <span class="dejj-pack-star dejj-star-two">✦</span>
+        <span class="dejj-pack-star dejj-star-three">✧</span>
+        <div class="dejj-pack-frame"></div>
+        <div class="dejj-pack-logo"><img src="logo-flame.png" alt=""></div>
+        <b class="dejj-pack-word">DEJJ</b>
+        <b class="dejj-pack-community">COMMUNITY</b>
+        <div class="dejj-pack-label">BOOSTER DU JOUR</div>
+        <span class="dejj-pack-count">${cfg.packSize} CARTES</span>
+      </div>
+      <i class="pk-sheen"></i>
+      <i class="pk-crease pk-crease-a"></i><i class="pk-crease pk-crease-b"></i>
+    </div>
+    <div class="pk-seal pk-seal-bottom"></div>
+    <div class="pk-side"></div>
+  </div>`;
 }
 const backHTML = () => '<div class="cback" aria-label="Dos de carte"><div class="cb-in"><div class="cb-ornament cb-top"></div><div class="cb-center"><div class="cb-tagline">UN MOUVEMENT POUR TOUS</div><div class="cb-rule"></div><div class="cb-edition">COMMUNITY · COLLECTION</div></div><div class="cb-ornament cb-bottom"></div><span class="cb-corner cb-c1"></span><span class="cb-corner cb-c2"></span><span class="cb-corner cb-c3"></span><span class="cb-corner cb-c4"></span></div></div>';
 const FX_COL = { commune: '#ffffff', rare: '#ffc934', epique: '#c36bff', legendaire: '#ffd23c' };
