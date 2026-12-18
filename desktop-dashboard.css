@@ -515,3 +515,15 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
  body:has(.home-desktop) .desktop-hero-logo-stack img:nth-child(5){left:42px;top:27px;transform:rotate(2deg);}
 }
 @media(max-width:1050px){body:has(.home-desktop) .desktop-hero-mark{display:none!important;}}
+
+
+/* Ajustements après contrôle visuel : or plus profond, textes plus lisibles */
+@media(min-width:860px){
+ body:has(.home-desktop) .desktop-gold-btn{background:#c69a35!important;border-color:#a77b20!important;color:#102b50!important;}
+ body:has(.home-desktop) .desktop-saga .desktop-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+ body:has(.home-desktop) .desktop-saga .desktop-tag{font-size:.76rem!important;padding:4px 8px!important;color:#5a4617!important;background:#f2e4bd!important;}
+ body:has(.home-desktop) .desktop-saga h3{font-size:1rem!important;margin:10px 0!important;}
+ body:has(.home-desktop) .desktop-saga p{font-size:.96rem!important;line-height:1.55!important;}
+ body:has(.home-desktop) .desktop-saga .desktop-saga-tag{float:none!important;display:inline-block!important;margin:10px 0 0!important;font-size:.76rem!important;white-space:normal!important;}
+ body:has(.home-desktop) .desktop-text-link{font-size:.86rem!important;}
+}
