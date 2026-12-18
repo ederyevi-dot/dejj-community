@@ -643,7 +643,7 @@ function pageHome() {
         <a class="btn desktop-gold-btn" href="#/boosters">${S.user && canOpenBooster() ? 'Ouvrir mon booster' : 'Voir les boosters'}</a>
         <a class="btn desktop-outline-btn" href="#/agenda">Voir l’agenda</a>
       </div>
-      <div class="desktop-hero-mark"><img src="logo-flame.png" alt=""><span><b>DEJJ</b><small>Un mouvement pour tous</small></span></div>
+      <div class="desktop-hero-mark" aria-label="Logos DEJJ"><div class="desktop-hero-logo-stack" aria-hidden="true"><img src="logo-flame.png" alt=""><img src="logo-flame.png" alt=""><img src="logo-flame.png" alt=""><img src="logo-flame.png" alt=""><img src="logo-flame.png" alt=""></div><span><b>DEJJ</b><small>Un mouvement pour tous</small></span></div>
     </section>
 
     <div class="desktop-feature-grid">
