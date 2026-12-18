@@ -678,7 +678,6 @@ function pageHome() {
     <section class="desktop-panel desktop-history">
       <div class="desktop-history-heading">
         <h2>Mémoire · Depuis 1949 — L’histoire du DEJJ</h2>
-        <span aria-hidden="true"></span>
       </div>
       <div class="desktop-history-cards">
         <article><h3>1949 · Fondation au Maroc</h3><p>Création du Département Éducatif de la Jeunesse Juive (DEJJ) au Maroc. Éducation informelle, formation des cadres et premiers camps d’été pour la jeunesse.</p></article>
