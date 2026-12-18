@@ -1327,3 +1327,47 @@ a:hover,button:hover{transform:none!important}
   .dejj-intro,.dejj-intro *{animation:none!important;transition:none!important}
   .dejj-intro .intro-wordmark,.dejj-intro .intro-caption{opacity:1!important;transform:none!important}
 }
+
+
+/* Direction artistique : retirer les codes visuels artificiels et les décorations superflues */
+:root {
+  --cream:#f4f6f8;
+  --cream-d:#e8edf2;
+  --paper:none;
+  --f-serif:'Playfair Display',Georgia,serif;
+}
+body { background:#f4f6f8!important; }
+.kicker, .desktop-eyebrow { display:none!important; }
+em, i, .italic { font-style:normal!important; }
+.chip, .desktop-tag, .badge, .pill, .tag {
+  border-radius:3px!important;
+  box-shadow:none!important;
+}
+.timeline-item { border-left:0!important; padding-left:0!important; }
+.good, .success, .status-dot, .mobile-news-dot { color:var(--navy)!important; }
+.mobile-news-dot { background:var(--navy)!important; box-shadow:none!important; }
+.hero::after { display:none!important; }
+.tape::before { display:none!important; }
+.tcg-spark, .spark, .sparkle, .st-bg::after { display:none!important; animation:none!important; }
+.tcg-holo, .tcg-glare { animation:none!important; }
+#view > * { animation:none!important; }
+.foot.is-reached { animation:none!important; }
+.nav a:hover, .nav a.on { transform:none!important; }
+button:hover, .btn:hover, .event:hover, .mobile-card-tile:hover { transform:none; }
+.mobile-nav, .nav, #toast {
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+.mobile-nav, .nav { box-shadow:none!important; }
+#view .desktop-panel, #view .mobile-home-section, #view .block {
+  box-shadow:none!important;
+}
+#view .desktop-panel, #view .mobile-home-section {
+  border-radius:4px!important;
+}
+#view .desktop-history-cards { grid-template-columns:repeat(2,minmax(0,1fr))!important; }
+#view .desktop-history-cards article { border-radius:3px!important; box-shadow:none!important; }
+#view .desktop-tag, #view .mobile-progress, #view .chip { box-shadow:none!important; }
+@media(max-width:600px) {
+  #view .mobile-home-section { background:#fff!important; }
+}
