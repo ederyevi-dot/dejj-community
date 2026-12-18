@@ -294,3 +294,30 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   body:has(.home-desktop) .desktop-hero::after { display:none!important; }
   body:has(.home-desktop) .desktop-hero-mark img { filter:none!important; }
 }
+
+
+/* Nettoyage du petit rectangle parasite dans les cartes Histoire */
+@media (min-width:860px) {
+  body:has(.home-desktop) .desktop-history-cards article {
+    position:relative!important;
+    overflow:hidden!important;
+    isolation:isolate;
+  }
+  body:has(.home-desktop) .desktop-history-cards article::before,
+  body:has(.home-desktop) .desktop-history-cards article::after,
+  body:has(.home-desktop) .desktop-history-cards article h3::before,
+  body:has(.home-desktop) .desktop-history-cards article h3::after {
+    content:none!important;
+    display:none!important;
+  }
+  body:has(.home-desktop) .desktop-history-cards article h3,
+  body:has(.home-desktop) .desktop-history-cards article p {
+    position:relative!important;
+    z-index:1!important;
+  }
+  body:has(.home-desktop) .desktop-history-cards article img,
+  body:has(.home-desktop) .desktop-history-cards article button,
+  body:has(.home-desktop) .desktop-history-cards article .placeholder {
+    display:none!important;
+  }
+}
