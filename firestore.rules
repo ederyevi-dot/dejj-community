@@ -193,7 +193,8 @@ service cloud.firestore {
         && request.resource.data.get('yes', 0) is int && request.resource.data.get('yes', 0) >= 0
         && request.resource.data.get('no', 0) is int && request.resource.data.get('no', 0) >= 0
         && request.resource.data.get('wait', 0) is int && request.resource.data.get('wait', 0) >= 0
-        && existsAfter(/databases/$(database)/documents/events/$(eventId)/rsvps/$(request.auth.uid));
+        && (existsAfter(/databases/$(database)/documents/events/$(eventId)/rsvps/$(request.auth.uid))
+          || exists(/databases/$(database)/documents/events/$(eventId)/rsvps/$(request.auth.uid)));
     }
     match /events/{eventId}/stats/{docId} {
       allow read: if docId == 'public';
