@@ -59,18 +59,22 @@
   body:has(.home-desktop) .home-desktop > .grid > .block:nth-child(6) { grid-column:1; grid-row:4; }
   body:has(.home-desktop) .home-desktop > .grid > .block:nth-child(7) { grid-column:1 / -1; grid-row:5; }
   body:has(.home-desktop) .home-desktop .kicker { color:var(--orange); background:transparent!important; font:700 .72rem var(--f-body); letter-spacing:.08em; }
-  body:has(.home-desktop) .home-desktop .cut { color:var(--cream); font:700 1.2rem var(--f-body); text-transform:none; letter-spacing:0; }
+  body:has(.home-desktop) .home-desktop .cut { color:var(--navy); font:700 1.2rem var(--f-body); text-transform:none; letter-spacing:0; }
   body:has(.home-desktop) .home-desktop .event {
-    grid-template-columns:66px 1fr; border:1px solid #e5e9ef; border-radius:7px;
-    box-shadow:none; background:var(--cream); padding:10px; transform:none;
+    grid-template-columns:66px 1fr; border:1px solid rgba(15,42,92,.18); border-radius:9px;
+    box-shadow:0 2px 7px rgba(0,0,0,.08); background:#fff; padding:10px; transform:none;
   }
   body:has(.home-desktop) .home-desktop .datebox { border-radius:5px; clip-path:none; }
   body:has(.home-desktop) .home-desktop .event h3 { font:700 .94rem var(--f-body); color:var(--navy); }
-  body:has(.home-desktop) .home-desktop .event .meta { color:var(--cream-d); font:.78rem var(--f-body); }
+  body:has(.home-desktop) .home-desktop .event .meta { color:#6b6248; font:.78rem var(--f-body); }
   body:has(.home-desktop) .home-desktop .block .btn { border-radius:6px; box-shadow:none; font:.82rem var(--f-body); text-transform:none; letter-spacing:0; }
   body:has(.home-desktop) .home-desktop .block.dark { background:var(--navy); color:var(--cream); }
   body:has(.home-desktop) .home-desktop .block.dark .kicker { color:var(--yellow); }
   body:has(.home-desktop) .home-desktop .block.alt { background:#fffaf0 var(--paper); }
+  body:has(.home-desktop) .home-desktop .block h2 { color:var(--navy); }
+  body:has(.home-desktop) .home-desktop .block p { color:inherit; }
+  body:has(.home-desktop) .home-desktop .block:not(.dark) .kicker { color:var(--navy); }
+  body:has(.home-desktop) .home-desktop .event .meta { color:#6b6248; }
   body:has(.home-desktop) .home-desktop .cards { grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); }
   body:has(.home-desktop) .mobile-nav { display:none!important; }
   body:has(.home-desktop) .foot { margin-left:233px; background:transparent; border-top:3px solid var(--orange); }
