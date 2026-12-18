@@ -9,7 +9,7 @@ import { FICHES_JUIVES } from './fiches-juives.js';
 let app = null, auth = null, db = null;
 let initializeApp, getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword,
   signOut, sendPasswordResetEmail, updateProfile,
-  getFirestore, collection, collectionGroup, doc, documentId, getDoc, getDocs, setDoc, deleteDoc, updateDoc,
+  getFirestore, collection, collectionGroup, doc, getDoc, getDocs, setDoc, deleteDoc, updateDoc,
   onSnapshot, writeBatch, runTransaction, increment, serverTimestamp, Timestamp, query, where, orderBy, limit;
 
 const CONFIGURED = firebaseConfig.apiKey && !String(firebaseConfig.apiKey).startsWith('COLLE');
@@ -25,7 +25,7 @@ if (CONFIGURED && !DEMO) {
     ]);
     ({ initializeApp } = mApp);
     ({ getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } = mAuth);
-    ({ getFirestore, collection, collectionGroup, doc, documentId, getDoc, getDocs, setDoc, deleteDoc, updateDoc, onSnapshot,
+    ({ getFirestore, collection, collectionGroup, doc, getDoc, getDocs, setDoc, deleteDoc, updateDoc, onSnapshot,
        writeBatch, runTransaction, increment, serverTimestamp, Timestamp, query, where, orderBy, limit } = mStore);
     app = initializeApp(firebaseConfig);
     auth = getAuth(app);
@@ -2212,6 +2212,7 @@ function listen(name, coll, mapFn) {
   unsubs.push(onSnapshot(collection(db, coll), (snap) => {
     S[name] = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     if (mapFn) mapFn();
+    if (name === 'events') syncEventStats();
     refresh();
   }, (er) => {
     console.warn(coll, er.code);
@@ -2248,6 +2249,19 @@ async function loadDaily() {
   } catch (e) { console.warn('daily', e.code); }
 }
 let userUnsubs = [];
+let eventStatsUnsubs = [];
+function syncEventStats() {
+  eventStatsUnsubs.forEach((u) => u());
+  eventStatsUnsubs = [];
+  if (!db || !S.user) return;
+  S.events.forEach((ev) => {
+    eventStatsUnsubs.push(onSnapshot(doc(db, 'events', ev.id, 'stats', 'public'), (snap) => {
+      if (snap.exists()) S.rsvpCounts[ev.id] = snap.data();
+      else delete S.rsvpCounts[ev.id];
+      refresh();
+    }, (er) => console.warn('event stats', ev.id, er.code)));
+  });
+}
 function startUser(uid) {
   userUnsubs.forEach((u) => u()); userUnsubs = [];
   // Mes inscriptions : copie privée dans users/{uid}/rsvps (aucun index composite requis).
@@ -2256,15 +2270,7 @@ function startUser(uid) {
     refresh(); fireBrowserNotifs();
   }, (er) => console.warn('my rsvps', er.code)));
   // Totaux par événement : uniquement des compteurs, aucune donnée personnelle.
-  userUnsubs.push(onSnapshot(query(collectionGroup(db, 'stats'), where(documentId(), '==', 'public')), (snap) => {
-    const m = {};
-    snap.docs.forEach((d) => {
-      const eventRef = d.ref.parent.parent;
-      if (eventRef) m[eventRef.id] = d.data();
-    });
-    S.rsvpCounts = m;
-    refresh();
-  }, (er) => console.warn('event stats', er.code)));
+  syncEventStats();
   userUnsubs.push(onSnapshot(collection(db, 'users', uid, 'collection'), (snap) => {
     S.collection = new Map(snap.docs.map((d) => [d.id, d.data()])); refresh();
   }, (er) => console.warn('collection', er.code)));
@@ -2343,6 +2349,7 @@ if (CONFIGURED && !DEMO) {
       if (!localStorage.getItem('dejj-seen-events')) localStorage.setItem('dejj-seen-events', String(Date.now()));
     } else {
       userUnsubs.forEach((u) => u()); userUnsubs = [];
+      eventStatsUnsubs.forEach((u) => u()); eventStatsUnsubs = [];
       S.profile = null; S.rsvpNames = {}; S.myRsvps = []; S.rsvpCounts = {}; S.collection = new Map(); S.boosterLog = null;
     }
     if (route().startsWith('#/admin') && can('animateur')) loadAdmin(); else refresh(true);
