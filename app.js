@@ -562,7 +562,7 @@ function pageHome() {
         <h1>Bonjour, ${esc(memberName)} !</h1>
         <span class="mobile-role">${esc(roleName)}</span>
       </div>
-      <button class="mobile-notif" data-act="notifs" aria-label="Voir les notifications">${icon('bell')}<span>${notifications().length || ''}</span></button>
+      <button class="mobile-notif" data-act="notifs" aria-label="Voir les notifications">${icon('bell')}${notifications().length ? `<span>${notifications().length}</span>` : ''}</button>
     </section>
     <section class="mobile-brandline">
       <img src="logo-flame.png" alt="Logo DEJJ">
@@ -574,7 +574,7 @@ function pageHome() {
       <div class="mobile-section-head"><span>Chabbat & vie juive</span><a href="#/chabbat">Tout voir</a></div>
       <div class="mobile-shabbat-content">
         <div class="mobile-shabbat-title">Prochain Chabbat · ${esc(S.del)}</div>
-        <div id="js-shabbat" data-mini="1">Chargement des horaires…</div>
+        <div id="js-shabbat-mobile" data-mini="1">Chargement des horaires…</div>
         <a class="mobile-shabbat-link" href="#/chabbat">Horaires, paracha et infos communautaires</a>
       </div>
     </section>
@@ -1147,13 +1147,15 @@ function pageChabbat() {
 }
 
 async function hydrateChabbat() {
-  const box = $('#js-shabbat');
-  if (box) {
-    const del = S.del; const mini = box.dataset.mini;
-    box.innerHTML = '<p>Chargement…</p>';
+  const boxes = [...document.querySelectorAll('#js-shabbat, #js-shabbat-mobile, #js-shabbat-desktop')];
+  if (boxes.length) {
+    const del = S.del;
+    boxes.forEach((box) => { box.innerHTML = '<p>Chargement…</p>'; });
     const d = await fetchShabbat(del);
-    const el = $('#js-shabbat'); if (!el || del !== S.del) return;
-    el.innerHTML = shabbatBlock(d, { mini: !!mini, city: del });
+    if (del !== S.del) return;
+    boxes.forEach((box) => {
+      if (box.isConnected) box.innerHTML = shabbatBlock(d, { mini: box.dataset.mini === '1', city: del });
+    });
   }
   const pb = $('#js-parasha');
   if (pb) {
