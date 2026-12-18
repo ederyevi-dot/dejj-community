@@ -618,51 +618,64 @@ function pageHome() {
   </div>
 
   <div class="home-desktop">
-    <section class="hero tape">
-      <span class="date">${esc(fmtDay(new Date()))}</span>
+    <section class="desktop-hero">
+      <span class="desktop-date">${esc(fmtDay(new Date()))}</span>
       ${cut('DEJJ Community', 'big')}
       <p>Événements, cartes à collectionner, mémoire de l’association : toute la communauté au même endroit.</p>
-      <div class="hero-cta">
-        <a class="btn alt" href="#/boosters">Mon booster du jour</a>
-        <a class="btn ghost" style="color:var(--cream);border-color:var(--cream)" href="#/agenda">Voir l’agenda</a>
+      <div class="desktop-hero-actions">
+        <span>${!S.user ? 'Ton booster du jour t’attend.' : canOpenBooster() ? 'Ton booster du jour t’attend.' : 'Booster du jour déjà ouvert.'}</span>
+        <a class="btn desktop-gold-btn" href="#/boosters">${S.user && canOpenBooster() ? 'Ouvrir mon booster' : 'Voir les boosters'} ⚡</a>
+        <a class="btn desktop-outline-btn" href="#/agenda">Voir l’agenda</a>
       </div>
-      <div class="hero-brand-lockup" aria-label="DEJJ, Un mouvement pour tous"><img src="logo-flame.png" alt=""><span class="hero-brand-copy"><span class="hero-brand-name">DEJJ</span><span class="hero-brand-tagline">Un mouvement pour tous</span></span></div>
+      <div class="desktop-hero-mark"><img src="logo-flame.png" alt=""><span><b>DEJJ</b><small>Un mouvement pour tous</small></span></div>
     </section>
-    <div class="grid g2">
-      <section class="block span2">
-        <span class="kicker">À venir</span>${cut('Prochains événements', 'mid')}
-        <div class="events" style="margin-top:.8rem">${evs.length ? evs.map(eventRow).join('') : '<div class="empty">Aucun événement programmé pour le moment.</div>'}</div>
-        ${S.events.length ? '<p><a href="#/agenda">Tout l’agenda →</a></p>' : ''}
+
+    <div class="desktop-feature-grid">
+      <section class="desktop-panel desktop-saga">
+        <div class="desktop-panel-heading">
+          <h2>Anecdote du jour · La Saga</h2>
+          ${an?.region ? `<span class="desktop-tag">${esc(an.region)}</span>` : ''}
+        </div>
+        ${an ? `
+          <h3>${esc(an.year || '')} · ${esc(an.title)}</h3>
+          ${an.image || an.photo || an.imageUrl ? `<img class="desktop-saga-image" src="${esc(an.image || an.photo || an.imageUrl)}" alt="" loading="lazy">` : ''}
+          <p>${esc(an.body || an.summary || '')}</p>
+          ${an.url ? `<a class="desktop-text-link" href="${esc(an.url)}" target="_blank" rel="noopener noreferrer">Lire le témoignage dans les archives de La Saga ↗</a>` : ''}
+          ${an.category ? `<span class="desktop-tag desktop-saga-tag">${esc(an.category)} · Archives DEJJ</span>` : ''}
+        ` : '<p class="muted">Une anecdote de la Saga sera publiée ici chaque jour.</p>'}
       </section>
-      <section class="block alt tape">
-        <span class="kicker">Carte du jour</span>
-        <div style="margin-top:.9rem;display:grid;place-items:center">${dc ? `<div style="width:min(250px,100%)" data-act="card" data-id="${esc(dc.id)}">${cardHTML(dc, { full: true, num: all.indexOf(dc) + 1, total: all.length })}</div>` : '<div class="empty">Pas de carte programmée aujourd’hui.</div>'}</div>
-      </section>
-      <section class="block dark">
-        <span class="kicker" style="background:var(--yellow);color:var(--navy)">Chabbat · ${esc(S.del)}</span>
-        <div id="js-shabbat-desktop" data-mini="1" style="margin-top:.7rem">Chargement des horaires…</div>
-        <p style="margin:.5rem 0 0"><a href="#/chabbat">Horaires et paracha →</a></p>
-      </section>
-      <section class="block">
-        <span class="kicker">Booster</span>
-        <p class="serif" style="font-size:1.15rem">${!S.user ? 'Connecte-toi pour ouvrir ton booster gratuit du jour.' : canOpenBooster() ? 'Ton booster du jour t’attend.' : 'Booster du jour déjà ouvert. ' + esc(nextBoosterText())}</p>
-        <a class="btn" href="#/boosters">${S.user && canOpenBooster() ? 'Ouvrir' : 'Voir les boosters'}</a>
-      </section>
-      <section class="block span2">
-        <span class="kicker">Anecdote du jour · La Saga</span>
-        ${an ? `<h3 class="serif" style="font-size:1.3rem;margin:.5rem 0">${esc(an.title)}</h3>${an.year ? `<div class="muted type">${esc(an.year)}${an.person ? ` · ${esc(an.person)}` : ''}</div>` : ''}<p style="font-family:var(--f-serif)">${esc(an.body || an.summary || '').replace(/\n/g, '<br>')}</p>${an.url ? `<p><a href="${esc(an.url)}" target="_blank" rel="noopener noreferrer">Lire le témoignage dans les archives de La Saga ↗</a></p>` : ''}` : '<p class="muted">Une anecdote de la Saga sera publiée ici chaque jour.</p>'}
-      </section>
-      <section class="block span2 history-dejj">
-        <span class="kicker">Mémoire · Depuis 1949</span>${cut('L’histoire du DEJJ', 'mid')}
-        <p>Le DEJJ s’inscrit dans une histoire de transmission, d’engagement et de vie collective. Le mouvement prend ses racines au Maroc en 1949, avant de se développer en France à partir de 1962.</p>
-        <p>Au fil des années, il construit un réseau de délégations et fait vivre des activités éducatives, culturelles et communautaires. Dans les années 1970, le projet ALEH DEJJ participe à cette dynamique de structuration et de transmission.</p>
-        <p>Cette histoire continue grâce aux jeunes, aux animateurs, aux responsables et aux bénévoles qui font vivre le mouvement et transmettent ses valeurs de génération en génération.</p>
-      </section>
-      <section class="block span2">
-        <span class="kicker">Actualités du moment</span>${cut('Les nouvelles de la communauté', 'mid')}
-        <div style="margin-top:.8rem">${activeNews().length ? activeNews().slice(0, 6).map(newsItem).join('') : '<div class="empty">Aucune actualité en cours.</div>'}</div>
-      </section>
+
+      <div class="desktop-right-stack">
+        <section class="desktop-panel desktop-shabbat">
+          <span class="desktop-eyebrow">Chabbat · ${esc(S.del)}</span>
+          <div id="js-shabbat-desktop" data-mini="1">Chargement des horaires…</div>
+          <a href="#/chabbat">Horaires et paracha →</a>
+        </section>
+        <section class="desktop-panel desktop-events">
+          <h2>Prochains événements</h2>
+          ${evs.length ? `<div class="events">${evs.slice(0,2).map(eventRow).join('')}</div>` : '<p>Aucun événement programmé pour le moment.</p>'}
+          <a class="desktop-agenda-link" href="#/agenda">▣ Consulter l’agenda complet</a>
+        </section>
+      </div>
     </div>
+
+    <section class="desktop-panel desktop-history">
+      <div class="desktop-history-heading">
+        <h2>Mémoire · Depuis 1949 — L’histoire du DEJJ</h2>
+        <span aria-hidden="true">✦ ✡ ✦</span>
+      </div>
+      <div class="desktop-history-cards">
+        <article><h3>1949 · Fondation au Maroc</h3><p>Création du Département Éducatif de la Jeunesse Juive (DEJJ) au Maroc. Éducation informelle, formation des cadres et premiers camps d’été pour la jeunesse.</p></article>
+        <article><h3>1962 · L’arrivée en France</h3><p>Accueil et encadrement des familles juives d’Afrique du Nord à Marseille, Lyon et Paris. Rikki Serfaty, figures historiques et essor des activités éducatives.</p></article>
+        <article><h3>ALEH DEJJ — Un réseau pour la vie</h3><p>Transmission intergénérationnelle, archives vivantes, réunions des anciens et engagement continu au service des jeunes générations.</p></article>
+      </div>
+      <a class="desktop-text-link" href="#/saga">Découvrir toute l’histoire et les archives ↗</a>
+    </section>
+
+    <section class="desktop-news">
+      <h2>Actualités du moment — Les nouvelles de la communauté</h2>
+      <div>${activeNews().length ? activeNews().slice(0, 6).map(newsItem).join('') : '<p>Aucune actualité en cours. <span class="desktop-tag">Info communauté</span></p>'}</div>
+    </section>
   </div>`;
 }
 function activeNews() {
