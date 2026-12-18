@@ -321,3 +321,44 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
     display:none!important;
   }
 }
+
+
+/* Correctif ciblé : aucun marqueur ou pseudo-élément avant le titre des cartes Histoire */
+@media (min-width:860px) {
+  body:has(.home-desktop) .desktop-history-cards,
+  body:has(.home-desktop) .desktop-history-cards article {
+    list-style:none!important;
+    background-image:none!important;
+  }
+  body:has(.home-desktop) .desktop-history-cards article::marker,
+  body:has(.home-desktop) .desktop-history-cards article *::marker {
+    content:none!important;
+    display:none!important;
+  }
+  body:has(.home-desktop) .desktop-history-cards article *,
+  body:has(.home-desktop) .desktop-history-cards article *::before,
+  body:has(.home-desktop) .desktop-history-cards article *::after {
+    background-image:none!important;
+  }
+  body:has(.home-desktop) .desktop-history-cards article::before,
+  body:has(.home-desktop) .desktop-history-cards article::after,
+  body:has(.home-desktop) .desktop-history-cards article h3::before,
+  body:has(.home-desktop) .desktop-history-cards article h3::after,
+  body:has(.home-desktop) .desktop-history-cards article h3::marker {
+    content:none!important;
+    display:none!important;
+    width:0!important;
+    height:0!important;
+    border:0!important;
+    box-shadow:none!important;
+  }
+  body:has(.home-desktop) .desktop-history-cards article h3 {
+    display:block!important;
+    margin:0 0 4px!important;
+    padding:0!important;
+    text-indent:0!important;
+    background:transparent!important;
+    border:0!important;
+    box-shadow:none!important;
+  }
+}
