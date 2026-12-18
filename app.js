@@ -90,7 +90,7 @@ const ROLES = {
 const DELS = { Marseille: 2995469, Paris: 2988507, Nice: 2990440, Lyon: 2996944 };
 const CATS = { personne: 'Personnalité', animateur: 'Animateur', objet: 'Objet', lieu: 'Lieu', evenement: 'Événement' };
 const DEFAULT_BOOSTER = {
-  packSize: 5, mode: 'card', // 'card' = probabilités appliquées à chaque carte · 'pack' = un tirage par booster
+  packSize: 3, mode: 'card', // 'card' = probabilités appliquées à chaque carte · 'pack' = un tirage par booster
   perCard: { commune: 60, rare: 28, epique: 9, legendaire: 3 },
   packOdds: { commune: 60, rare: 28, epique: 9, legendaire: 3 },
   minRareLast: true, dailyLimit: 1, allowDuplicates: true
@@ -191,7 +191,7 @@ const canSeeRsvps = () => can('animateur');
 const boosterCfg = () => {
   const c = S.cfgBooster || {};
   return {
-    ...DEFAULT_BOOSTER, ...c,
+    ...DEFAULT_BOOSTER, ...c, packSize: 3,
     perCard: { ...DEFAULT_BOOSTER.perCard, ...(c.perCard || {}) },
     packOdds: { ...DEFAULT_BOOSTER.packOdds, ...(c.packOdds || {}) }
   };
@@ -228,7 +228,20 @@ function renderNav() {
   const on = (h) => (h === '#/' ? r === '#/' : r.startsWith(h));
   const markup = items.map(([h, l, ic]) => `<a href="${h}" class="${on(h) ? 'on' : ''}" aria-label="${l}">${icon(ic)}<span>${l}</span></a>`).join('');
   $('#nav').innerHTML = markup;
-  const mobile = $('#mobile-nav'); if (mobile) mobile.innerHTML = markup;
+  const mobile = $('#mobile-nav');
+  if (mobile) {
+    const mobileItems = [
+      ['#/', 'Accueil', 'home'],
+      ['#/agenda', 'Agenda', 'calendar'],
+      ['#/album', 'Cartes', 'album'],
+      ['#/chabbat', 'Chabbat', 'candle'],
+      ['#/compte', 'Profil', 'user']
+    ];
+    mobile.innerHTML = mobileItems.map(([h, l, ic]) => {
+      const active = h === '#/' ? r === '#/' : r.startsWith(h);
+      return `<a href="${h}" class="${active ? 'on' : ''}" aria-label="${l}">${icon(ic)}<span>${l}</span></a>`;
+    }).join('');
+  }
   const acc = $('#head-account');
   acc.textContent = S.user ? (S.profile?.name || 'Mon compte') : 'Connexion';
   const n = notifications().length;
@@ -533,51 +546,123 @@ function pageHome() {
   const dc = S.dayCard || dailyCard();
   const an = anecdoteOfDay();
   const all = visibleCards();
+  const ownedCards = all.filter((c) => S.collection?.has(c.id)).slice(0, 3);
+  const memberName = S.profile?.name || S.user?.displayName || S.user?.email?.split('@')[0] || 'Bienvenue';
+  const roleName = ROLES[myRole()]?.label || 'Membre';
+  const featured = evs[0];
+  const featuredDate = featured ? toDate(featured.date) : null;
+  const featuredPct = featured && Number(featured.capacity) > 0
+    ? Math.min(100, Math.round((evCounts(featured).confirmedN / Number(featured.capacity)) * 100)) : null;
+  const news = activeNews().slice(0, 3);
   return `
-  <section class="hero tape">
-    <span class="date">${esc(fmtDay(new Date()))}</span>
-    ${cut('DEJJ Community', 'big')}
-    <p>Événements, cartes à collectionner, mémoire de l’association : toute la communauté au même endroit.</p>
-    <div class="hero-cta">
-      <a class="btn alt" href="#/boosters">Mon booster du jour</a>
-      <a class="btn ghost" style="color:var(--cream);border-color:var(--cream)" href="#/agenda">Voir l’agenda</a>
+  <div class="home-mobile">
+    <section class="mobile-welcome">
+      <div class="mobile-welcome-copy">
+        <span class="mobile-eyebrow">${S.user ? 'Ravi de te retrouver' : 'Bienvenue dans la communauté'}</span>
+        <h1>Bonjour, ${esc(memberName)} !</h1>
+        <span class="mobile-role">${esc(roleName)}</span>
+      </div>
+      <button class="mobile-notif" data-act="notifs" aria-label="Voir les notifications">${icon('bell')}${notifications().length ? `<span>${notifications().length}</span>` : ''}</button>
+    </section>
+    <section class="mobile-brandline">
+      <img src="logo-flame.png" alt="Logo DEJJ">
+      <div><strong>DEJJ COMMUNITY</strong><small>Le réseau de la jeunesse</small></div>
+    </section>
+    <a class="mobile-search" href="#/agenda" aria-label="Rechercher dans les événements">${icon('calendar')}<span>Retrouver un événement ou une activité…</span>${icon('news')}</a>
+
+    <section class="mobile-shabbat-panel">
+      <div class="mobile-section-head"><span>Chabbat & vie juive</span><a href="#/chabbat">Tout voir</a></div>
+      <div class="mobile-shabbat-content">
+        <div class="mobile-shabbat-title">Prochain Chabbat · ${esc(S.del)}</div>
+        <div id="js-shabbat-mobile" data-mini="1">Chargement des horaires…</div>
+        <a class="mobile-shabbat-link" href="#/chabbat">Horaires, paracha et infos communautaires</a>
+      </div>
+    </section>
+
+    <nav class="mobile-shortcuts" aria-label="Accès rapides">
+      <a href="#/agenda"><span class="mobile-shortcut-icon">${icon('calendar')}</span><strong>Agenda</strong><small>Les activités</small></a>
+      <a href="#/album"><span class="mobile-shortcut-icon">${icon('album')}</span><strong>Album & cartes</strong><small>${S.collection?.size || 0} débloquée(s)</small></a>
+      <a href="#/chabbat"><span class="mobile-shortcut-icon">${icon('candle')}</span><strong>Chabbat</strong><small>${esc(S.del)}</small></a>
+      <a href="#/compte"><span class="mobile-shortcut-icon">${icon('user')}</span><strong>Mon espace</strong><small>${S.user ? 'Mon profil' : 'Connexion'}</small></a>
+    </nav>
+
+    <section class="mobile-home-section">
+      <div class="mobile-section-head"><h2>Événements à la une</h2><a href="#/agenda">Voir l’agenda</a></div>
+      ${featured ? `
+        <button class="mobile-featured-event" data-act="event" data-id="${esc(featured.id)}">
+          ${featured.image ? `<img class="mobile-featured-image" src="${esc(featured.image)}" alt="" loading="lazy">` : `<div class="mobile-featured-image mobile-event-placeholder">${icon('calendar')}</div>`}
+          <span class="mobile-featured-copy">
+            <strong>${esc(featured.title)}</strong>
+            <small>${esc(featuredDate.toLocaleDateString('fr-FR',{day:'numeric',month:'long'}))}${featured.place ? ' · '+esc(featured.place) : ''}</small>
+            <span class="mobile-event-status">${featured.registrationOpen === false ? 'Inscriptions fermées' : featured.registrationUrl || S.user ? 'Inscriptions ouvertes' : 'Connecte-toi pour t’inscrire'}</span>
+            ${featuredPct !== null ? `<span class="mobile-progress"><i style="width:${featuredPct}%"></i></span><small>${featuredPct}% des places réservées</small>` : ''}
+            <span class="mobile-event-cta">Découvrir l’événement</span>
+          </span>
+        </button>
+      ` : '<div class="mobile-empty">Aucun événement à la une pour le moment.</div>'}
+      ${evs.slice(1,3).map((ev) => `<button class="mobile-event-row" data-act="event" data-id="${esc(ev.id)}"><span>${icon('calendar')}</span><span><strong>${esc(ev.title)}</strong><small>${esc(fmtDay(toDate(ev.date)))} · ${esc(ev.place || 'Lieu à préciser')}</small></span><b>›</b></button>`).join('')}
+    </section>
+
+    <section class="mobile-home-section mobile-collection-section">
+      <div class="mobile-section-head"><h2>Mon album & cartes</h2><a href="#/album">Ouvrir l’album</a></div>
+      <div class="mobile-collection-summary"><span>${icon('album')}</span><strong>${S.collection?.size || 0} / ${all.length}</strong><small>cartes débloquées</small><a href="#/boosters">Ouvrir un booster ›</a></div>
+      <div class="mobile-card-strip">
+        ${ownedCards.length ? ownedCards.map((c) => `<button class="mobile-card-tile" data-act="card" data-id="${esc(c.id)}">${cardImage(c) ? `<img src="${esc(cardImage(c))}" alt="" loading="lazy">` : '<span class="mobile-card-placeholder">DEJJ</span>'}<strong>${esc(c.name || 'Carte DEJJ')}</strong></button>`).join('') : '<p class="mobile-empty">Tes premières cartes t’attendent dans les boosters.</p>'}
+      </div>
+    </section>
+
+    <section class="mobile-home-section">
+      <div class="mobile-section-head"><h2>Actualités & notifications</h2><button data-act="notifs">Notifications</button></div>
+      ${news.length ? news.map((n) => `<article class="mobile-news-item"><span class="mobile-news-dot"></span><div><strong>${esc(n.title)}</strong><p>${esc(n.body)}</p></div></article>`).join('') : an ? `<article class="mobile-news-item"><span class="mobile-news-dot"></span><div><strong>${esc(an.title)}</strong><p>${esc(an.body || an.summary || '')}</p></div></article>` : '<div class="mobile-empty">Les nouvelles de la communauté apparaîtront ici.</div>'}
+    </section>
+  </div>
+
+  <div class="home-desktop">
+    <section class="hero tape">
+      <span class="date">${esc(fmtDay(new Date()))}</span>
+      ${cut('DEJJ Community', 'big')}
+      <p>Événements, cartes à collectionner, mémoire de l’association : toute la communauté au même endroit.</p>
+      <div class="hero-cta">
+        <a class="btn alt" href="#/boosters">Mon booster du jour</a>
+        <a class="btn ghost" style="color:var(--cream);border-color:var(--cream)" href="#/agenda">Voir l’agenda</a>
+      </div>
+      <div class="hero-brand-lockup" aria-label="DEJJ, Un mouvement pour tous"><img src="logo-flame.png" alt=""><span class="hero-brand-copy"><span class="hero-brand-name">DEJJ</span><span class="hero-brand-tagline">Un mouvement pour tous</span></span></div>
+    </section>
+    <div class="grid g2">
+      <section class="block span2">
+        <span class="kicker">À venir</span>${cut('Prochains événements', 'mid')}
+        <div class="events" style="margin-top:.8rem">${evs.length ? evs.map(eventRow).join('') : '<div class="empty">Aucun événement programmé pour le moment.</div>'}</div>
+        ${S.events.length ? '<p><a href="#/agenda">Tout l’agenda →</a></p>' : ''}
+      </section>
+      <section class="block alt tape">
+        <span class="kicker">Carte du jour</span>
+        <div style="margin-top:.9rem;display:grid;place-items:center">${dc ? `<div style="width:min(250px,100%)" data-act="card" data-id="${esc(dc.id)}">${cardHTML(dc, { full: true, num: all.indexOf(dc) + 1, total: all.length })}</div>` : '<div class="empty">Pas de carte programmée aujourd’hui.</div>'}</div>
+      </section>
+      <section class="block dark">
+        <span class="kicker" style="background:var(--yellow);color:var(--navy)">Chabbat · ${esc(S.del)}</span>
+        <div id="js-shabbat-desktop" data-mini="1" style="margin-top:.7rem">Chargement des horaires…</div>
+        <p style="margin:.5rem 0 0"><a href="#/chabbat">Horaires et paracha →</a></p>
+      </section>
+      <section class="block">
+        <span class="kicker">Booster</span>
+        <p class="serif" style="font-size:1.15rem">${!S.user ? 'Connecte-toi pour ouvrir ton booster gratuit du jour.' : canOpenBooster() ? 'Ton booster du jour t’attend.' : 'Booster du jour déjà ouvert. ' + esc(nextBoosterText())}</p>
+        <a class="btn" href="#/boosters">${S.user && canOpenBooster() ? 'Ouvrir' : 'Voir les boosters'}</a>
+      </section>
+      <section class="block span2">
+        <span class="kicker">Anecdote du jour · La Saga</span>
+        ${an ? `<h3 class="serif" style="font-size:1.3rem;margin:.5rem 0">${esc(an.title)}</h3>${an.year ? `<div class="muted type">${esc(an.year)}${an.person ? ` · ${esc(an.person)}` : ''}</div>` : ''}<p style="font-family:var(--f-serif)">${esc(an.body || an.summary || '').replace(/\n/g, '<br>')}</p>${an.url ? `<p><a href="${esc(an.url)}" target="_blank" rel="noopener noreferrer">Lire le témoignage dans les archives de La Saga ↗</a></p>` : ''}` : '<p class="muted">Une anecdote de la Saga sera publiée ici chaque jour.</p>'}
+      </section>
+      <section class="block span2 history-dejj">
+        <span class="kicker">Mémoire · Depuis 1949</span>${cut('L’histoire du DEJJ', 'mid')}
+        <p>Le DEJJ s’inscrit dans une histoire de transmission, d’engagement et de vie collective. Le mouvement prend ses racines au Maroc en 1949, avant de se développer en France à partir de 1962.</p>
+        <p>Au fil des années, il construit un réseau de délégations et fait vivre des activités éducatives, culturelles et communautaires. Dans les années 1970, le projet ALEH DEJJ participe à cette dynamique de structuration et de transmission.</p>
+        <p>Cette histoire continue grâce aux jeunes, aux animateurs, aux responsables et aux bénévoles qui font vivre le mouvement et transmettent ses valeurs de génération en génération.</p>
+      </section>
+      <section class="block span2">
+        <span class="kicker">Actualités du moment</span>${cut('Les nouvelles de la communauté', 'mid')}
+        <div style="margin-top:.8rem">${activeNews().length ? activeNews().slice(0, 6).map(newsItem).join('') : '<div class="empty">Aucune actualité en cours.</div>'}</div>
+      </section>
     </div>
-    <div class="hero-brand-lockup" aria-label="DEJJ, Un mouvement pour tous"><img src="logo-flame.png" alt=""><span class="hero-brand-copy"><span class="hero-brand-name">DEJJ</span><span class="hero-brand-tagline">Un mouvement pour tous</span></span></div>
-  </section>
-  <div class="grid g2">
-    <section class="block span2">
-      <span class="kicker">À venir</span>${cut('Prochains événements', 'mid')}
-      <div class="events" style="margin-top:.8rem">${evs.length ? evs.map(eventRow).join('') : '<div class="empty">Aucun événement programmé pour le moment.</div>'}</div>
-      ${S.events.length ? '<p><a href="#/agenda">Tout l’agenda →</a></p>' : ''}
-    </section>
-    <section class="block alt tape">
-      <span class="kicker">Carte du jour</span>
-      <div style="margin-top:.9rem;display:grid;place-items:center">${dc ? `<div style="width:min(250px,100%)" data-act="card" data-id="${esc(dc.id)}">${cardHTML(dc, { full: true, num: all.indexOf(dc) + 1, total: all.length })}</div>` : '<div class="empty">Pas de carte programmée aujourd’hui.</div>'}</div>
-    </section>
-    <section class="block dark">
-      <span class="kicker" style="background:var(--yellow);color:var(--navy)">Chabbat · ${esc(S.del)}</span>
-      <div id="js-shabbat" data-mini="1" style="margin-top:.7rem">Chargement des horaires…</div>
-      <p style="margin:.5rem 0 0"><a href="#/chabbat">Horaires et paracha →</a></p>
-    </section>
-    <section class="block">
-      <span class="kicker">Booster</span>
-      <p class="serif" style="font-size:1.15rem">${!S.user ? 'Connecte-toi pour ouvrir ton booster gratuit du jour.' : canOpenBooster() ? 'Ton booster du jour t’attend.' : 'Booster du jour déjà ouvert. ' + esc(nextBoosterText())}</p>
-      <a class="btn" href="#/boosters">${S.user && canOpenBooster() ? 'Ouvrir' : 'Voir les boosters'}</a>
-    </section>
-    <section class="block span2">
-      <span class="kicker">Anecdote du jour · La Saga</span>
-      ${an ? `<h3 class="serif" style="font-size:1.3rem;margin:.5rem 0">${esc(an.title)}</h3>${an.year ? `<div class="muted type">${esc(an.year)}${an.person ? ` · ${esc(an.person)}` : ''}</div>` : ''}<p style="font-family:var(--f-serif)">${esc(an.body || an.summary || '').replace(/\n/g, '<br>')}</p>${an.url ? `<p><a href="${esc(an.url)}" target="_blank" rel="noopener noreferrer">Lire le témoignage dans les archives de La Saga ↗</a></p>` : ''}` : '<p class="muted">Une anecdote de la Saga sera publiée ici chaque jour.</p>'}
-    </section>
-    <section class="block span2 history-dejj">
-      <span class="kicker">Mémoire · Depuis 1949</span>${cut('L’histoire du DEJJ', 'mid')}
-      <p>Le DEJJ s’inscrit dans une histoire de transmission, d’engagement et de vie collective. Le mouvement prend ses racines au Maroc en 1949, avant de se développer en France à partir de 1962.</p>
-      <p>Au fil des années, il construit un réseau de délégations et fait vivre des activités éducatives, culturelles et communautaires. Dans les années 1970, le projet ALEH DEJJ participe à cette dynamique de structuration et de transmission.</p>
-      <p>Cette histoire continue grâce aux jeunes, aux animateurs, aux responsables et aux bénévoles qui font vivre le mouvement et transmettent ses valeurs de génération en génération.</p>
-    </section>
-    <section class="block span2">
-      <span class="kicker">Actualités du moment</span>${cut('Les nouvelles de la communauté', 'mid')}
-      <div style="margin-top:.8rem">${activeNews().length ? activeNews().slice(0, 6).map(newsItem).join('') : '<div class="empty">Aucune actualité en cours.</div>'}</div>
-    </section>
   </div>`;
 }
 function activeNews() {
@@ -636,7 +721,7 @@ function renderModal() {
                  <button class="btn ${st.myStatus === 'no' ? 'navy' : 'alt'}" data-act="rsvp" data-id="${esc(ev.id)}" data-ans="no">${st.myStatus === 'no' ? '✓ ' : ''}Je ne participe pas</button>`;
     }
     const status = st.myStatus === 'yes' ? '<p class="good">Ta participation est confirmée.</p>'
-      : st.myStatus === 'wait' ? `<p class="bad" style="color:#b36b00">Tu es en liste d’attente (position ${st.waitRank}). Tu passeras automatiquement en inscrit si une place se libère.</p>` : '';
+      : st.myStatus === 'wait' ? `<p class="bad" style="color:#b36b00">Tu es en liste d’attente (position ${st.waitRank}). L’équipe devra traiter les désistements et recontacter les personnes en attente.</p>` : '';
     const pct = st.capN ? Math.min(100, Math.round((st.confirmed.length / st.capN) * 100)) : 0;
     const canSee = canSeeRsvps() && S.user;
     inner = `<button class="x" data-act="close" aria-label="Fermer">✕</button>
@@ -771,16 +856,27 @@ async function openBooster() {
     const logRef = doc(db, 'boosters', logId);
     const userRef = doc(db, 'users', uid);
     await runTransaction(db, async (tx) => {
-      const [logSnap, userSnap] = [await tx.get(logRef), await tx.get(userRef)];
+      const cardIds = [...tally.keys()];
+      const cardRefs = cardIds.map((id) => doc(db, 'users', uid, 'collection', id));
+      const [logSnap, userSnap, ...cardSnaps] = await Promise.all([
+        tx.get(logRef), tx.get(userRef), ...cardRefs.map((ref) => tx.get(ref))
+      ]);
       if (!adminOpening && logSnap.exists()) throw new Error('already');
       if (!adminOpening && (userSnap.data()?.lastBoosterDay || 0) >= day) throw new Error('already');
       tx.set(logRef, { uid, day, cards: [...tally.keys()], counts: Object.fromEntries(tally), model, packSize: pack.length, adminOpening, createdAt: serverTimestamp() });
       if (!adminOpening) tx.update(userRef, { lastBoosterDay: day });
-      tally.forEach((n, id) => {
-        const cardRef = doc(db, 'users', uid, 'collection', id);
-        const mine = S.collection.get(id);
-        if (mine) tx.set(cardRef, { cardId: id, count: increment(n), firstAt: mine.firstAt || serverTimestamp(), lastAt: serverTimestamp() }, { merge: true });
-        else tx.set(cardRef, { cardId: id, count: n, firstAt: serverTimestamp(), lastAt: serverTimestamp() });
+      cardIds.forEach((id, index) => {
+        const n = tally.get(id);
+        const current = cardSnaps[index].exists() ? cardSnaps[index].data() : null;
+        const update = { count: (Number(current?.count) || 0) + n, lastAt: serverTimestamp() };
+        if (!current) {
+          update.cardId = id;
+          update.firstAt = serverTimestamp();
+        } else {
+          if (current.cardId !== undefined) update.cardId = current.cardId;
+          if (current.firstAt !== undefined) update.firstAt = current.firstAt;
+        }
+        tx.set(cardRefs[index], update);
       });
     });
   } catch (e) {
@@ -1051,13 +1147,15 @@ function pageChabbat() {
 }
 
 async function hydrateChabbat() {
-  const box = $('#js-shabbat');
-  if (box) {
-    const del = S.del; const mini = box.dataset.mini;
-    box.innerHTML = '<p>Chargement…</p>';
+  const boxes = [...document.querySelectorAll('#js-shabbat, #js-shabbat-mobile, #js-shabbat-desktop')];
+  if (boxes.length) {
+    const del = S.del;
+    boxes.forEach((box) => { box.innerHTML = '<p>Chargement…</p>'; });
     const d = await fetchShabbat(del);
-    const el = $('#js-shabbat'); if (!el || del !== S.del) return;
-    el.innerHTML = shabbatBlock(d, { mini: !!mini, city: del });
+    if (del !== S.del) return;
+    boxes.forEach((box) => {
+      if (box.isConnected) box.innerHTML = shabbatBlock(d, { mini: box.dataset.mini === '1', city: del });
+    });
   }
   const pb = $('#js-parasha');
   if (pb) {
@@ -1653,32 +1751,39 @@ async function exportXls(eventId) {
 /* ---------- Inscription aux événements ---------- */
 async function setRsvp(eventId, answer) {
   if (!S.user || (!db && !DEMO) || S.rsvpBusy) return;
-  const ev = S.events.find((e) => e.id === eventId); if (!ev) return;
+  const ev = S.events.find((e) => e.id === eventId);
+  if (!ev) return;
   const st = evStats(ev);
   S.rsvpBusy = true;
   if (DEMO) {
     const uid = S.user.uid;
     const prev = st.mine?.answer || null;
-    D.rsvps[eventId] = D.rsvps[eventId] || {}; D.names[eventId] = D.names[eventId] || {};
+    D.rsvps[eventId] = D.rsvps[eventId] || {};
+    D.names[eventId] = D.names[eventId] || {};
     D.rsvpCounts[eventId] = D.rsvpCounts[eventId] || { yes: 0, no: 0, wait: 0 };
     const c = D.rsvpCounts[eventId];
     const dec = (k) => { if (k && c[k]) c[k] = Math.max(0, c[k] - 1); };
-    if (answer === 'no') {
+    if (answer === 'no' && Number(ev.capacity) > 0) {
       if (D.myRsvps?.[uid]) delete D.myRsvps[uid][eventId];
-      if (Number(ev.capacity) > 0) { delete D.rsvps[eventId][uid]; delete D.names[eventId][uid]; dec(prev); }
-      else { D.rsvps[eventId][uid] = { eventId, uid, answer: 'no' }; D.names[eventId][uid] = { name: S.profile?.name || '', delegation: S.profile?.delegation || '', answer: 'no' }; dec(prev); c.no = (c.no || 0) + (prev === 'no' ? 0 : 1); }
+      delete D.rsvps[eventId][uid];
+      delete D.names[eventId][uid];
+      dec(prev);
       D.users[uid].lastRsvp = Date.now();
       demoPersist(); startDemoData(); S.rsvpBusy = false;
-      return toast('Désistement enregistré.');
+      return toast('Désistement enregistré. La liste d’attente doit maintenant être traitée par l’équipe.');
     }
-    D.rsvps[eventId][uid] = { eventId, uid, answer };
-    D.names[eventId][uid] = { name: S.profile?.name || '', delegation: S.profile?.delegation || '', answer };
+    const next = answer === 'no' ? 'no' : (Number(ev.capacity) > 0
+      ? (prev === 'yes' ? 'yes' : ((Number(c.yes) || 0) < Number(ev.capacity) ? 'yes' : 'wait'))
+      : 'yes');
+    if (prev === next) { S.rsvpBusy = false; return toast('C’est déjà enregistré.'); }
+    D.rsvps[eventId][uid] = { eventId, uid, answer: next };
+    D.names[eventId][uid] = { name: S.profile?.name || '', delegation: S.profile?.delegation || '', answer: next };
     D.myRsvps = D.myRsvps || {};
     D.myRsvps[uid] = D.myRsvps[uid] || {};
-    D.myRsvps[uid][eventId] = { eventId, answer };
-    dec(prev); c[answer] = (c[answer] || 0) + 1;
+    D.myRsvps[uid][eventId] = { eventId, answer: next };
+    dec(prev); c[next] = (c[next] || 0) + 1;
     demoPersist(); startDemoData(); S.rsvpBusy = false;
-    return toast(answer === 'yes' ? 'Inscription confirmée.' : 'Tu es sur la liste d’attente.');
+    return toast(next === 'yes' ? 'Inscription confirmée.' : 'Tu es sur la liste d’attente.');
   }
   try {
     const uid = S.user.uid;
@@ -1686,41 +1791,72 @@ async function setRsvp(eventId, answer) {
     const nameRef = doc(db, 'events', eventId, 'names', uid);
     const statRef = doc(db, 'events', eventId, 'stats', 'public');
     const mineRef = doc(db, 'users', uid, 'rsvps', eventId);
-    const prev = st.mine?.answer || null;
-    if (answer === 'no') {
-      // Événement limité : se désister libère la place. Événement libre : on enregistre le « non ».
-      const batch = writeBatch(db);
-      if (Number(ev.capacity) > 0) {
-        batch.delete(ref); batch.delete(nameRef); batch.delete(mineRef);
-        batch.set(statRef, { yes: increment(prev === 'yes' ? -1 : 0), wait: increment(prev === 'wait' ? -1 : 0) }, { merge: true });
-      } else {
-        batch.set(ref, { eventId, uid, answer: 'no', createdAt: serverTimestamp() });
-        batch.set(nameRef, { name: S.profile?.name || '', delegation: S.profile?.delegation || '', answer: 'no', createdAt: serverTimestamp() });
-        batch.set(mineRef, { eventId, answer: 'no', createdAt: serverTimestamp() });
-        batch.set(statRef, {
-          yes: increment(prev === 'yes' ? -1 : 0), no: increment(prev === 'no' ? 0 : 1),
-          wait: increment(prev === 'wait' ? -1 : 0)
-        }, { merge: true });
+    let result = 'unchanged';
+    await runTransaction(db, async (tx) => {
+      const eventRef = doc(db, 'events', eventId);
+      const [eventSnap, currentSnap, statsSnap] = await Promise.all([
+        tx.get(eventRef), tx.get(ref), tx.get(statRef)
+      ]);
+      if (!eventSnap.exists()) throw new Error('event-not-found');
+      const liveEvent = eventSnap.data();
+      if (liveEvent.published === false || liveEvent.registrationOpen === false) throw new Error('registration-closed');
+      const prev = currentSnap.exists() ? currentSnap.data().answer : null;
+      const counts = statsSnap.exists() ? statsSnap.data() : {};
+      const capacity = Number(liveEvent.capacity) || 0;
+
+      if (answer === 'no' && capacity > 0) {
+        if (!currentSnap.exists()) { result = 'unchanged'; return; }
+        tx.delete(ref);
+        tx.delete(nameRef);
+        tx.delete(mineRef);
+        if (statsSnap.exists()) {
+          tx.set(statRef, {
+            yes: increment(prev === 'yes' ? -1 : 0),
+            wait: increment(prev === 'wait' ? -1 : 0),
+            no: increment(0)
+          }, { merge: true });
+        }
+        result = prev === 'yes' ? 'cancelled-yes' : 'cancelled-wait';
+        return;
       }
-      await batch.commit();
-      toast('Désistement enregistré.' + (Number(ev.capacity) > 0 && prev === 'yes' ? ' La place est libérée pour la liste d’attente.' : ''));
-    } else if (prev === answer) {
+
+      const next = answer === 'no' ? 'no' : (capacity > 0
+        ? (prev === 'yes' ? 'yes' : ((Number(counts.yes) || 0) < capacity ? 'yes' : 'wait'))
+        : 'yes');
+      if (prev === next) { result = 'unchanged'; return; }
+
+      const profile = S.profile || {};
+      tx.set(ref, { eventId, uid, answer: next, createdAt: serverTimestamp() });
+      tx.set(nameRef, { name: profile.name || '', delegation: profile.delegation || '', answer: next, createdAt: serverTimestamp() });
+      tx.set(mineRef, { eventId, answer: next, createdAt: serverTimestamp() });
+      const deltas = {
+        yes: (next === 'yes' ? 1 : 0) - (prev === 'yes' ? 1 : 0),
+        no: (next === 'no' ? 1 : 0) - (prev === 'no' ? 1 : 0),
+        wait: (next === 'wait' ? 1 : 0) - (prev === 'wait' ? 1 : 0)
+      };
+      tx.set(statRef, statsSnap.exists() ? {
+        yes: increment(deltas.yes), no: increment(deltas.no), wait: increment(deltas.wait)
+      } : {
+        yes: next === 'yes' ? 1 : 0, no: next === 'no' ? 1 : 0, wait: next === 'wait' ? 1 : 0
+      }, { merge: true });
+      result = next;
+    });
+    if (result === 'cancelled-yes' || result === 'cancelled-wait') {
+      toast('Désistement enregistré. La liste d’attente doit être traitée par l’équipe.');
+    } else if (result === 'unchanged') {
       toast('C’est déjà enregistré.');
     } else {
-      const batch = writeBatch(db);
-      batch.set(ref, { eventId, uid, answer, createdAt: serverTimestamp() });
-      batch.set(nameRef, { name: S.profile?.name || '', delegation: S.profile?.delegation || '', answer, createdAt: serverTimestamp() });
-      batch.set(mineRef, { eventId, answer, createdAt: serverTimestamp() });
-      batch.set(statRef, {
-        yes: increment(answer === 'yes' ? 1 : 0),
-        wait: increment(answer === 'wait' ? 1 : 0),
-        no: increment(prev === 'no' ? -1 : 0)
-      }, { merge: true });
-      await batch.commit();
-      toast(answer === 'yes' ? 'Inscription confirmée.' : 'Tu es sur la liste d’attente.');
+      toast(result === 'yes' ? 'Inscription confirmée.' : result === 'wait' ? 'Tu es sur la liste d’attente.' : 'Ta réponse a été enregistrée.');
     }
-  } catch (e) { console.error(e); toast('Action impossible : ' + (e.code || e.message)); }
-  S.rsvpBusy = false;
+  } catch (e) {
+    console.error(e);
+    const msg = e.message === 'registration-closed' ? 'Les inscriptions ne sont pas ouvertes pour cet événement.'
+      : e.message === 'event-not-found' ? 'Cet événement n’existe plus.'
+      : 'Action impossible : ' + (e.code || e.message || 'erreur inconnue');
+    toast(msg);
+  } finally {
+    S.rsvpBusy = false;
+  }
 }
 
 /* ---------- Photos : compression légère puis téléversement (facultatif) ---------- */
@@ -2163,6 +2299,7 @@ function listen(name, coll, mapFn) {
   unsubs.push(onSnapshot(collection(db, coll), (snap) => {
     S[name] = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     if (mapFn) mapFn();
+    if (name === 'events') syncEventStats();
     refresh();
   }, (er) => {
     console.warn(coll, er.code);
@@ -2199,6 +2336,19 @@ async function loadDaily() {
   } catch (e) { console.warn('daily', e.code); }
 }
 let userUnsubs = [];
+let eventStatsUnsubs = [];
+function syncEventStats() {
+  eventStatsUnsubs.forEach((u) => u());
+  eventStatsUnsubs = [];
+  if (!db || !S.user) return;
+  S.events.forEach((ev) => {
+    eventStatsUnsubs.push(onSnapshot(doc(db, 'events', ev.id, 'stats', 'public'), (snap) => {
+      if (snap.exists()) S.rsvpCounts[ev.id] = snap.data();
+      else delete S.rsvpCounts[ev.id];
+      refresh();
+    }, (er) => console.warn('event stats', ev.id, er.code)));
+  });
+}
 function startUser(uid) {
   userUnsubs.forEach((u) => u()); userUnsubs = [];
   // Mes inscriptions : copie privée dans users/{uid}/rsvps (aucun index composite requis).
@@ -2207,12 +2357,7 @@ function startUser(uid) {
     refresh(); fireBrowserNotifs();
   }, (er) => console.warn('my rsvps', er.code)));
   // Totaux par événement : uniquement des compteurs, aucune donnée personnelle.
-  userUnsubs.push(onSnapshot(collection(db, 'rsvps'), (snap) => {
-    const m = {};
-    snap.docs.forEach((d) => { if (d.id === 'stats') m[d.id] = d.data(); });
-    S.rsvpCounts = m;
-    refresh();
-  }, (er) => console.warn('counts', er.code)));
+  syncEventStats();
   userUnsubs.push(onSnapshot(collection(db, 'users', uid, 'collection'), (snap) => {
     S.collection = new Map(snap.docs.map((d) => [d.id, d.data()])); refresh();
   }, (er) => console.warn('collection', er.code)));
@@ -2291,6 +2436,7 @@ if (CONFIGURED && !DEMO) {
       if (!localStorage.getItem('dejj-seen-events')) localStorage.setItem('dejj-seen-events', String(Date.now()));
     } else {
       userUnsubs.forEach((u) => u()); userUnsubs = [];
+      eventStatsUnsubs.forEach((u) => u()); eventStatsUnsubs = [];
       S.profile = null; S.rsvpNames = {}; S.myRsvps = []; S.rsvpCounts = {}; S.collection = new Map(); S.boosterLog = null;
     }
     if (route().startsWith('#/admin') && can('animateur')) loadAdmin(); else refresh(true);

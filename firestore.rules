@@ -187,19 +187,44 @@ service cloud.firestore {
         && !existsAfter(/databases/$(database)/documents/events/$(eventId)/rsvps/$(uid));
     }
 
-    // Compteurs agrégés (aucune donnée personnelle).
-    function validPublicStats(eventId) {
-      return request.resource.data.keys().hasOnly(['yes', 'no', 'wait'])
-        && request.resource.data.get('yes', 0) is int && request.resource.data.get('yes', 0) >= 0
-        && request.resource.data.get('no', 0) is int && request.resource.data.get('no', 0) >= 0
-        && request.resource.data.get('wait', 0) is int && request.resource.data.get('wait', 0) >= 0
-        && existsAfter(/databases/$(database)/documents/events/$(eventId)/rsvps/$(request.auth.uid));
+    // Compteurs agrégés : seules les variations correspondant à l'inscription du membre courant sont autorisées.
+    function rsvpBeforeAnswer(eventId) {
+      let p = /databases/$(database)/documents/events/$(eventId)/rsvps/$(request.auth.uid);
+      return exists(p) ? get(p).data.get('answer', '') : '';
     }
+    function rsvpAfterAnswer(eventId) {
+      let p = /databases/$(database)/documents/events/$(eventId)/rsvps/$(request.auth.uid);
+      return existsAfter(p) ? getAfter(p).data.get('answer', '') : '';
+    }
+    function answerCount(answer, expected) { return answer == expected ? 1 : 0; }
+    function validStatsShape() {
+      return request.resource.data.keys().hasOnly(['yes', 'no', 'wait'])
+        && request.resource.data.keys().hasAll(['yes', 'no', 'wait'])
+        && request.resource.data.yes is int && request.resource.data.yes >= 0
+        && request.resource.data.no is int && request.resource.data.no >= 0
+        && request.resource.data.wait is int && request.resource.data.wait >= 0;
+    }
+    function validPublicStatsCreate(eventId) {
+      let next = rsvpAfterAnswer(eventId);
+      return validStatsShape() && next in ['yes', 'no', 'wait']
+        && request.resource.data.yes == answerCount(next, 'yes')
+        && request.resource.data.no == answerCount(next, 'no')
+        && request.resource.data.wait == answerCount(next, 'wait');
+    }
+    function validPublicStatsUpdate(eventId) {
+      let prev = rsvpBeforeAnswer(eventId);
+      let next = rsvpAfterAnswer(eventId);
+      return validStatsShape()
+        && request.resource.data.yes == resource.data.get('yes', 0) + answerCount(next, 'yes') - answerCount(prev, 'yes')
+        && request.resource.data.no == resource.data.get('no', 0) + answerCount(next, 'no') - answerCount(prev, 'no')
+        && request.resource.data.wait == resource.data.get('wait', 0) + answerCount(next, 'wait') - answerCount(prev, 'wait');
+    }
+
     match /events/{eventId}/stats/{docId} {
       allow read: if docId == 'public';
-      allow create: if signedIn() && docId == 'public' && validPublicStats(eventId);
+      allow create: if signedIn() && docId == 'public' && validPublicStatsCreate(eventId);
       allow update: if signedIn() && docId == 'public'
-        && validPublicStats(eventId)
+        && validPublicStatsUpdate(eventId)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['yes', 'no', 'wait']);
       allow delete: if isResponsable();
     }

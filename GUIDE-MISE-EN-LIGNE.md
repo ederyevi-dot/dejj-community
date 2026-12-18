@@ -2,7 +2,7 @@
 
 > Application communautaire du DEJJ : événements et inscriptions, cartes à collectionner (format Pokémon TCG),
 > boosters quotidiens, album, Chabbat et paracha, contenus quotidiens, La Saga, administration par rôles.
-> **0 € d'abonnement mensuel** : GitHub Pages + offre gratuite Firebase (Spark) + Hebcal. Les limites payantes sont signalées.
+> **0 € d'abonnement mensuel** : Netlify + offre gratuite Firebase (Spark) + Hebcal. Les limites payantes sont signalées.
 
 ---
 
@@ -16,7 +16,7 @@
 | 4. Album, carte du jour, mot du jour, anecdotes, quiz | ✅ album complet, contenus programmables |
 | 5. Agenda, inscriptions, liste d'attente, exports | ✅ + exports CSV **et** Excel |
 | 6. Chabbat, paracha, notifications, administration | ✅ Hebcal + paracha éditable + alertes + admin 4 rôles |
-| 7. Tests téléphone / ordinateur | ✅ testé en navigateur (desktop 1280 px et mobile 390 px) |
+| 7. Tests téléphone / ordinateur | À revalider sur téléphone et ordinateur après chaque livraison |
 
 Détail par fonction :
 
@@ -45,34 +45,16 @@ Détail par fonction :
 
 ---
 
-## 2. Mise en ligne (10 minutes)
+## 2. Mise en ligne et validation
 
-1. **Sauvegarde** : sur GitHub, note le commit actuel (tu peux revenir en arrière à tout moment).
-2. **Dépose les fichiers** de ce dossier à la racine du dépôt `ederyevi-dot/dejj-community`
-   (remplace `index.html`, `styles.css`, `app.js`, `seed.js`, `sw.js`, `manifest.webmanifest`, `firestore.rules`,
-   et ajoute les images : `logo-flame.png`, `logo-tagline.png`, `icon-192.png`, `icon-512.png`, `icon-maskable.png`, `crest-emblem.jpg`).
-   ⚠️ **Ne touche pas à `firebase-config.js`** : il est conservé tel quel.
-3. Attends 1 à 2 minutes (GitHub Pages reconstruit), puis ouvre <https://ederyevi-dot.github.io/dejj-community/>
-   et **recharge avec Ctrl+Maj+R** (ou vide le cache) : le service worker passe en `dejj-v5`.
-4. **Règles Firestore** : Firebase Console → Firestore Database → Règles → colle le contenu de `firestore.rules` → **Publier**.
-   Sans cette étape, les nouvelles fonctions (noms protégés, compteurs, journal des boosters) sont refusées.
-5. **Créer les index composite** : aucun n'est nécessaire (l'application a été écrite pour éviter les index composites).
-6. **Premier administrateur** : connecte-toi une fois avec ton compte, puis dans Firestore →
-   `users` → ton document → champ `role` = `admin`. (Ensuite, tout se gère depuis Admin → Membres & rôles.)
-7. **Importer le contenu de départ** : Admin → **Cartes** → « Importer le contenu de départ » (33 cartes),
-   puis Admin → Mot du jour → « Importer le contenu de départ » (14 mots), idem pour Anecdotes et Quiz.
-8. **Photos** : dépose les fichiers des animateurs à la racine du dépôt avec **exactement** ces noms
-   (ou renseigne un autre chemin dans l'admin) :
-   `animateur-boucles.jpg`, `animatrice-crepes.jpg`, `animateur-casquette.jpg`, `animatrice-lunettes.jpg`.
-   L'écran affiche des initiales en attendant — **aucune image générée par IA n'est utilisée à la place d'une personne**.
-9. **Vérifications après déploiement** (5 minutes) :
-   - accueil : carte du jour, mot du jour, horaires de Chabbat du jour ;
-   - agenda : créer un événement limité à 2 places, s'inscrire avec 2 comptes, vérifier « Complet » puis la liste d'attente ;
-   - booster : ouvrir une fois, vérifier que le bouton disparaît le lendemain seulement, vérifier le `×2` sur un doublon ;
-   - admin → inscriptions : export CSV et Excel ;
-   - téléphone : installer via « Ajouter à l'écran d'accueil ».
-
----
+1. **Prévisualisation** : la branche de livraison est `deadline-lundi-dejj` et la PR est `#2`. Vérifie d'abord l'aperçu Netlify : https://deploy-preview-2--dejj-community.netlify.app/
+2. **Contrôles automatiques** : le workflow GitHub Actions « Validate DEJJ Community » doit être au vert. Il vérifie la syntaxe JavaScript des modules et le manifeste PWA.
+3. **Fusion** : fusionner la PR vers `main` uniquement après vérification de l'aperçu. Ne pas remplacer `firebase-config.js`.
+4. **Déploiement Netlify** : après fusion, vérifier dans Netlify → Deploys que le dernier déploiement de production est bien « Published/Ready ». Si aucun déploiement de production ne démarre automatiquement, le déclencher depuis Netlify avec la source de déploiement configurée.
+5. **Règles Firestore (obligatoire)** : Firebase Console → Firestore Database → Règles → publier le contenu de `firestore.rules`. Sans cette étape, les inscriptions, compteurs et boosters peuvent être refusés.
+6. **Administrateur** : vérifier qu'un compte administrateur existe déjà. Ne pas modifier le rôle d'un membre sans validation.
+7. **Cache** : après publication, recharger avec Ctrl+Maj+R. Le service worker utilise désormais `dejj-v50-navy-rsvp-fix`.
+8. **Tests fonctionnels** : créer un compte de test, ouvrir un booster (3 cartes), vérifier les doublons, tester deux inscriptions simultanées à un événement limité, se désister, puis contrôler la vue animateur et l'album.
 
 ## 3. Mode démo (pour tester sans toucher aux données réelles)
 
@@ -121,7 +103,7 @@ les initiales tant qu'aucune photo autorisée n'est fournie.
 
 | Élément | Coût | Remarque |
 |---|---|---|
-| GitHub Pages | **0 €** | hébergement du site |
+| Netlify | **0 €** | hébergement du site |
 | Firebase Authentication + Cloud Firestore + Security Rules | **0 €** dans l'offre Spark | quotas quotidiens (≈50 000 lectures/jour, 20 000 écritures/jour) : largement suffisant pour une communauté |
 | Hebcal (horaires, paracha) | **0 €** | API libre, sans clé |
 | Firebase Storage (upload des photos depuis l'admin) | gratuit dans le quota Spark, puis **plan Blaze payant** | désactivé par défaut ; alternative 0 € : déposer les photos dans le dépôt |
