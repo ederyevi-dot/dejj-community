@@ -640,7 +640,7 @@ function pageHome() {
       <p>Événements, cartes à collectionner, mémoire de l’association : toute la communauté au même endroit.</p>
       <div class="desktop-hero-actions">
         <span>${!S.user ? 'Ton booster du jour t’attend.' : canOpenBooster() ? 'Ton booster du jour t’attend.' : 'Booster du jour déjà ouvert.'}</span>
-        <a class="btn desktop-gold-btn" href="#/boosters">${S.user && canOpenBooster() ? 'Ouvrir mon booster' : 'Voir les boosters'} ⚡</a>
+        <a class="btn desktop-gold-btn" href="#/boosters">${S.user && canOpenBooster() ? 'Ouvrir mon booster' : 'Voir les boosters'}</a>
         <a class="btn desktop-outline-btn" href="#/agenda">Voir l’agenda</a>
       </div>
       <div class="desktop-hero-mark"><img src="logo-flame.png" alt=""><span><b>DEJJ</b><small>Un mouvement pour tous</small></span></div>
