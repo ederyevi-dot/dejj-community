@@ -2,7 +2,7 @@
 
 > Application communautaire du DEJJ : événements et inscriptions, cartes à collectionner (format Pokémon TCG),
 > boosters quotidiens, album, Chabbat et paracha, contenus quotidiens, La Saga, administration par rôles.
-> **0 € d'abonnement mensuel** : GitHub Pages + offre gratuite Firebase (Spark) + Hebcal. Les limites payantes sont signalées.
+> **0 € d'abonnement mensuel** : Netlify + offre gratuite Firebase (Spark) + Hebcal. Les limites payantes sont signalées.
 
 ---
 
@@ -16,7 +16,7 @@
 | 4. Album, carte du jour, mot du jour, anecdotes, quiz | ✅ album complet, contenus programmables |
 | 5. Agenda, inscriptions, liste d'attente, exports | ✅ + exports CSV **et** Excel |
 | 6. Chabbat, paracha, notifications, administration | ✅ Hebcal + paracha éditable + alertes + admin 4 rôles |
-| 7. Tests téléphone / ordinateur | ✅ testé en navigateur (desktop 1280 px et mobile 390 px) |
+| 7. Tests téléphone / ordinateur | À revalider sur téléphone et ordinateur après chaque livraison |
 
 Détail par fonction :
 
@@ -52,7 +52,7 @@ Détail par fonction :
    (remplace `index.html`, `styles.css`, `app.js`, `seed.js`, `sw.js`, `manifest.webmanifest`, `firestore.rules`,
    et ajoute les images : `logo-flame.png`, `logo-tagline.png`, `icon-192.png`, `icon-512.png`, `icon-maskable.png`, `crest-emblem.jpg`).
    ⚠️ **Ne touche pas à `firebase-config.js`** : il est conservé tel quel.
-3. Attends 1 à 2 minutes (GitHub Pages reconstruit), puis ouvre <https://ederyevi-dot.github.io/dejj-community/>
+3. Attends 1 à 2 minutes (Netlify publie après le déploiement), puis ouvre <https://dejj-community.netlify.app/>
    et **recharge avec Ctrl+Maj+R** (ou vide le cache) : le service worker passe en `dejj-v5`.
 4. **Règles Firestore** : Firebase Console → Firestore Database → Règles → colle le contenu de `firestore.rules` → **Publier**.
    Sans cette étape, les nouvelles fonctions (noms protégés, compteurs, journal des boosters) sont refusées.
@@ -121,7 +121,7 @@ les initiales tant qu'aucune photo autorisée n'est fournie.
 
 | Élément | Coût | Remarque |
 |---|---|---|
-| GitHub Pages | **0 €** | hébergement du site |
+| Netlify | **0 €** | hébergement du site |
 | Firebase Authentication + Cloud Firestore + Security Rules | **0 €** dans l'offre Spark | quotas quotidiens (≈50 000 lectures/jour, 20 000 écritures/jour) : largement suffisant pour une communauté |
 | Hebcal (horaires, paracha) | **0 €** | API libre, sans clé |
 | Firebase Storage (upload des photos depuis l'admin) | gratuit dans le quota Spark, puis **plan Blaze payant** | désactivé par défaut ; alternative 0 € : déposer les photos dans le dépôt |
