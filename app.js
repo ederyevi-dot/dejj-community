@@ -70,6 +70,22 @@ function toast(msg) {
   t.textContent = msg; t.classList.add('show');
   clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 3600);
 }
+
+// Micro-interaction ponctuelle : le pied de page rebondit une seule fois à son arrivée à l'écran.
+function initFooterArrival() {
+  const footer = $('.foot');
+  if (!footer || !('IntersectionObserver' in window)) return;
+  let played = false;
+  const observer = new IntersectionObserver((entries) => {
+    if (played || !entries.some((entry) => entry.isIntersecting)) return;
+    played = true;
+    footer.classList.add('is-reached');
+    setTimeout(() => footer.classList.remove('is-reached'), 300);
+    observer.disconnect();
+  }, { threshold: 0.35 });
+  observer.observe(footer);
+}
+initFooterArrival();
 const go = (h) => { location.hash = h; };
 
 /* ============================== Constantes ============================== */
@@ -367,7 +383,7 @@ function cardDetails(c) {
   const career = (c.career || c.timeline || []).filter(Boolean);
   const anecdote = (c.anecdote || c.quote || '').trim();
   return `<div class="card-details">
-    <p class="order-note">Anecdote → parcours → ancienneté</p>
+    <p class="order-note">Anecdote parcours ancienneté</p>
     <div class="cd-block anecdote"><h4>1 · ${c.anecdote ? 'Anecdote' : 'Sa phrase'}</h4><p>${esc(anecdote || 'À compléter par l’équipe.')}</p>
       ${c.quote && c.anecdote ? `<blockquote>« ${esc(c.quote)} »${c.quoteBy ? `<cite>${esc(c.quoteBy)}</cite>` : ''}</blockquote>` : (c.quote && !c.anecdote && c.quoteBy ? `<cite style="display:block;font:.8rem var(--f-type);color:#6b6248">${esc(c.quoteBy)}</cite>` : '')}
     </div>
@@ -600,12 +616,12 @@ function pageHome() {
           </span>
         </button>
       ` : '<div class="mobile-empty">Aucun événement à la une pour le moment.</div>'}
-      ${evs.slice(1,3).map((ev) => `<button class="mobile-event-row" data-act="event" data-id="${esc(ev.id)}"><span>${icon('calendar')}</span><span><strong>${esc(ev.title)}</strong><small>${esc(fmtDay(toDate(ev.date)))} · ${esc(ev.place || 'Lieu à préciser')}</small></span><b>›</b></button>`).join('')}
+      ${evs.slice(1,3).map((ev) => `<button class="mobile-event-row" data-act="event" data-id="${esc(ev.id)}"><span>${icon('calendar')}</span><span><strong>${esc(ev.title)}</strong><small>${esc(fmtDay(toDate(ev.date)))} · ${esc(ev.place || 'Lieu à préciser')}</small></span><b></b></button>`).join('')}
     </section>
 
     <section class="mobile-home-section mobile-collection-section">
       <div class="mobile-section-head"><h2>Mon album & cartes</h2><a href="#/album">Ouvrir l’album</a></div>
-      <div class="mobile-collection-summary"><span>${icon('album')}</span><strong>${S.collection?.size || 0} / ${all.length}</strong><small>cartes débloquées</small><a href="#/boosters">Ouvrir un booster ›</a></div>
+      <div class="mobile-collection-summary"><span>${icon('album')}</span><strong>${S.collection?.size || 0} / ${all.length}</strong><small>cartes débloquées</small><a href="#/boosters">Ouvrir un booster </a></div>
       <div class="mobile-card-strip">
         ${ownedCards.length ? ownedCards.map((c) => `<button class="mobile-card-tile" data-act="card" data-id="${esc(c.id)}">${cardImage(c) ? `<img src="${esc(cardImage(c))}" alt="" loading="lazy">` : '<span class="mobile-card-placeholder">DEJJ</span>'}<strong>${esc(c.name || 'Carte DEJJ')}</strong></button>`).join('') : '<p class="mobile-empty">Tes premières cartes t’attendent dans les boosters.</p>'}
       </div>
@@ -618,51 +634,64 @@ function pageHome() {
   </div>
 
   <div class="home-desktop">
-    <section class="hero tape">
-      <span class="date">${esc(fmtDay(new Date()))}</span>
+    <section class="desktop-hero">
+      <span class="desktop-date">${esc(fmtDay(new Date()))}</span>
       ${cut('DEJJ Community', 'big')}
       <p>Événements, cartes à collectionner, mémoire de l’association : toute la communauté au même endroit.</p>
-      <div class="hero-cta">
-        <a class="btn alt" href="#/boosters">Mon booster du jour</a>
-        <a class="btn ghost" style="color:var(--cream);border-color:var(--cream)" href="#/agenda">Voir l’agenda</a>
+      <div class="desktop-hero-actions">
+        <span>${!S.user ? 'Ton booster du jour t’attend.' : canOpenBooster() ? 'Ton booster du jour t’attend.' : 'Booster du jour déjà ouvert.'}</span>
+        <a class="btn desktop-gold-btn" href="#/boosters">${S.user && canOpenBooster() ? 'Ouvrir mon booster' : 'Voir les boosters'}</a>
+        <a class="btn desktop-outline-btn" href="#/agenda">Voir l’agenda</a>
       </div>
-      <div class="hero-brand-lockup" aria-label="DEJJ, Un mouvement pour tous"><img src="logo-flame.png" alt=""><span class="hero-brand-copy"><span class="hero-brand-name">DEJJ</span><span class="hero-brand-tagline">Un mouvement pour tous</span></span></div>
+      <div class="desktop-hero-mark"><img src="logo-flame.png" alt=""><span><b>DEJJ</b><small>Un mouvement pour tous</small></span></div>
     </section>
-    <div class="grid g2">
-      <section class="block span2">
-        <span class="kicker">À venir</span>${cut('Prochains événements', 'mid')}
-        <div class="events" style="margin-top:.8rem">${evs.length ? evs.map(eventRow).join('') : '<div class="empty">Aucun événement programmé pour le moment.</div>'}</div>
-        ${S.events.length ? '<p><a href="#/agenda">Tout l’agenda →</a></p>' : ''}
+
+    <div class="desktop-feature-grid">
+      <section class="desktop-panel desktop-saga">
+        <div class="desktop-panel-heading">
+          <h2>Anecdote du jour · La Saga</h2>
+          ${an?.region ? `<span class="desktop-tag">${esc(an.region)}</span>` : ''}
+        </div>
+        ${an ? `
+          <h3>${esc(an.year || '')} · ${esc(an.title)}</h3>
+          ${an.image || an.photo || an.imageUrl ? `<img class="desktop-saga-image" src="${esc(an.image || an.photo || an.imageUrl)}" alt="" loading="lazy">` : ''}
+          <p>${esc(an.body || an.summary || '')}</p>
+          ${an.url ? `<a class="desktop-text-link" href="${esc(an.url)}" target="_blank" rel="noopener noreferrer">Lire le témoignage dans les archives de La Saga</a>` : ''}
+          ${an.category ? `<span class="desktop-tag desktop-saga-tag">${esc(an.category)} · Archives DEJJ</span>` : ''}
+        ` : '<p class="muted">Une anecdote de la Saga sera publiée ici chaque jour.</p>'}
       </section>
-      <section class="block alt tape">
-        <span class="kicker">Carte du jour</span>
-        <div style="margin-top:.9rem;display:grid;place-items:center">${dc ? `<div style="width:min(250px,100%)" data-act="card" data-id="${esc(dc.id)}">${cardHTML(dc, { full: true, num: all.indexOf(dc) + 1, total: all.length })}</div>` : '<div class="empty">Pas de carte programmée aujourd’hui.</div>'}</div>
-      </section>
-      <section class="block dark">
-        <span class="kicker" style="background:var(--yellow);color:var(--navy)">Chabbat · ${esc(S.del)}</span>
-        <div id="js-shabbat-desktop" data-mini="1" style="margin-top:.7rem">Chargement des horaires…</div>
-        <p style="margin:.5rem 0 0"><a href="#/chabbat">Horaires et paracha →</a></p>
-      </section>
-      <section class="block">
-        <span class="kicker">Booster</span>
-        <p class="serif" style="font-size:1.15rem">${!S.user ? 'Connecte-toi pour ouvrir ton booster gratuit du jour.' : canOpenBooster() ? 'Ton booster du jour t’attend.' : 'Booster du jour déjà ouvert. ' + esc(nextBoosterText())}</p>
-        <a class="btn" href="#/boosters">${S.user && canOpenBooster() ? 'Ouvrir' : 'Voir les boosters'}</a>
-      </section>
-      <section class="block span2">
-        <span class="kicker">Anecdote du jour · La Saga</span>
-        ${an ? `<h3 class="serif" style="font-size:1.3rem;margin:.5rem 0">${esc(an.title)}</h3>${an.year ? `<div class="muted type">${esc(an.year)}${an.person ? ` · ${esc(an.person)}` : ''}</div>` : ''}<p style="font-family:var(--f-serif)">${esc(an.body || an.summary || '').replace(/\n/g, '<br>')}</p>${an.url ? `<p><a href="${esc(an.url)}" target="_blank" rel="noopener noreferrer">Lire le témoignage dans les archives de La Saga ↗</a></p>` : ''}` : '<p class="muted">Une anecdote de la Saga sera publiée ici chaque jour.</p>'}
-      </section>
-      <section class="block span2 history-dejj">
-        <span class="kicker">Mémoire · Depuis 1949</span>${cut('L’histoire du DEJJ', 'mid')}
-        <p>Le DEJJ s’inscrit dans une histoire de transmission, d’engagement et de vie collective. Le mouvement prend ses racines au Maroc en 1949, avant de se développer en France à partir de 1962.</p>
-        <p>Au fil des années, il construit un réseau de délégations et fait vivre des activités éducatives, culturelles et communautaires. Dans les années 1970, le projet ALEH DEJJ participe à cette dynamique de structuration et de transmission.</p>
-        <p>Cette histoire continue grâce aux jeunes, aux animateurs, aux responsables et aux bénévoles qui font vivre le mouvement et transmettent ses valeurs de génération en génération.</p>
-      </section>
-      <section class="block span2">
-        <span class="kicker">Actualités du moment</span>${cut('Les nouvelles de la communauté', 'mid')}
-        <div style="margin-top:.8rem">${activeNews().length ? activeNews().slice(0, 6).map(newsItem).join('') : '<div class="empty">Aucune actualité en cours.</div>'}</div>
-      </section>
+
+      <div class="desktop-right-stack">
+        <section class="desktop-panel desktop-shabbat">
+          <span class="desktop-eyebrow">Chabbat · ${esc(S.del)}</span>
+          <div id="js-shabbat-desktop" data-mini="1">Chargement des horaires…</div>
+          <a href="#/chabbat">Horaires et paracha</a>
+        </section>
+        <section class="desktop-panel desktop-events">
+          <h2>Prochains événements</h2>
+          ${evs.length ? `<div class="events">${evs.slice(0,2).map(eventRow).join('')}</div>` : '<p>Aucun événement programmé pour le moment.</p>'}
+          <a class="desktop-agenda-link" href="#/agenda">▣ Consulter l’agenda complet</a>
+        </section>
+      </div>
     </div>
+
+    <section class="desktop-panel desktop-history">
+      <div class="desktop-history-heading">
+        <h2>Mémoire · Depuis 1949 — L’histoire du DEJJ</h2>
+        <span aria-hidden="true"></span>
+      </div>
+      <div class="desktop-history-cards">
+        <article><h3>1949 · Fondation au Maroc</h3><p>Création du Département Éducatif de la Jeunesse Juive (DEJJ) au Maroc. Éducation informelle, formation des cadres et premiers camps d’été pour la jeunesse.</p></article>
+        <article><h3>1962 · L’arrivée en France</h3><p>Accueil et encadrement des familles juives d’Afrique du Nord à Marseille, Lyon et Paris. Rikki Serfaty, figures historiques et essor des activités éducatives.</p></article>
+        <article><h3>ALEH DEJJ — Un réseau pour la vie</h3><p>Transmission intergénérationnelle, archives vivantes, réunions des anciens et engagement continu au service des jeunes générations.</p></article>
+      </div>
+      <a class="desktop-text-link" href="#/saga">Découvrir toute l’histoire et les archives</a>
+    </section>
+
+    <section class="desktop-news">
+      <h2>Actualités du moment — Les nouvelles de la communauté</h2>
+      <div>${activeNews().length ? activeNews().slice(0, 6).map(newsItem).join('') : '<p>Aucune actualité en cours. <span class="desktop-tag">Info communauté</span></p>'}</div>
+    </section>
   </div>`;
 }
 function activeNews() {
@@ -726,7 +755,7 @@ function renderModal() {
     const canSee = canSeeRsvps() && S.user;
     inner = `<button class="x" data-act="close" aria-label="Fermer">✕</button>
       ${ev.image ? `<img src="${esc(ev.image)}" alt="" class="ev-hero">` : ''}
-      <span class="kicker">${esc(fmtDay(d))} · ${fmtTime(d)}${ev.endDate ? ` → ${fmtTime(toDate(ev.endDate))}` : ''}</span>
+      <span class="kicker">${esc(fmtDay(d))} · ${fmtTime(d)}${ev.endDate ? ` ${fmtTime(toDate(ev.endDate))}` : ''}</span>
       <h2 class="serif" style="font-size:1.8rem;margin:.5rem 0">${esc(ev.title)}</h2>
       <p class="type">${esc(ev.place || 'Lieu à préciser')}${ev.delegation ? ` · ${esc(ev.delegation)}` : ''}</p>
       ${ev.animators?.length ? `<p><b>Animateurs :</b> ${ev.animators.map(esc).join(', ')}</p>` : ''}
@@ -757,7 +786,7 @@ function renderModal() {
     inner = `<button class="x" data-act="close" aria-label="Fermer">✕</button>${cut('Notifications', 'mid')}
       <div style="margin-top:1rem">${ns.length ? ns.map((n) => `<div class="admin-item" style="margin-bottom:.4rem"><span>${n.icon} ${esc(n.text)}</span>${n.href ? `<a class="btn btn-small" href="${n.href}">Voir</a>` : ''}</div>`).join('') : '<p class="muted">Rien de nouveau pour le moment.</p>'}</div>
       ${'Notification' in window && Notification.permission !== 'granted' ? '<p><button class="btn alt btn-small" data-act="askperm">Activer les alertes sur cet appareil</button></p>' : ''}
-      <p class="muted" style="margin-top:1rem">Les alertes ci-dessus s’affichent dans l’application (elles sont calculées à partir des événements et des contenus). Pour recevoir une notification push quand l’application est fermée, il faut Firebase Cloud Messaging + un serveur d’envoi : c’est gratuit dans l’offre Spark tant que le volume reste raisonnable, mais l’envoi programmé nécessite Cloud Functions ou un petit serveur (voir ADMIN → Règles & limites).</p>`;
+      <p class="muted" style="margin-top:1rem">Les alertes ci-dessus s’affichent dans l’application (elles sont calculées à partir des événements et des contenus). Pour recevoir une notification push quand l’application est fermée, il faut Firebase Cloud Messaging + un serveur d’envoi : c’est gratuit dans l’offre Spark tant que le volume reste raisonnable, mais l’envoi programmé nécessite Cloud Functions ou un petit serveur (voir ADMIN Règles & limites).</p>`;
   }
   m.innerHTML = `<div class="modal-in">${inner}</div>`;
 }
@@ -786,7 +815,7 @@ function pageBoosters() {
   ${S.user ? `<div class="progress" style="margin-top:1.2rem"><b class="type">${owned} / ${pool.length} cartes découvertes</b><div class="bar"><i style="width:${pool.length ? Math.round((owned / pool.length) * 100) : 0}%"></i></div><a class="btn btn-small" href="#/album">Mon album</a></div>` : ''}
   <h3 class="sec-title type">Probabilités affichées (par carte)</h3>
   ${rarLine}
-  <p class="muted">${cfg.mode === 'card' ? 'Les probabilités s’appliquent à chaque carte du booster.' : 'Un tirage unique par booster détermine la rareté dominante du paquet.'} Elles sont modifiables par l’administrateur (Admin → Boosters), sans modifier le code.</p>
+  <p class="muted">${cfg.mode === 'card' ? 'Les probabilités s’appliquent à chaque carte du booster.' : 'Un tirage unique par booster détermine la rareté dominante du paquet.'} Elles sont modifiables par l’administrateur (Admin Boosters), sans modifier le code.</p>
   <h3 class="sec-title type">Les niveaux de rareté</h3>
   <div class="grid g2">${Object.entries(RAR).map(([k, v]) => `<div class="block"><span class="chip ${k === 'legendaire' ? 'o' : k === 'epique' ? '' : k === 'rare' ? 'y' : ''}">${v.label}</span><p style="margin:.4rem 0 0">${v.desc}</p></div>`).join('')}</div>`;
 }
@@ -895,14 +924,28 @@ async function openBooster() {
 /* ---------- Paquet et ouverture façon Pokémon TCG ---------- */
 function packHTML(id = '') {
   const cfg = boosterCfg();
-  return `<div class="pk tilt" ${id ? `id="${id}"` : ''} aria-label="Sachet de booster scellé à ouvrir">
-    <div class="pk-light"></div><div class="pk-seal pk-seal-top"></div><div class="pk-tear-strip"></div><div class="pk-flap pk-flap-left"></div><div class="pk-flap pk-flap-right"></div>
+  return `<div class="pk tilt dejj-packet" ${id ? `id="${id}"` : ''} aria-label="Booster DEJJ Community scellé à ouvrir">
+    <div class="pk-light"></div>
+    <div class="pk-seal pk-seal-top"></div>
+    <div class="pk-tear-strip"></div>
     <div class="pk-body">
-      <div class="pk-art"><span class="pk-stars">✦　✦　✦</span>
-        <b class="pk-brand">DEJJ</b><b class="pk-title">BOOSTER</b><small>ÉDITION FONDATEURS</small><span class="pk-count">${cfg.packSize} cartes</span>
-        <span class="pk-bottomline">COLLECTION À DÉCOUVRIR</span></div>
-      <i class="pk-holo"></i><i class="pk-sheen"></i><i class="pk-crease pk-crease-a"></i><i class="pk-crease pk-crease-b"></i>
-    </div><div class="pk-seal pk-seal-bottom"></div><div class="pk-side"></div></div>`;
+      <div class="dejj-pack-art">
+        <span class="dejj-pack-star dejj-star-one">✦</span>
+        <span class="dejj-pack-star dejj-star-two">✦</span>
+        <span class="dejj-pack-star dejj-star-three">✧</span>
+        <div class="dejj-pack-frame"></div>
+        <div class="dejj-pack-logo"><img src="logo-flame.png" alt=""></div>
+        <b class="dejj-pack-word">DEJJ</b>
+        <b class="dejj-pack-community">COMMUNITY</b>
+        <div class="dejj-pack-label">BOOSTER DU JOUR</div>
+        <span class="dejj-pack-count">${cfg.packSize} CARTES</span>
+      </div>
+      <i class="pk-sheen"></i>
+      <i class="pk-crease pk-crease-a"></i><i class="pk-crease pk-crease-b"></i>
+    </div>
+    <div class="pk-seal pk-seal-bottom"></div>
+    <div class="pk-side"></div>
+  </div>`;
 }
 const backHTML = () => '<div class="cback" aria-label="Dos de carte"><div class="cb-in"><div class="cb-ornament cb-top"></div><div class="cb-center"><div class="cb-tagline">UN MOUVEMENT POUR TOUS</div><div class="cb-rule"></div><div class="cb-edition">COMMUNITY · COLLECTION</div></div><div class="cb-ornament cb-bottom"></div><span class="cb-corner cb-c1"></span><span class="cb-corner cb-c2"></span><span class="cb-corner cb-c3"></span><span class="cb-corner cb-c4"></span></div></div>';
 const FX_COL = { commune: '#ffffff', rare: '#ffc934', epique: '#c36bff', legendaire: '#ffd23c' };
@@ -1244,8 +1287,8 @@ function pageAccount() {
       <h3 class="serif" style="margin-top:1.2rem">Alertes et installation</h3>
       <p>Les alertes de l’application (rappels, nouveautés) s’affichent dans la cloche. Pour recevoir les alertes sur l’appareil, active-les ici.</p>
       <button class="btn btn-small" data-act="askperm">Activer les alertes locales</button>
-      <p class="muted" style="font-size:.85rem">Les notifications push quand l’application est fermée demandent Firebase Cloud Messaging et un serveur d’envoi (gratuit dans l’offre Spark pour un volume normal, voir Admin → Règles &amp; limites).</p>
-      <p class="muted">Installer sur téléphone : menu du navigateur → « Ajouter à l’écran d’accueil ».</p>
+      <p class="muted" style="font-size:.85rem">Les notifications push quand l’application est fermée demandent Firebase Cloud Messaging et un serveur d’envoi (gratuit dans l’offre Spark pour un volume normal, voir Admin Règles &amp; limites).</p>
+      <p class="muted">Installer sur téléphone : menu du navigateur « Ajouter à l’écran d’accueil ».</p>
       <a class="btn btn-small alt" href="#/album">Mon album</a>
     </section>
   </div>`;
@@ -1271,7 +1314,7 @@ function notifications() {
   }
   if (p.notifyCards !== false) {
     if (canOpenBooster()) list.push({ key: `boost-${localDay()}`, icon: '🎴', text: 'Ton booster gratuit du jour est disponible.', href: '#/boosters' });
-    const dc = dailyCard(); if (dc) list.push({ key: `card-${localDay()}-${dc.id}`, icon: '✨', text: `Carte du jour : ${dc.name}`, href: '#/' });
+    const dc = dailyCard(); if (dc) list.push({ key: `card-${localDay()}-${dc.id}`, icon: '▣', text: `Carte du jour : ${dc.name}`, href: '#/' });
   }
   if (p.notifyContent !== false) {
     const an = anecdoteOfDay(); if (an) list.push({ key: `an-${localDay()}-${an.id}`, icon: '📖', text: `Anecdote du jour : ${an.title}`, href: '#/' });
@@ -1299,7 +1342,7 @@ async function askPermission() {
   if (r === 'granted') { fireBrowserNotifs(); registerPushToken(); }
   refresh(true);
 }
-// Push réel (facultatif) : nécessite FCM + clé VAPID + un serveur d'envoi. Voir Admin → Règles & limites.
+// Push réel (facultatif) : nécessite FCM + clé VAPID + un serveur d'envoi. Voir Admin Règles & limites.
 async function registerPushToken() {
   const vapidKey = S.cfgApp?.vapidKey;
   if (!vapidKey || !app || !S.user || !('serviceWorker' in navigator)) return;
@@ -1465,7 +1508,7 @@ function planningGrid(kind) {
     const has = map.has(key) ? String(kind === 'daily' ? (cardById(map.get(key).cardId)?.name || 'carte') : (map.get(key).word || '')) : '';
     cells += `<button class="plan-day ${has ? 'has' : ''} ${key === localDay() ? 'today' : ''}" data-act="planpick" data-kind="${kind}" data-v="${key}" title="${esc(has || 'Ajouter')}"><b>${d}</b>${has ? `<small>${esc(has.slice(0, 12))}</small>` : ''}</button>`;
   }
-  return `<div class="plan"><div class="plan-head"><button class="btn btn-small ghost" data-act="planprev">←</button><b>${esc(cap(base.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })))}</b><button class="btn btn-small ghost" data-act="plannext">→</button></div>
+  return `<div class="plan"><div class="plan-head"><button class="btn btn-small ghost" data-act="planprev">←</button><b>${esc(cap(base.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })))}</b><button class="btn btn-small ghost" data-act="plannext"></button></div>
     <div class="plan-grid"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>${cells}</div></div>`;
 }
 
@@ -1561,7 +1604,7 @@ function adminConfig() {
   <form class="block" data-form="appconfig">
     <span class="kicker">Application</span><h3 class="serif">Réglages généraux</h3>
     <label class="f" for="ap-title">Message d’accueil (facultatif)</label><input id="ap-title" name="welcome" value="${esc(ap.welcome || '')}">
-    <label class="f" for="ap-vapid">Clé VAPID (notifications push, facultatif)</label><input id="ap-vapid" name="vapidKey" value="${esc(ap.vapidKey || '')}" placeholder="BExxxxxxxxx… (Firebase → Cloud Messaging → Web Push)">
+    <label class="f" for="ap-vapid">Clé VAPID (notifications push, facultatif)</label><input id="ap-vapid" name="vapidKey" value="${esc(ap.vapidKey || '')}" placeholder="BExxxxxxxxx… (Firebase Cloud Messaging Web Push)">
     <label class="chk"><input type="checkbox" name="storageEnabled" ${ap.storageEnabled ? 'checked' : ''}> Téléversement des photos via Firebase Storage</label>
     <div class="form-actions"><button class="btn" type="submit">Enregistrer</button></div>
   </form>`;
@@ -2169,7 +2212,7 @@ function authMsg(e) {
     'auth/wrong-password': 'Mot de passe incorrect.', 'auth/email-already-in-use': 'Cet e-mail est déjà utilisé.',
     'auth/weak-password': 'Mot de passe trop court (6 caractères minimum).', 'auth/invalid-email': 'E-mail invalide.',
     'auth/too-many-requests': 'Trop d’essais, réessaie plus tard.', 'auth/network-request-failed': 'Problème de connexion.',
-    'auth/unauthorized-domain': 'Domaine non autorisé : ajoute-le dans Firebase → Authentication → Paramètres → Domaines autorisés (ederyevi-dot.github.io).'
+    'auth/unauthorized-domain': 'Domaine non autorisé : ajoute-le dans Firebase Authentication Paramètres Domaines autorisés (ederyevi-dot.github.io).'
   };
   return m[e.code] || ('Erreur : ' + (e.code || e.message));
 }
