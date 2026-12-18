@@ -1843,3 +1843,22 @@ button,input,select,textarea{font-size:1.05rem;}
 .nav a{font-size:1.05rem;}
 .block p,.event .meta,.muted{font-size:1rem;}
 @media(max-width:859px){.brand-sub{font-size:.92rem}.cut.big{font-size:clamp(2.5rem,9vw,4.8rem)}.hero p{font-size:1.2rem}}
+
+
+/* Correctif ciblé depuis la capture du 18/12 : titre historique sans marqueur */
+@media(min-width:860px){
+ #view .home-desktop .desktop-history-cards article.history-france .dejj-history-title-clean,
+ #view .home-desktop .desktop-history-cards article.history-france .dejj-history-title-clean::before,
+ #view .home-desktop .desktop-history-cards article.history-france .dejj-history-title-clean::after,
+ #view .home-desktop .desktop-history-cards article.history-france .dejj-history-title-clean::marker{
+  all:unset!important;display:block!important;position:static!important;float:none!important;
+  width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;
+  margin:0 0 4px!important;padding:0!important;content:none!important;
+  color:#17345c!important;background:transparent!important;background-image:none!important;
+  border:0!important;outline:0!important;box-shadow:none!important;text-shadow:none!important;
+  transform:none!important;filter:none!important;animation:none!important;transition:none!important;
+  font:700 .88rem var(--f-title)!important;line-height:1.25!important;text-transform:uppercase!important;
+ }
+ #view .home-desktop .desktop-history-cards article.history-france::before,
+ #view .home-desktop .desktop-history-cards article.history-france::after{content:none!important;display:none!important;}
+}
