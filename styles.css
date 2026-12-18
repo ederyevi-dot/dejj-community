@@ -1,5 +1,5 @@
 :root{
-  --navy:#0f2a5c; --navy-d:#0a1d42; --orange:#f26a1b; --yellow:#ffc934; --cream:#f4ecd8; --cream-d:#e8dcc0;
+  --navy:#0f2a5c; --navy-d:#0a1d42; --orange:#f26a1b; --yellow:#d6ad45; --cream:#f4ecd8; --cream-d:#e8dcc0;
   --pink:#ff5d8f; --green:#2fa36b; --sky:#3aa0ff; --ink:#1a1a1a;
   --f-title:'Anton','Impact',sans-serif; --f-serif:'Playfair Display',Georgia,serif; --f-type:'Special Elite','Courier New',monospace; --f-body:'Inter',system-ui,sans-serif;
   --paper:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .28  0 0 0 0 .15  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
@@ -140,7 +140,7 @@ textarea{min-height:90px;resize:vertical}
 .tcg.hot .tcg-in{transition:transform .04s linear}
 .r-epique .tcg-in{box-shadow:0 0 2.6cqw .4cqw rgba(150,60,230,.5),0 1.1cqw 0 rgba(0,0,0,.3),inset 0 0 0 .35cqw rgba(255,255,255,.45)}
 .r-legendaire .tcg-in{
-  background:conic-gradient(from var(--ang),#fff6c0,#ffb000,#fff6c0,#ff7a00,#ffe680,#ffcf3a,#fff6c0,#ffb000,#fff6c0);
+  background:conic-gradient(from var(--ang),#f3dfaa,#ffb000,#f3dfaa,#ff7a00,#ffe680,#d6ad45,#f3dfaa,#ffb000,#f3dfaa);
   animation:spin 6s linear infinite;
   box-shadow:0 0 2.4cqw .5cqw rgba(255,190,40,.7),0 0 7cqw 1.4cqw rgba(255,160,0,.28),0 1.1cqw 0 rgba(0,0,0,.3)}
 @keyframes spin{to{--ang:360deg}}
@@ -1833,3 +1833,13 @@ button:hover, .btn:hover, .event:hover, .mobile-card-tile:hover { transform:none
   padding:0!important;
   margin:0 0 4px!important;
 }
+
+
+/* DEJJ — palette or et typographie renforcée pour la lecture */
+:root{--yellow:#d6ad45;--gold:#d6ad45;}
+body{font-size:17px;line-height:1.58;}
+button,input,select,textarea{font-size:1.05rem;}
+.btn{font-size:1.12rem;}
+.nav a{font-size:1.05rem;}
+.block p,.event .meta,.muted{font-size:1rem;}
+@media(max-width:859px){.brand-sub{font-size:.92rem}.cut.big{font-size:clamp(2.5rem,9vw,4.8rem)}.hero p{font-size:1.2rem}}
