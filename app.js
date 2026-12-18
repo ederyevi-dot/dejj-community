@@ -9,7 +9,7 @@ import { FICHES_JUIVES } from './fiches-juives.js';
 let app = null, auth = null, db = null;
 let initializeApp, getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword,
   signOut, sendPasswordResetEmail, updateProfile,
-  getFirestore, collection, collectionGroup, doc, getDoc, getDocs, setDoc, deleteDoc, updateDoc,
+  getFirestore, collection, collectionGroup, doc, documentId, getDoc, getDocs, setDoc, deleteDoc, updateDoc,
   onSnapshot, writeBatch, runTransaction, increment, serverTimestamp, Timestamp, query, where, orderBy, limit;
 
 const CONFIGURED = firebaseConfig.apiKey && !String(firebaseConfig.apiKey).startsWith('COLLE');
@@ -25,7 +25,7 @@ if (CONFIGURED && !DEMO) {
     ]);
     ({ initializeApp } = mApp);
     ({ getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } = mAuth);
-    ({ getFirestore, collection, collectionGroup, doc, getDoc, getDocs, setDoc, deleteDoc, updateDoc, onSnapshot,
+    ({ getFirestore, collection, collectionGroup, doc, documentId, getDoc, getDocs, setDoc, deleteDoc, updateDoc, onSnapshot,
        writeBatch, runTransaction, increment, serverTimestamp, Timestamp, query, where, orderBy, limit } = mStore);
     app = initializeApp(firebaseConfig);
     auth = getAuth(app);
@@ -90,7 +90,7 @@ const ROLES = {
 const DELS = { Marseille: 2995469, Paris: 2988507, Nice: 2990440, Lyon: 2996944 };
 const CATS = { personne: 'Personnalité', animateur: 'Animateur', objet: 'Objet', lieu: 'Lieu', evenement: 'Événement' };
 const DEFAULT_BOOSTER = {
-  packSize: 5, mode: 'card', // 'card' = probabilités appliquées à chaque carte · 'pack' = un tirage par booster
+  packSize: 3, mode: 'card', // 'card' = probabilités appliquées à chaque carte · 'pack' = un tirage par booster
   perCard: { commune: 60, rare: 28, epique: 9, legendaire: 3 },
   packOdds: { commune: 60, rare: 28, epique: 9, legendaire: 3 },
   minRareLast: true, dailyLimit: 1, allowDuplicates: true
@@ -191,7 +191,7 @@ const canSeeRsvps = () => can('animateur');
 const boosterCfg = () => {
   const c = S.cfgBooster || {};
   return {
-    ...DEFAULT_BOOSTER, ...c,
+    ...DEFAULT_BOOSTER, ...c, packSize: 3,
     perCard: { ...DEFAULT_BOOSTER.perCard, ...(c.perCard || {}) },
     packOdds: { ...DEFAULT_BOOSTER.packOdds, ...(c.packOdds || {}) }
   };
@@ -636,7 +636,7 @@ function renderModal() {
                  <button class="btn ${st.myStatus === 'no' ? 'navy' : 'alt'}" data-act="rsvp" data-id="${esc(ev.id)}" data-ans="no">${st.myStatus === 'no' ? '✓ ' : ''}Je ne participe pas</button>`;
     }
     const status = st.myStatus === 'yes' ? '<p class="good">Ta participation est confirmée.</p>'
-      : st.myStatus === 'wait' ? `<p class="bad" style="color:#b36b00">Tu es en liste d’attente (position ${st.waitRank}). Tu passeras automatiquement en inscrit si une place se libère.</p>` : '';
+      : st.myStatus === 'wait' ? `<p class="bad" style="color:#b36b00">Tu es en liste d’attente (position ${st.waitRank}). L’équipe devra traiter les désistements et recontacter les personnes en attente.</p>` : '';
     const pct = st.capN ? Math.min(100, Math.round((st.confirmed.length / st.capN) * 100)) : 0;
     const canSee = canSeeRsvps() && S.user;
     inner = `<button class="x" data-act="close" aria-label="Fermer">✕</button>
@@ -771,16 +771,22 @@ async function openBooster() {
     const logRef = doc(db, 'boosters', logId);
     const userRef = doc(db, 'users', uid);
     await runTransaction(db, async (tx) => {
-      const [logSnap, userSnap] = [await tx.get(logRef), await tx.get(userRef)];
+      const cardIds = [...tally.keys()];
+      const cardRefs = cardIds.map((id) => doc(db, 'users', uid, 'collection', id));
+      const [logSnap, userSnap, ...cardSnaps] = await Promise.all([
+        tx.get(logRef), tx.get(userRef), ...cardRefs.map((ref) => tx.get(ref))
+      ]);
       if (!adminOpening && logSnap.exists()) throw new Error('already');
       if (!adminOpening && (userSnap.data()?.lastBoosterDay || 0) >= day) throw new Error('already');
       tx.set(logRef, { uid, day, cards: [...tally.keys()], counts: Object.fromEntries(tally), model, packSize: pack.length, adminOpening, createdAt: serverTimestamp() });
       if (!adminOpening) tx.update(userRef, { lastBoosterDay: day });
-      tally.forEach((n, id) => {
-        const cardRef = doc(db, 'users', uid, 'collection', id);
-        const mine = S.collection.get(id);
-        if (mine) tx.set(cardRef, { cardId: id, count: increment(n), firstAt: mine.firstAt || serverTimestamp(), lastAt: serverTimestamp() }, { merge: true });
-        else tx.set(cardRef, { cardId: id, count: n, firstAt: serverTimestamp(), lastAt: serverTimestamp() });
+      cardIds.forEach((id, index) => {
+        const n = tally.get(id);
+        const current = cardSnaps[index].exists() ? cardSnaps[index].data() : null;
+        tx.set(cardRefs[index], {
+          cardId: id, count: (Number(current?.count) || 0) + n,
+          firstAt: current?.firstAt || serverTimestamp(), lastAt: serverTimestamp()
+        });
       });
     });
   } catch (e) {
@@ -1653,32 +1659,39 @@ async function exportXls(eventId) {
 /* ---------- Inscription aux événements ---------- */
 async function setRsvp(eventId, answer) {
   if (!S.user || (!db && !DEMO) || S.rsvpBusy) return;
-  const ev = S.events.find((e) => e.id === eventId); if (!ev) return;
+  const ev = S.events.find((e) => e.id === eventId);
+  if (!ev) return;
   const st = evStats(ev);
   S.rsvpBusy = true;
   if (DEMO) {
     const uid = S.user.uid;
     const prev = st.mine?.answer || null;
-    D.rsvps[eventId] = D.rsvps[eventId] || {}; D.names[eventId] = D.names[eventId] || {};
+    D.rsvps[eventId] = D.rsvps[eventId] || {};
+    D.names[eventId] = D.names[eventId] || {};
     D.rsvpCounts[eventId] = D.rsvpCounts[eventId] || { yes: 0, no: 0, wait: 0 };
     const c = D.rsvpCounts[eventId];
     const dec = (k) => { if (k && c[k]) c[k] = Math.max(0, c[k] - 1); };
-    if (answer === 'no') {
+    if (answer === 'no' && Number(ev.capacity) > 0) {
       if (D.myRsvps?.[uid]) delete D.myRsvps[uid][eventId];
-      if (Number(ev.capacity) > 0) { delete D.rsvps[eventId][uid]; delete D.names[eventId][uid]; dec(prev); }
-      else { D.rsvps[eventId][uid] = { eventId, uid, answer: 'no' }; D.names[eventId][uid] = { name: S.profile?.name || '', delegation: S.profile?.delegation || '', answer: 'no' }; dec(prev); c.no = (c.no || 0) + (prev === 'no' ? 0 : 1); }
+      delete D.rsvps[eventId][uid];
+      delete D.names[eventId][uid];
+      dec(prev);
       D.users[uid].lastRsvp = Date.now();
       demoPersist(); startDemoData(); S.rsvpBusy = false;
-      return toast('Désistement enregistré.');
+      return toast('Désistement enregistré. La liste d’attente doit maintenant être traitée par l’équipe.');
     }
-    D.rsvps[eventId][uid] = { eventId, uid, answer };
-    D.names[eventId][uid] = { name: S.profile?.name || '', delegation: S.profile?.delegation || '', answer };
+    const next = answer === 'no' ? 'no' : (Number(ev.capacity) > 0
+      ? (prev === 'yes' ? 'yes' : ((Number(c.yes) || 0) < Number(ev.capacity) ? 'yes' : 'wait'))
+      : 'yes');
+    if (prev === next) { S.rsvpBusy = false; return toast('C’est déjà enregistré.'); }
+    D.rsvps[eventId][uid] = { eventId, uid, answer: next };
+    D.names[eventId][uid] = { name: S.profile?.name || '', delegation: S.profile?.delegation || '', answer: next };
     D.myRsvps = D.myRsvps || {};
     D.myRsvps[uid] = D.myRsvps[uid] || {};
-    D.myRsvps[uid][eventId] = { eventId, answer };
-    dec(prev); c[answer] = (c[answer] || 0) + 1;
+    D.myRsvps[uid][eventId] = { eventId, answer: next };
+    dec(prev); c[next] = (c[next] || 0) + 1;
     demoPersist(); startDemoData(); S.rsvpBusy = false;
-    return toast(answer === 'yes' ? 'Inscription confirmée.' : 'Tu es sur la liste d’attente.');
+    return toast(next === 'yes' ? 'Inscription confirmée.' : 'Tu es sur la liste d’attente.');
   }
   try {
     const uid = S.user.uid;
@@ -1686,41 +1699,65 @@ async function setRsvp(eventId, answer) {
     const nameRef = doc(db, 'events', eventId, 'names', uid);
     const statRef = doc(db, 'events', eventId, 'stats', 'public');
     const mineRef = doc(db, 'users', uid, 'rsvps', eventId);
-    const prev = st.mine?.answer || null;
-    if (answer === 'no') {
-      // Événement limité : se désister libère la place. Événement libre : on enregistre le « non ».
-      const batch = writeBatch(db);
-      if (Number(ev.capacity) > 0) {
-        batch.delete(ref); batch.delete(nameRef); batch.delete(mineRef);
-        batch.set(statRef, { yes: increment(prev === 'yes' ? -1 : 0), wait: increment(prev === 'wait' ? -1 : 0) }, { merge: true });
-      } else {
-        batch.set(ref, { eventId, uid, answer: 'no', createdAt: serverTimestamp() });
-        batch.set(nameRef, { name: S.profile?.name || '', delegation: S.profile?.delegation || '', answer: 'no', createdAt: serverTimestamp() });
-        batch.set(mineRef, { eventId, answer: 'no', createdAt: serverTimestamp() });
-        batch.set(statRef, {
-          yes: increment(prev === 'yes' ? -1 : 0), no: increment(prev === 'no' ? 0 : 1),
-          wait: increment(prev === 'wait' ? -1 : 0)
+    let result = 'unchanged';
+    await runTransaction(db, async (tx) => {
+      const eventRef = doc(db, 'events', eventId);
+      const [eventSnap, currentSnap, statsSnap] = await Promise.all([
+        tx.get(eventRef), tx.get(ref), tx.get(statRef)
+      ]);
+      if (!eventSnap.exists()) throw new Error('event-not-found');
+      const liveEvent = eventSnap.data();
+      if (liveEvent.published === false || liveEvent.registrationOpen === false) throw new Error('registration-closed');
+      const prev = currentSnap.exists() ? currentSnap.data().answer : null;
+      const counts = statsSnap.exists() ? statsSnap.data() : {};
+      const capacity = Number(liveEvent.capacity) || 0;
+
+      if (answer === 'no' && capacity > 0) {
+        if (!currentSnap.exists()) { result = 'unchanged'; return; }
+        tx.delete(ref);
+        tx.delete(nameRef);
+        tx.delete(mineRef);
+        tx.set(statRef, {
+          yes: increment(prev === 'yes' ? -1 : 0),
+          wait: increment(prev === 'wait' ? -1 : 0),
+          no: increment(0)
         }, { merge: true });
+        result = prev === 'yes' ? 'cancelled-yes' : 'cancelled-wait';
+        return;
       }
-      await batch.commit();
-      toast('Désistement enregistré.' + (Number(ev.capacity) > 0 && prev === 'yes' ? ' La place est libérée pour la liste d’attente.' : ''));
-    } else if (prev === answer) {
+
+      const next = answer === 'no' ? 'no' : (capacity > 0
+        ? (prev === 'yes' ? 'yes' : ((Number(counts.yes) || 0) < capacity ? 'yes' : 'wait'))
+        : 'yes');
+      if (prev === next) { result = 'unchanged'; return; }
+
+      const profile = S.profile || {};
+      tx.set(ref, { eventId, uid, answer: next, createdAt: serverTimestamp() });
+      tx.set(nameRef, { name: profile.name || '', delegation: profile.delegation || '', answer: next, createdAt: serverTimestamp() });
+      tx.set(mineRef, { eventId, answer: next, createdAt: serverTimestamp() });
+      tx.set(statRef, {
+        yes: increment((next === 'yes' ? 1 : 0) - (prev === 'yes' ? 1 : 0)),
+        no: increment((next === 'no' ? 1 : 0) - (prev === 'no' ? 1 : 0)),
+        wait: increment((next === 'wait' ? 1 : 0) - (prev === 'wait' ? 1 : 0))
+      }, { merge: true });
+      result = next;
+    });
+    if (result === 'cancelled-yes' || result === 'cancelled-wait') {
+      toast('Désistement enregistré. La liste d’attente doit être traitée par l’équipe.');
+    } else if (result === 'unchanged') {
       toast('C’est déjà enregistré.');
     } else {
-      const batch = writeBatch(db);
-      batch.set(ref, { eventId, uid, answer, createdAt: serverTimestamp() });
-      batch.set(nameRef, { name: S.profile?.name || '', delegation: S.profile?.delegation || '', answer, createdAt: serverTimestamp() });
-      batch.set(mineRef, { eventId, answer, createdAt: serverTimestamp() });
-      batch.set(statRef, {
-        yes: increment(answer === 'yes' ? 1 : 0),
-        wait: increment(answer === 'wait' ? 1 : 0),
-        no: increment(prev === 'no' ? -1 : 0)
-      }, { merge: true });
-      await batch.commit();
-      toast(answer === 'yes' ? 'Inscription confirmée.' : 'Tu es sur la liste d’attente.');
+      toast(result === 'yes' ? 'Inscription confirmée.' : result === 'wait' ? 'Tu es sur la liste d’attente.' : 'Ta réponse a été enregistrée.');
     }
-  } catch (e) { console.error(e); toast('Action impossible : ' + (e.code || e.message)); }
-  S.rsvpBusy = false;
+  } catch (e) {
+    console.error(e);
+    const msg = e.message === 'registration-closed' ? 'Les inscriptions ne sont pas ouvertes pour cet événement.'
+      : e.message === 'event-not-found' ? 'Cet événement n’existe plus.'
+      : 'Action impossible : ' + (e.code || e.message || 'erreur inconnue');
+    toast(msg);
+  } finally {
+    S.rsvpBusy = false;
+  }
 }
 
 /* ---------- Photos : compression légère puis téléversement (facultatif) ---------- */
@@ -2207,12 +2244,15 @@ function startUser(uid) {
     refresh(); fireBrowserNotifs();
   }, (er) => console.warn('my rsvps', er.code)));
   // Totaux par événement : uniquement des compteurs, aucune donnée personnelle.
-  userUnsubs.push(onSnapshot(collection(db, 'rsvps'), (snap) => {
+  userUnsubs.push(onSnapshot(query(collectionGroup(db, 'stats'), where(documentId(), '==', 'public')), (snap) => {
     const m = {};
-    snap.docs.forEach((d) => { if (d.id === 'stats') m[d.id] = d.data(); });
+    snap.docs.forEach((d) => {
+      const eventRef = d.ref.parent.parent;
+      if (eventRef) m[eventRef.id] = d.data();
+    });
     S.rsvpCounts = m;
     refresh();
-  }, (er) => console.warn('counts', er.code)));
+  }, (er) => console.warn('event stats', er.code)));
   userUnsubs.push(onSnapshot(collection(db, 'users', uid, 'collection'), (snap) => {
     S.collection = new Map(snap.docs.map((d) => [d.id, d.data()])); refresh();
   }, (er) => console.warn('collection', er.code)));
