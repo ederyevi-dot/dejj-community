@@ -38,11 +38,11 @@
   }
   body:has(.home-desktop) #nav a:hover,
   body:has(.home-desktop) #nav a.on {
-    background:#f2d36e; color:#17345c; transform:none;
+    background:#d6ad45; color:#17345c; transform:none;
   }
   body:has(.home-desktop) #nav .ic { width:15px; height:15px; }
   body:has(.home-desktop) .head-actions { display:flex; align-items:center; gap:8px; margin-left:0; }
-  body:has(.home-desktop) .head-actions .bell { color:#f2d36e; }
+  body:has(.home-desktop) .head-actions .bell { color:#d6ad45; }
   body:has(.home-desktop) .head-actions .btn {
     padding:7px 10px; background:transparent; color:#f8f4e8;
     border:1px solid rgba(248,244,232,.4); border-radius:5px;
@@ -63,7 +63,7 @@
     border-radius:50%; background:rgba(255,255,255,.09);
   }
   body:has(.home-desktop) .desktop-date {
-    display:block; margin-bottom:5px; color:#e7cf82;
+    display:block; margin-bottom:5px; color:#d6ad45;
     font:.65rem var(--f-type); text-transform:uppercase;
   }
   body:has(.home-desktop) .desktop-hero .cut {
@@ -87,7 +87,7 @@
     border-radius:6px; box-shadow:none; font:.72rem var(--f-title);
     text-transform:uppercase; letter-spacing:.02em;
   }
-  body:has(.home-desktop) .desktop-gold-btn { background:#f2d36e; color:#17345c; border:1px solid #e4c45c; }
+  body:has(.home-desktop) .desktop-gold-btn { background:#d6ad45; color:#17345c; border:1px solid #bd9132; }
   body:has(.home-desktop) .desktop-outline-btn { background:transparent; color:#f8f4e8; border:1px solid #d5dce7; }
   body:has(.home-desktop) .desktop-hero-mark {
     position:absolute; right:22px; bottom:14px; z-index:1;
@@ -135,12 +135,12 @@
     background:#17345c; border-color:#c5a94f; color:#f8f4e8;
   }
   body:has(.home-desktop) .desktop-shabbat .desktop-eyebrow {
-    display:block; margin-bottom:4px; color:#e9cf79;
+    display:block; margin-bottom:4px; color:#d6ad45;
     font:.65rem var(--f-type); text-transform:uppercase;
   }
   body:has(.home-desktop) .desktop-shabbat #js-shabbat-desktop { font:.78rem var(--f-serif); }
-  body:has(.home-desktop) .desktop-shabbat #js-shabbat-desktop a { color:#f2d36e; }
-  body:has(.home-desktop) .desktop-shabbat>a { display:inline-block; margin-top:6px; color:#f2d36e; }
+  body:has(.home-desktop) .desktop-shabbat #js-shabbat-desktop a { color:#d6ad45; }
+  body:has(.home-desktop) .desktop-shabbat>a { display:inline-block; margin-top:6px; color:#d6ad45; }
   body:has(.home-desktop) .desktop-events { border:1px dashed #9d9a8d; background:#faf7ed; }
   body:has(.home-desktop) .desktop-events>p { margin:5px 0 8px; color:#77736a; font:.7rem var(--f-body); }
   body:has(.home-desktop) .desktop-events .events { margin:6px 0; }
@@ -484,3 +484,34 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
     animation:none!important;
   }
 }
+
+
+/* DEJJ — contraste doré et tailles lisibles sur ordinateur */
+@media(min-width:860px){
+ body:has(.home-desktop) #nav a{font-size:.88rem!important;padding:8px 10px!important;}
+ body:has(.home-desktop) .desktop-date{font-size:.78rem!important;}
+ body:has(.home-desktop) .desktop-hero .cut{font-size:clamp(2.8rem,5.4vw,4.25rem)!important;}
+ body:has(.home-desktop) .desktop-hero p{font-size:1.05rem!important;}
+ body:has(.home-desktop) .desktop-hero-actions{font-size:.88rem!important;}
+ body:has(.home-desktop) .desktop-hero-actions .btn{font-size:.86rem!important;}
+ body:has(.home-desktop) .desktop-panel h2,body:has(.home-desktop) .desktop-news h2{font-size:1.12rem!important;}
+ body:has(.home-desktop) .desktop-saga p{font-size:.88rem!important;}
+ body:has(.home-desktop) .desktop-events .event h3{font-size:.92rem!important;}
+ body:has(.home-desktop) .desktop-events .event .meta{font-size:.76rem!important;}
+ body:has(.home-desktop) .desktop-history-cards h3{font-size:.88rem!important;}
+ body:has(.home-desktop) .desktop-history-cards p{font-size:.78rem!important;}
+}
+
+/* Logos DEJJ superposés dans la grande bannière */
+@media(min-width:860px){
+ body:has(.home-desktop) .desktop-hero{padding-right:245px!important;}
+ body:has(.home-desktop) .desktop-hero-mark{right:28px!important;bottom:15px!important;gap:12px!important;}
+ body:has(.home-desktop) .desktop-hero-logo-stack{position:relative;width:116px;height:92px;flex:none;}
+ body:has(.home-desktop) .desktop-hero-logo-stack img{position:absolute;width:58px!important;height:68px!important;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))!important;}
+ body:has(.home-desktop) .desktop-hero-logo-stack img:nth-child(1){left:0;top:15px;transform:rotate(-17deg);}
+ body:has(.home-desktop) .desktop-hero-logo-stack img:nth-child(2){left:24px;top:2px;transform:rotate(-8deg);}
+ body:has(.home-desktop) .desktop-hero-logo-stack img:nth-child(3){left:47px;top:13px;transform:rotate(8deg);}
+ body:has(.home-desktop) .desktop-hero-logo-stack img:nth-child(4){left:65px;top:0;transform:rotate(17deg);}
+ body:has(.home-desktop) .desktop-hero-logo-stack img:nth-child(5){left:42px;top:27px;transform:rotate(2deg);}
+}
+@media(max-width:1050px){body:has(.home-desktop) .desktop-hero-mark{display:none!important;}}
