@@ -465,3 +465,22 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
     transform:none!important;
   }
 }
+
+
+@media (min-width:860px) {
+  #view .home-desktop .desktop-history-cards article.history-france p.history-card-heading {
+    display:block!important;
+    margin:0 0 4px!important;
+    padding:0!important;
+    color:#17345c!important;
+    font:.72rem var(--f-title)!important;
+    line-height:1.25!important;
+    text-transform:uppercase!important;
+    background:transparent!important;
+    border:0!important;
+    box-shadow:none!important;
+    position:static!important;
+    transform:none!important;
+    animation:none!important;
+  }
+}
