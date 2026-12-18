@@ -270,3 +270,27 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
     transition-duration:.01ms!important;
   }
 }
+
+
+/* Alignement avec la direction plus éditoriale : aplats nets, pas de pastilles ni d'effets */
+@media (min-width:860px) {
+  body:has(.home-desktop) { background:#f4f6f8!important; }
+  body:has(.home-desktop) .desktop-panel,
+  body:has(.home-desktop) .desktop-history-cards article,
+  body:has(.home-desktop) .desktop-news>div,
+  body:has(.home-desktop) .desktop-events .event {
+    background:#fff!important;
+    border-radius:3px!important;
+    box-shadow:none!important;
+  }
+  body:has(.home-desktop) .desktop-shabbat {
+    background:#17345c!important;
+    border:0!important;
+    border-radius:3px!important;
+  }
+  body:has(.home-desktop) .desktop-events { border-style:solid!important; }
+  body:has(.home-desktop) .desktop-tag { border-radius:2px!important; }
+  body:has(.home-desktop) .desktop-history-cards { grid-template-columns:repeat(2,minmax(0,1fr))!important; }
+  body:has(.home-desktop) .desktop-hero::after { display:none!important; }
+  body:has(.home-desktop) .desktop-hero-mark img { filter:none!important; }
+}
