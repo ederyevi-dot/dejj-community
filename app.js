@@ -70,6 +70,22 @@ function toast(msg) {
   t.textContent = msg; t.classList.add('show');
   clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 3600);
 }
+
+// Micro-interaction ponctuelle : le pied de page rebondit une seule fois à son arrivée à l'écran.
+function initFooterArrival() {
+  const footer = $('.foot');
+  if (!footer || !('IntersectionObserver' in window)) return;
+  let played = false;
+  const observer = new IntersectionObserver((entries) => {
+    if (played || !entries.some((entry) => entry.isIntersecting)) return;
+    played = true;
+    footer.classList.add('is-reached');
+    setTimeout(() => footer.classList.remove('is-reached'), 300);
+    observer.disconnect();
+  }, { threshold: 0.35 });
+  observer.observe(footer);
+}
+initFooterArrival();
 const go = (h) => { location.hash = h; };
 
 /* ============================== Constantes ============================== */
