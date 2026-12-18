@@ -1773,3 +1773,25 @@ button:hover, .btn:hover, .event:hover, .mobile-card-tile:hover { transform:none
 @media(max-width:600px) {
   .pk.dejj-packet { width:clamp(150px,54vw,205px)!important; min-height:310px; }
 }
+
+
+/* Conserver les pièces de déchirure : elles apparaissent uniquement pendant l'ouverture */
+.pk.dejj-packet .pk-tear-strip {
+  display:block!important;
+  opacity:0;
+  top:8.5%!important;
+  left:5%!important; right:5%!important;
+  height:3.5%!important;
+  border:1px solid #b88d39!important;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 1px,rgba(90,60,15,.2) 1px 3px),linear-gradient(180deg,#f6df91,#c89d42 60%,#9f762c)!important;
+}
+.pk.dejj-packet .pk-flap {
+  display:block!important;
+  top:8.5%!important;
+  height:11%!important;
+  border:1px solid #c39a48!important;
+  background:linear-gradient(180deg,#f6df91 0%,#d7ad4d 50%,#a87b2c 100%)!important;
+}
+.pk.dejj-packet .pk-flap-left,
+.pk.dejj-packet .pk-flap-right { opacity:0; }
+.pk.dejj-packet .pk-light { display:block!important; }
