@@ -1371,3 +1371,100 @@ button:hover, .btn:hover, .event:hover, .mobile-card-tile:hover { transform:none
 @media(max-width:600px) {
   #view .mobile-home-section { background:#fff!important; }
 }
+
+
+/* Booster DEJJ — palette de la maquette fournie, sans néons ni pluie d'étincelles */
+:root {
+  --booster-navy:#17345c;
+  --booster-navy-dark:#091a31;
+  --booster-gold:#f2d36e;
+  --booster-orange:#c96a36;
+  --booster-paper:#f4f6f8;
+}
+.pack-preview .pk-body {
+  border:2px solid var(--booster-gold)!important;
+  background:linear-gradient(155deg,#254a76 0%,var(--booster-navy) 52%,var(--booster-navy-dark) 100%)!important;
+  box-shadow:inset 4px 0 9px rgba(255,255,255,.13),inset -7px 0 12px rgba(0,0,0,.28),0 12px 26px rgba(9,26,49,.24)!important;
+}
+.pack-preview .pk-seal,
+.pack-preview .pk-flap {
+  background:linear-gradient(135deg,#f6df9a 0%,var(--booster-gold) 55%,#c99c39 100%)!important;
+  border-color:#f8e7b6!important;
+}
+.pack-preview .pk-side {
+  background:linear-gradient(90deg,#0b203c,#d5ad53 42%,#17345c)!important;
+}
+.pack-preview .pk-art { color:#f8f4e8!important; }
+.pack-preview .pk-stars { color:var(--booster-gold)!important; text-shadow:none!important; }
+.pack-preview .pk-emblem {
+  border-color:var(--booster-gold)!important;
+  background:radial-gradient(circle at 32% 25%,#fff5cf,var(--booster-gold) 70%,#9a742c)!important;
+  box-shadow:inset 0 0 0 4px rgba(255,255,255,.14)!important;
+}
+.pack-preview .pk-art small,
+.pack-preview .pk-count { color:var(--booster-gold)!important; }
+.pack-preview .pk-count {
+  background:rgba(9,26,49,.88)!important;
+  border-color:rgba(242,211,110,.75)!important;
+  border-radius:4px!important;
+}
+.pack-preview .pk-holo { display:none!important; }
+.pack-preview .pk-sheen {
+  background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.18) 48%,transparent 64%)!important;
+  opacity:.65!important;
+}
+.pack-preview .pk.charge { animation:charge 1s ease-in forwards!important; }
+.pack-preview .pk.tear .pk-seal-top,
+.pack-preview .pk.tear .pk-flap-left,
+.pack-preview .pk.tear .pk-flap-right { animation-duration:.65s!important; }
+.stage {
+  background:var(--booster-navy-dark)!important;
+  color:#f8f4e8!important;
+}
+.stage .st-bg {
+  background:radial-gradient(ellipse at 50% 42%,#24466e 0%,#17345c 46%,#091a31 100%)!important;
+}
+.stage .st-bg::after { display:none!important; }
+.stage .rays, .stage .fx-layer, .stage .ring, .stage .spark,
+.stage .flash { display:none!important; }
+.stage #tear, .stage .btn:not(.ghost) {
+  border:1px solid #f8e7b6!important;
+  border-radius:5px!important;
+  background:var(--booster-gold)!important;
+  color:var(--booster-navy-dark)!important;
+  box-shadow:0 3px 0 rgba(0,0,0,.22)!important;
+  letter-spacing:.025em!important;
+}
+.stage .btn.ghost {
+  border:1px solid rgba(248,244,232,.55)!important;
+  border-radius:5px!important;
+  color:#f8f4e8!important;
+  background:transparent!important;
+}
+.stage .x {
+  border:1px solid rgba(248,244,232,.35)!important;
+  border-radius:4px!important;
+  background:var(--booster-navy)!important;
+  color:#f8f4e8!important;
+}
+.stage .fl-back {
+  background:linear-gradient(145deg,#244a78 0%,#17345c 52%,#091a31 100%)!important;
+  border:2px solid var(--booster-gold)!important;
+  box-shadow:0 12px 24px rgba(0,0,0,.35)!important;
+}
+.stage .fl-back::after { content:none!important; }
+.stage .flip.hint-rare .fl-back,
+.stage .flip.hint-epique .fl-back,
+.stage .flip.hint-legendaire .fl-back { filter:none!important; animation:none!important; }
+.stage .dots i { background:rgba(248,244,232,.22)!important; box-shadow:none!important; }
+.stage .dots i.cur,
+.stage .dots i.done { background:var(--booster-gold)!important; box-shadow:none!important; }
+.stage .rv-badge:not(.dup) { background:var(--booster-gold)!important; color:var(--booster-navy-dark)!important; }
+.stage .rv-badge.dup { background:var(--booster-orange)!important; color:#fff!important; }
+.stage .type { color:#f8f4e8!important; }
+.stage .banner { color:#f8f4e8!important; }
+@media(prefers-reduced-motion:reduce) {
+  .pack-preview .pk, .pack-preview .pk-sheen { animation:none!important; }
+  .pack-preview .pk, .pack-preview .pk-body, .pack-preview .pk-seal,
+  .pack-preview .pk-flap { transition:none!important; }
+}
