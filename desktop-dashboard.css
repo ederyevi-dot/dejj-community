@@ -377,3 +377,34 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
     background:none!important; border:0!important; box-shadow:none!important; outline:0!important;
   }
 }
+
+
+/* Title plain text instead of h3 to prevent any inherited marker/pseudo decoration */
+@media (min-width:860px) {
+  body:has(.home-desktop) .desktop-history-cards article.history-france .history-card-title {
+    display:block!important;
+    position:static!important;
+    float:none!important;
+    width:auto!important;
+    height:auto!important;
+    min-width:0!important;
+    min-height:0!important;
+    margin:0 0 4px!important;
+    padding:0!important;
+    color:#17345c!important;
+    background:transparent!important;
+    background-image:none!important;
+    border:0!important;
+    outline:0!important;
+    box-shadow:none!important;
+    text-indent:0!important;
+    text-transform:uppercase!important;
+    font:.72rem var(--f-title)!important;
+    line-height:1.2!important;
+  }
+  body:has(.home-desktop) .desktop-history-cards article.history-france .history-card-title::before,
+  body:has(.home-desktop) .desktop-history-cards article.history-france .history-card-title::after {
+    content:none!important;
+    display:none!important;
+  }
+}
