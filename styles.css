@@ -1795,3 +1795,41 @@ button:hover, .btn:hover, .event:hover, .mobile-card-tile:hover { transform:none
 .pk.dejj-packet .pk-flap-left,
 .pk.dejj-packet .pk-flap-right { opacity:0; }
 .pk.dejj-packet .pk-light { display:block!important; }
+
+
+/* DEJJ hotfix: remove the moving black marker in the 1962 history card */
+#view .desktop-history-cards .history-france .history-card-heading,
+#view .desktop-history-cards .history-france .history-card-heading::before,
+#view .desktop-history-cards .history-france .history-card-heading::after {
+  animation:none!important;
+  transition:none!important;
+  transform:none!important;
+  filter:none!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+  background:none!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  outline:0!important;
+}
+#view .desktop-history-cards .history-france .history-card-heading::before,
+#view .desktop-history-cards .history-france .history-card-heading::after {
+  content:none!important;
+  display:none!important;
+  width:0!important;
+  height:0!important;
+  opacity:0!important;
+  visibility:hidden!important;
+}
+#view .desktop-history-cards .history-france .history-card-heading {
+  display:block!important;
+  position:static!important;
+  inset:auto!important;
+  width:auto!important;
+  height:auto!important;
+  min-width:0!important;
+  min-height:0!important;
+  padding:0!important;
+  margin:0 0 4px!important;
+}
