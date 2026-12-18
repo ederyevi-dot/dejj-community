@@ -783,10 +783,15 @@ async function openBooster() {
       cardIds.forEach((id, index) => {
         const n = tally.get(id);
         const current = cardSnaps[index].exists() ? cardSnaps[index].data() : null;
-        tx.set(cardRefs[index], {
-          cardId: id, count: (Number(current?.count) || 0) + n,
-          firstAt: current?.firstAt || serverTimestamp(), lastAt: serverTimestamp()
-        });
+        const update = { count: (Number(current?.count) || 0) + n, lastAt: serverTimestamp() };
+        if (!current) {
+          update.cardId = id;
+          update.firstAt = serverTimestamp();
+        } else {
+          if (current.cardId !== undefined) update.cardId = current.cardId;
+          if (current.firstAt !== undefined) update.firstAt = current.firstAt;
+        }
+        tx.set(cardRefs[index], update);
       });
     });
   } catch (e) {
@@ -1717,11 +1722,13 @@ async function setRsvp(eventId, answer) {
         tx.delete(ref);
         tx.delete(nameRef);
         tx.delete(mineRef);
-        tx.set(statRef, {
-          yes: increment(prev === 'yes' ? -1 : 0),
-          wait: increment(prev === 'wait' ? -1 : 0),
-          no: increment(0)
-        }, { merge: true });
+        if (statsSnap.exists()) {
+          tx.set(statRef, {
+            yes: increment(prev === 'yes' ? -1 : 0),
+            wait: increment(prev === 'wait' ? -1 : 0),
+            no: increment(0)
+          }, { merge: true });
+        }
         result = prev === 'yes' ? 'cancelled-yes' : 'cancelled-wait';
         return;
       }
@@ -1735,10 +1742,15 @@ async function setRsvp(eventId, answer) {
       tx.set(ref, { eventId, uid, answer: next, createdAt: serverTimestamp() });
       tx.set(nameRef, { name: profile.name || '', delegation: profile.delegation || '', answer: next, createdAt: serverTimestamp() });
       tx.set(mineRef, { eventId, answer: next, createdAt: serverTimestamp() });
-      tx.set(statRef, {
-        yes: increment((next === 'yes' ? 1 : 0) - (prev === 'yes' ? 1 : 0)),
-        no: increment((next === 'no' ? 1 : 0) - (prev === 'no' ? 1 : 0)),
-        wait: increment((next === 'wait' ? 1 : 0) - (prev === 'wait' ? 1 : 0))
+      const deltas = {
+        yes: (next === 'yes' ? 1 : 0) - (prev === 'yes' ? 1 : 0),
+        no: (next === 'no' ? 1 : 0) - (prev === 'no' ? 1 : 0),
+        wait: (next === 'wait' ? 1 : 0) - (prev === 'wait' ? 1 : 0)
+      };
+      tx.set(statRef, statsSnap.exists() ? {
+        yes: increment(deltas.yes), no: increment(deltas.no), wait: increment(deltas.wait)
+      } : {
+        yes: next === 'yes' ? 1 : 0, no: next === 'no' ? 1 : 0, wait: next === 'wait' ? 1 : 0
       }, { merge: true });
       result = next;
     });
