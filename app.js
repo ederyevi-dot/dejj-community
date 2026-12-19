@@ -605,22 +605,20 @@ function pageHome() {
       <a href="#/compte"><span class="mobile-shortcut-icon">${icon('user')}</span><strong>Mon espace</strong><small>${S.user ? 'Mon profil' : 'Connexion'}</small></a>
     </nav>
 
-    <section class="mobile-home-section">
+    ${evs.length ? `<section class="mobile-home-section">
       <div class="mobile-section-head"><h2>Événements à la une</h2><a href="#/agenda">Voir l’agenda</a></div>
-      ${featured ? `
-        <button class="mobile-featured-event" data-act="event" data-id="${esc(featured.id)}">
-          ${featured.image ? `<img class="mobile-featured-image" src="${esc(featured.image)}" alt="" loading="lazy">` : `<div class="mobile-featured-image mobile-event-placeholder">${icon('calendar')}</div>`}
-          <span class="mobile-featured-copy">
-            <strong>${esc(featured.title)}</strong>
-            <small>${esc(featuredDate.toLocaleDateString('fr-FR',{day:'numeric',month:'long'}))}${featured.place ? ' · '+esc(featured.place) : ''}</small>
-            <span class="mobile-event-status">${featured.registrationOpen === false ? 'Inscriptions fermées' : featured.registrationUrl || S.user ? 'Inscriptions ouvertes' : 'Connecte-toi pour t’inscrire'}</span>
-            ${featuredPct !== null ? `<span class="mobile-progress"><i style="width:${featuredPct}%"></i></span><small>${featuredPct}% des places réservées</small>` : ''}
-            <span class="mobile-event-cta">Découvrir l’événement</span>
-          </span>
-        </button>
-      ` : '<div class="mobile-empty">Aucun événement à la une pour le moment.</div>'}
+      <button class="mobile-featured-event" data-act="event" data-id="${esc(featured.id)}">
+        ${featured.image ? `<img class="mobile-featured-image" src="${esc(featured.image)}" alt="" loading="lazy">` : `<div class="mobile-featured-image mobile-event-placeholder">${icon('calendar')}</div>`}
+        <span class="mobile-featured-copy">
+          <strong>${esc(featured.title)}</strong>
+          <small>${esc(featuredDate.toLocaleDateString('fr-FR',{day:'numeric',month:'long'}))}${featured.place ? ' · '+esc(featured.place) : ''}</small>
+          <span class="mobile-event-status">${featured.registrationOpen === false ? 'Inscriptions fermées' : featured.registrationUrl || S.user ? 'Inscriptions ouvertes' : 'Connecte-toi pour t’inscrire'}</span>
+          ${featuredPct !== null ? `<span class="mobile-progress"><i style="width:${featuredPct}%"></i></span><small>${featuredPct}% des places réservées</small>` : ''}
+          <span class="mobile-event-cta">Découvrir l’événement</span>
+        </span>
+      </button>
       ${evs.slice(1,3).map((ev) => `<button class="mobile-event-row" data-act="event" data-id="${esc(ev.id)}"><span>${icon('calendar')}</span><span><strong>${esc(ev.title)}</strong><small>${esc(fmtDay(toDate(ev.date)))} · ${esc(ev.place || 'Lieu à préciser')}</small></span><b></b></button>`).join('')}
-    </section>
+    </section>` : ''}
 
     <section class="mobile-home-section mobile-collection-section">
       <div class="mobile-section-head"><h2>Mon album & cartes</h2><a href="#/album">Ouvrir l’album</a></div>
@@ -630,10 +628,26 @@ function pageHome() {
       </div>
     </section>
 
-    <section class="mobile-home-section">
-      <div class="mobile-section-head"><h2>Actualités & notifications</h2><button data-act="notifs">Notifications</button></div>
-      ${news.length ? news.map((n) => `<article class="mobile-news-item"><span class="mobile-news-dot"></span><div><strong>${esc(n.title)}</strong><p>${esc(n.body)}</p></div></article>`).join('') : an ? `<article class="mobile-news-item"><span class="mobile-news-dot"></span><div><strong>${esc(an.title)}</strong><p>${esc(an.body || an.summary || '')}</p></div></article>` : '<div class="mobile-empty">Les nouvelles de la communauté apparaîtront ici.</div>'}
+    <section class="mobile-home-section mobile-history-section">
+      <div class="mobile-section-head"><h2>L’histoire du DEJJ</h2><a href="#/saga">Toute l’histoire</a></div>
+      <ul class="dejj-history-points">
+        <li><b>1949 · Fondation au Maroc</b><span>Naissance du DEJJ et premières activités éducatives.</span></li>
+        <li><b>1962 · L’arrivée en France</b><span>Accueil des familles juives d’Afrique du Nord à Marseille, Lyon et Paris.</span></li>
+        <li><b>ALEH DEJJ · Un réseau pour la vie</b><span>Transmission entre générations et engagement des anciens.</span></li>
+      </ul>
     </section>
+
+    ${an ? `<section class="mobile-home-section mobile-saga-card">
+      <div class="mobile-section-head"><h2>Anecdote du jour</h2><span class="mobile-saga-label">DEJJ La Saga</span></div>
+      ${an.year ? `<p class="mobile-saga-year">${esc(an.year)}</p>` : ''}
+      <h3>${esc(an.title || 'Une anecdote de la Saga')}</h3>
+      <p>${esc(an.body || an.summary || '')}</p>
+      <a class="mobile-saga-link" href="${esc(an.url || '#/saga')}" ${an.url ? 'target="_blank" rel="noopener noreferrer"' : ''}>Lire dans DEJJ La Saga</a>
+    </section>` : ''}
+    ${news.length ? `<section class="mobile-home-section">
+      <div class="mobile-section-head"><h2>Actualités</h2><button data-act="notifs">Notifications</button></div>
+      ${news.map((n) => `<article class="mobile-news-item"><span class="mobile-news-dot"></span><div><strong>${esc(n.title)}</strong><p>${esc(n.body)}</p></div></article>`).join('')}
+    </section>` : ''}
   </div>
 
   <div class="home-desktop">
@@ -652,14 +666,14 @@ function pageHome() {
     <div class="desktop-feature-grid">
       <section class="desktop-panel desktop-saga">
         <div class="desktop-panel-heading">
-          <h2>Anecdote du jour · La Saga</h2>
+          <h2>Anecdote du jour</h2>
           ${an?.region ? `<span class="desktop-tag">${esc(an.region)}</span>` : ''}
         </div>
         ${an ? `
           <h3>${esc(an.year || '')} · ${esc(an.title)}</h3>
           ${an.image || an.photo || an.imageUrl ? `<img class="desktop-saga-image" src="${esc(an.image || an.photo || an.imageUrl)}" alt="" loading="lazy">` : ''}
           <p>${esc(an.body || an.summary || '')}</p>
-          ${an.url ? `<a class="desktop-text-link" href="${esc(an.url)}" target="_blank" rel="noopener noreferrer">Lire le témoignage dans les archives de La Saga</a>` : ''}
+          ${an.url ? `<a class="desktop-text-link" href="${esc(an.url)}" target="_blank" rel="noopener noreferrer">Lire dans DEJJ La Saga</a>` : `<a class="desktop-text-link" href="#/saga">Découvrir DEJJ La Saga</a>`}
           ${an.category ? `<span class="desktop-tag desktop-saga-tag">${esc(an.category)} · Archives DEJJ</span>` : ''}
         ` : '<p class="muted">Une anecdote de la Saga sera publiée ici chaque jour.</p>'}
       </section>
@@ -670,11 +684,11 @@ function pageHome() {
           <div id="js-shabbat-desktop" data-mini="1">Chargement des horaires…</div>
           <a href="#/chabbat">Horaires et paracha</a>
         </section>
-        <section class="desktop-panel desktop-events">
+${evs.length ? `<section class="desktop-panel desktop-events">
           <h2>Prochains événements</h2>
-          ${evs.length ? `<div class="events">${evs.slice(0,2).map(eventRow).join('')}</div>` : '<p>Aucun événement programmé pour le moment.</p>'}
+          <div class="events">${evs.slice(0,2).map(eventRow).join('')}</div>
           <a class="desktop-agenda-link" href="#/agenda">▣ Consulter l’agenda complet</a>
-        </section>
+        </section>` : ''}
       </div>
     </div>
 
@@ -682,11 +696,11 @@ function pageHome() {
       <div class="desktop-history-heading">
         <h2>Mémoire · Depuis 1949 — L’histoire du DEJJ</h2>
       </div>
-      <div class="desktop-history-cards">
-        <article><h3>1949 · Fondation au Maroc</h3><p>Création du Département Éducatif de la Jeunesse Juive (DEJJ) au Maroc. Éducation informelle, formation des cadres et premiers camps d’été pour la jeunesse.</p></article>
-        <article class="history-france"><p class="dejj-history-title-clean">1962 · L’arrivée en France</p><p>Accueil et encadrement des familles juives d’Afrique du Nord à Marseille, Lyon et Paris. Rikki Serfaty, figures historiques et essor des activités éducatives.</p></article>
-        <article><h3>ALEH DEJJ — Un réseau pour la vie</h3><p>Transmission intergénérationnelle, archives vivantes, réunions des anciens et engagement continu au service des jeunes générations.</p></article>
-      </div>
+      <ul class="dejj-history-points">
+        <li><b>1949 · Fondation au Maroc</b><span>Création du Département Éducatif de la Jeunesse Juive, avec des activités éducatives, la formation des cadres et les premiers camps d’été.</span></li>
+        <li><b>1962 · L’arrivée en France</b><span>Accueil et accompagnement des familles juives d’Afrique du Nord, notamment à Marseille, Lyon et Paris.</span></li>
+        <li><b>ALEH DEJJ · Un réseau pour la vie</b><span>Transmission entre générations, mémoire du mouvement et engagement continu des anciens.</span></li>
+      </ul>
       <a class="desktop-text-link" href="#/saga">Découvrir toute l’histoire et les archives</a>
     </section>
 
