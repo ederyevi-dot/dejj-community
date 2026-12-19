@@ -2096,3 +2096,29 @@ button,input,select,textarea{font-size:1.05rem;}
 
 /* Ne pas afficher la boîte de notification quand elle ne contient aucun texte. */
 #toast:empty { display:none!important; }
+
+/* Fiche d’activité DEJJ fournie par l’équipe */
+.activity-sheet{position:relative;width:min(100%,840px);aspect-ratio:595/842;margin:0 auto;overflow:hidden;container-type:inline-size;background:#fff}
+.activity-sheet-art{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
+.activity-sheet-slot{position:absolute;display:block;min-width:0;margin:0;padding:0}
+.activity-sheet-label{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.activity-sheet-slot input,.activity-sheet-slot textarea{position:absolute;inset:0;display:block;width:100%;height:100%;min-width:0;margin:0;padding:0 .2cqw;border:1px solid transparent;border-radius:.8cqw;outline:none;background:transparent;color:#102b58;font:600 clamp(10px,1.25cqw,14px)/1.25 Arial,sans-serif;box-shadow:none;resize:none;overflow:auto;scrollbar-width:none}
+.activity-sheet-slot textarea::-webkit-scrollbar{display:none}
+.activity-sheet-slot input:focus,.activity-sheet-slot textarea:focus{border-color:rgba(31,71,131,.58);background:rgba(255,255,255,.84);box-shadow:0 0 0 2px rgba(31,71,131,.12)}
+.slot-objectives textarea,.slot-theme textarea,.slot-place textarea{font-size:clamp(10px,1.15cqw,13px);line-height:1.28}
+.slot-materials textarea{font-size:clamp(10px,1.08cqw,12px);line-height:3.35cqw}
+.slot-steps textarea{font-size:clamp(10px,1.08cqw,12px);line-height:6.2cqw}
+.slot-roles textarea{font-size:clamp(10px,1.08cqw,12px);line-height:3.35cqw}
+.slot-safety textarea,.slot-assessment textarea{font-size:clamp(10px,1.08cqw,12px);line-height:3.35cqw}
+@media(max-width:640px){
+  .activity-sheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;aspect-ratio:auto;width:100%;overflow:visible}
+  .activity-sheet-art{display:none}
+  .activity-sheet-slot{position:static!important;left:auto!important;top:auto!important;width:auto!important;height:auto!important;display:flex;flex-direction:column;gap:.3rem}
+  .activity-sheet-label{position:static!important;width:auto!important;height:auto!important;padding:0!important;margin:0!important;overflow:visible!important;clip:auto!important;white-space:normal!important;border:0!important;font-size:.82rem!important;line-height:1.35!important;font-weight:700;color:var(--ink)}
+  .activity-sheet-slot input,.activity-sheet-slot textarea{position:static;width:100%;height:auto;min-height:46px;padding:.65rem .75rem;border:1px solid var(--line);border-radius:10px;background:#fff;font:400 16px/1.4 var(--f-body,Arial),sans-serif;color:var(--ink);box-shadow:none}
+  .activity-sheet-slot textarea{min-height:6.5rem;resize:vertical}
+  .slot-title,.slot-objectives,.slot-materials,.slot-steps,.slot-roles,.slot-safety,.slot-assessment{grid-column:1/-1}
+  .slot-materials textarea{min-height:13rem;line-height:1.4}
+  .slot-steps textarea{min-height:10rem;line-height:1.4}
+  .slot-roles textarea{min-height:6rem}
+}
