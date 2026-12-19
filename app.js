@@ -1221,7 +1221,7 @@ function pageAnimateurs() {
           ${activityPrepField('assessment','Évaluation / critères de réussite','textarea',3)}
         </div>
         <div class="form-actions prep-actions">
-          <button class="btn" type="button" data-act="save-activity">Télécharger la fiche remplie</button>
+          <button class="btn" type="button" data-act="save-activity">Télécharger la fiche remplie en PDF</button>
           <button class="btn alt" type="button" data-act="print-activity">Imprimer la fiche</button>
           <button class="btn ghost" type="button" data-act="clear-activity">Effacer la fiche</button>
           <span class="prep-saved" id="prep-saved" role="status" aria-live="polite">Enregistrement automatique sur cet appareil</span>
@@ -2132,31 +2132,73 @@ document.addEventListener('click', async (e) => {
       const form = $('#activity-prep-form');
       if (!form) break;
       const data = Object.fromEntries([...form.querySelectorAll('[data-prep-field]')].map(el => [el.name, el.value]));
-      const safe = value => String(value || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-      let localSaved = false;
-      try { localStorage.setItem('dejj-activity-prep', JSON.stringify(data)); localSaved = true; } catch {}
-      const rows = Object.keys(ACTIVITY_SHEET_LAYOUT).map(key => {
-        const p = ACTIVITY_SHEET_LAYOUT[key];
-        const value = safe(data[key]).replace(/\r?\n/g, '<br>');
-        return '<div class="sheet-field field-' + key + '" style="left:' + p.left + ';top:' + p.top + ';width:' + p.width + ';height:' + p.height + ';">' + value + '</div>';
-      }).join('');
-      const exportHtml = '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fiche d’activité DEJJ</title><style>@page{size:A4 portrait;margin:0}*{box-sizing:border-box}html,body{margin:0;width:210mm;height:297mm;background:#fff}.sheet{position:relative;width:210mm;height:297mm;overflow:hidden}.sheet img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}.sheet-field{position:absolute;overflow:hidden;overflow-wrap:anywhere;white-space:normal;color:#102b58;font:600 8pt/1.2 Arial,sans-serif;padding:0 .5mm}.field-title,.field-age,.field-duration{font-size:9pt;white-space:nowrap}.field-objectives,.field-theme,.field-place{font-weight:500;line-height:1.25}.field-materials{font-size:7.4pt;line-height:6.6mm}.field-steps{font-size:7.4pt;line-height:12.1mm}.field-roles{font-size:7.7pt;line-height:7.1mm}.field-safety,.field-assessment{font-size:7.2pt;line-height:7.1mm}@media screen{body{width:210mm;margin:12px auto;box-shadow:0 2px 18px #888}}@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><main class="sheet"><img src="' + safe(new URL('/fiche-activite-dejj.jpg', location.origin).href) + '" alt="">' + rows + '</main></body></html>';
-      const blob = new Blob([exportHtml], { type: 'text/html;charset=utf-8' });
-      const link = document.createElement('a');
-      const slug = String(data.title || 'fiche-activite').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'fiche-activite';
-      link.href = URL.createObjectURL(blob);
-      link.download = slug + '-dejj.html';
-      link.hidden = true;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(link.href), 30000);
       const status = $('#prep-saved');
-      if (status) {
-        status.textContent = localSaved ? 'Copie téléchargée · brouillon conservé sur cet appareil ✓' : 'Copie téléchargée · stockage local indisponible';
-        status.classList.toggle('is-saved', localSaved);
+      try { localStorage.setItem('dejj-activity-prep', JSON.stringify(data)); } catch {}
+      const button = t;
+      button.disabled = true;
+      if (status) { status.textContent = 'Création du PDF rempli…'; status.classList.remove('is-saved'); }
+      try {
+        if (!window.PDFLib) await new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';
+          script.onload = resolve;
+          script.onerror = () => reject(new Error('La bibliothèque PDF ne se charge pas.'));
+          document.head.appendChild(script);
+        });
+        const { PDFDocument, StandardFonts, rgb } = window.PDFLib;
+        const pdf = await PDFDocument.create();
+        const pageWidth = 595.28, pageHeight = 841.89;
+        const page = pdf.addPage([pageWidth, pageHeight]);
+        const imageResponse = await fetch('/fiche-activite-dejj.jpg');
+        if (!imageResponse.ok) throw new Error('La fiche DEJJ est introuvable.');
+        const jpg = await pdf.embedJpg(new Uint8Array(await imageResponse.arrayBuffer()));
+        page.drawImage(jpg, { x: 0, y: 0, width: pageWidth, height: pageHeight });
+        const font = await pdf.embedFont(StandardFonts.Helvetica);
+        const fieldSizes = { title: 9, age: 9, duration: 9, objectives: 8, theme: 8, place: 8, materials: 7.4, steps: 7.4, roles: 7.7, safety: 7.2, assessment: 7.2 };
+        for (const [key, box] of Object.entries(ACTIVITY_SHEET_LAYOUT)) {
+          const raw = String(data[key] || '').replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/…/g, '...');
+          if (!raw.trim()) continue;
+          const x = pageWidth * parseFloat(box.left) / 100;
+          const top = pageHeight * parseFloat(box.top) / 100;
+          const maxWidth = pageWidth * parseFloat(box.width) / 100;
+          const maxHeight = pageHeight * parseFloat(box.height) / 100;
+          const fontSize = fieldSizes[key] || 8;
+          const lineHeight = fontSize * 1.25;
+          const maxLines = Math.max(1, Math.floor(maxHeight / lineHeight));
+          const wrapped = [];
+          for (const paragraph of raw.split(/\r?\n/)) {
+            let line = '';
+            for (const word of paragraph.split(/\s+/)) {
+              const next = line ? line + ' ' + word : word;
+              if (font.widthOfTextAtSize(next, fontSize) <= maxWidth || !line) line = next;
+              else { wrapped.push(line); line = word; }
+            }
+            if (line) wrapped.push(line);
+          }
+          wrapped.slice(0, maxLines).forEach((line, index) => {
+            page.drawText(line, { x, y: pageHeight - top - fontSize - index * lineHeight, size: fontSize, font, color: rgb(0.06, 0.17, 0.35), maxWidth });
+          });
+        }
+        const bytes = await pdf.save();
+        const blob = new Blob([bytes], { type: 'application/pdf' });
+        const link = document.createElement('a');
+        const slug = String(data.title || 'fiche-activite').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'fiche-activite';
+        const objectUrl = URL.createObjectURL(blob);
+        link.href = objectUrl;
+        link.download = slug + '-dejj.pdf';
+        link.hidden = true;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(objectUrl), 30000);
+        if (status) { status.textContent = 'PDF rempli téléchargé · brouillon conservé sur cet appareil ✓'; status.classList.add('is-saved'); }
+        toast('Le PDF rempli avec la fiche DEJJ a été téléchargé.');
+      } catch (error) {
+        if (status) { status.textContent = 'Brouillon enregistré ici, mais le PDF n’a pas pu être créé'; status.classList.remove('is-saved'); }
+        toast(error?.message || 'Échec de la création du PDF. Réessaie avec une connexion internet.');
+      } finally {
+        button.disabled = false;
       }
-      toast('La fiche remplie a été téléchargée. Ouvre le fichier puis choisis Imprimer pour créer un PDF.');
       break;
     }
     case 'print-activity': {
