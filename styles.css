@@ -2368,3 +2368,19 @@ button,input,select,textarea{font-size:1.05rem;}
 
 /* Bleu visible autour des cases de saisie de la fiche animateur */
 .activity-sheet-slot input:focus,.activity-sheet-slot textarea:focus{border-color:#102b58!important;box-shadow:0 0 0 1px rgba(16,43,88,.18)!important;background:#fff!important}
+
+
+/* Force les contours bleus sur chaque zone de saisie, mobile et ordinateur */
+.activity-sheet-slot input,
+.activity-sheet-slot textarea{
+  border:2px solid #173b70!important;
+  border-radius:5px!important;
+  background:#fff!important;
+  box-shadow:none!important;
+  box-sizing:border-box!important;
+}
+.activity-sheet-slot input:focus,
+.activity-sheet-slot textarea:focus{
+  border-color:#102b58!important;
+  box-shadow:0 0 0 2px rgba(16,43,88,.16)!important;
+}
