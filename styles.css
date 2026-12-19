@@ -2143,3 +2143,31 @@ button,input,select,textarea{font-size:1.05rem;}
   .booster-rotation-stage { min-height: 300px; }
   .pk.dejj-packet { width: min(58vw, 210px) !important; }
 }
+
+/* Épaisseur réelle du sachet : 0,4 cm sur une largeur de 6,5 cm. */
+.pk.dejj-packet .pk-side {
+  display:block!important;
+  position:absolute!important;
+  top:10%!important;
+  bottom:9%!important;
+  width:6.15%!important;
+  z-index:4!important;
+  border:1px solid rgba(224,195,120,.72)!important;
+  background:
+    repeating-linear-gradient(180deg,rgba(255,255,255,.17) 0 2px,rgba(12,35,67,.08) 2px 5px),
+    linear-gradient(90deg,#06162e 0%,#d1ad61 28%,#f2dfaa 48%,#8d6a2e 74%,#0a1c37 100%)!important;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+}
+.pk.dejj-packet .pk-side-left {
+  left:2%!important;
+  right:auto!important;
+  transform-origin:right center!important;
+  transform:rotateY(90deg)!important;
+}
+.pk.dejj-packet .pk-side-right {
+  left:auto!important;
+  right:2%!important;
+  transform-origin:left center!important;
+  transform:rotateY(-90deg)!important;
+}
