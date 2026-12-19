@@ -251,6 +251,7 @@ function renderNav() {
     const mobileItems = [
       ['#/', 'Accueil', 'home'],
       ['#/agenda', 'Agenda', 'calendar'],
+      ['#/animateurs', 'Animateurs', 'user'],
       ['#/album', 'Cartes', 'album'],
       ['#/chabbat', 'Chabbat', 'candle'],
       ['#/compte', 'Profil', 'user']
