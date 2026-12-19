@@ -16,8 +16,8 @@ Les photographies ci-dessous sont des illustrations génériques provenant de Wi
 | La Valise oubliée | [Suitcase.jpg](https://commons.wikimedia.org/wiki/File:Suitcase.jpg) | William Wesen / Appraiser | Domaine public |
 | Le Tableau des équipes | [Scoreboard.jpg](https://commons.wikimedia.org/wiki/File:Scoreboard.jpg) | WikiManOne | CC BY-SA 3.0 |
 | La Lanterne | [Old lantern (31928330301).jpg](https://commons.wikimedia.org/wiki/File:Old_lantern_(31928330301).jpg) | Dmitriy Protsenko | CC BY-SA 2.0 |
-| Le Grand Jeu | [20190724-FS-Jamboree-GN-001 (48941851673).jpg](https://commons.wikimedia.org/wiki/File:20190724-FS-Jamboree-GN-001_(48941851673).jpg) | Gary Nebeker / US Forest Service | Licence indiquée sur Wikimedia Commons |
+| Le Grand Jeu | [Warren Wilson Challenge Ropes Course.JPG](https://commons.wikimedia.org/wiki/File:Warren_Wilson_Challenge_Ropes_Course.JPG) | Honinbou | CC0 1.0 (dédicace au domaine public) |
 | La Veillée | [Danse et Chants autour du Feu.jpg](https://commons.wikimedia.org/wiki/File:Danse_et_Chants_autour_du_Feu.jpg) | Sid Mbog | Licence indiquée sur Wikimedia Commons |
-| La Chaîne humaine | [Climat social - Climate Justice for Peace (23032236469).jpg](https://commons.wikimedia.org/wiki/File:Climat_social_-_Climate_Justice_for_Peace_(23032236469).jpg) | Jeanne Menjoulet | CC BY-SA (voir page Commons) |
+| La Chaîne humaine | [Teambuilding exercises (33714119923).jpg](https://commons.wikimedia.org/wiki/File:Teambuilding_exercises_(33714119923).jpg) | Bureau of Land Management - Utah | Domaine public marqué sur Commons (œuvre fédérale américaine) |
 
 Note : avant une diffusion publique à grande échelle, vérifier la licence détaillée et les obligations d’attribution sur chaque page de fichier.
