@@ -221,7 +221,7 @@ service cloud.firestore {
       let eventPath = /databases/$(database)/documents/events/$(eventId);
       let capacity = exists(eventPath) ? get(eventPath).data.get('capacity', 0) : 0;
       return exists(eventPath) && validStatsShape()
-        && (capacity <= 0 || request.resource.data.yes <= capacity)
+        && (capacity == null || capacity <= 0 || request.resource.data.yes <= capacity)
         && request.resource.data.yes == resource.data.get('yes', 0) + answerCount(next, 'yes') - answerCount(prev, 'yes')
         && request.resource.data.no == resource.data.get('no', 0) + answerCount(next, 'no') - answerCount(prev, 'no')
         && request.resource.data.wait == resource.data.get('wait', 0) + answerCount(next, 'wait') - answerCount(prev, 'wait');
