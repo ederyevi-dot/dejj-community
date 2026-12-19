@@ -1348,7 +1348,7 @@ function pageAccount() {
         </select>` : ''}
         <label class="f" for="a-mail">E-mail</label><input id="a-mail" name="email" type="email" required autocomplete="email">
         <label class="f" for="a-pw">Mot de passe</label><input id="a-pw" name="password" type="password" required minlength="6" autocomplete="${reg ? 'new-password' : 'current-password'}">
-        <p class="muted" style="font-size:.82rem">En créant un compte, tu acceptes que ton nom, ton e-mail et tes inscriptions soient enregistrés pour le fonctionnement de l’application. Ton e-mail est réservé aux administrateurs ; les animateurs et responsables voient uniquement ton nom et ta délégation.</p>
+        <p class="muted" style="font-size:.82rem">En créant un compte, tu acceptes l’enregistrement de ton nom, de ton e-mail, de ta délégation, de ton ancienneté et de tes projets de formation pour le fonctionnement de l’application. Ces réponses sont réservées aux administrateurs ; les animateurs et responsables voient ton nom et ta délégation.</p>
         <p class="err" id="auth-err" hidden></p>
         <div class="form-actions"><button class="btn" type="submit">${reg ? 'Créer mon compte' : 'Me connecter'}</button>
           <button class="btn ghost" type="button" data-act="authmode">${reg ? 'J’ai déjà un compte' : 'Créer un compte'}</button></div>
