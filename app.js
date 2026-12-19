@@ -1147,7 +1147,7 @@ function dailyCard() {
 }
 
 /* ============================== Bibliothèque pédagogique des animateurs ============================== */
-const animatorState = { query: '', theme: 'tous', age: 'redef' };
+const animatorState = { query: '', theme: 'tous', age: 'redef', kind: 'tous' };
 const AGE_LABELS = { redef: 'Redef', pionniers: 'Pionniers', jac: 'JAC' };
 const ficheThemes = () => [...new Map(FICHES_JUIVES.map(f => [f.theme_num, f.theme_name])).entries()].sort((a,b)=>a[0]-b[0]);
 function ficheContentBlock(block) {
@@ -1199,13 +1199,12 @@ function pageAnimateurs() {
   if (!can('animateur')) return `<span class="kicker">Espace réservé à l’équipe</span>${cut('Boîte à outils des animateurs','big')}<section class="block"><p>Cette bibliothèque est réservée aux animateurs, responsables et administrateurs. Connecte-toi avec un compte autorisé pour consulter les fiches.</p><a class="btn" href="#/compte">Connexion / Mon compte</a></section>`;
   const q = norm(animatorState.query);
   const selectedTheme = animatorState.theme;
-  const items = FICHES_JUIVES.filter(f => (selectedTheme === 'tous' || String(f.theme_num) === selectedTheme) && (!q || norm([f.titre,f.sous_titre,f.theme_name,...(f.note_animateur?.points_cles||[]),...(f[animatorState.age]?.questions||[])].join(' ')).includes(q)));
+  const items = FICHES_JUIVES.filter(f => (selectedTheme === 'tous' || String(f.theme_num) === selectedTheme) && (animatorState.kind === 'tous' || (animatorState.kind === 'histoire' ? !!f.histoire : (f.activites || []).length > 0)) && (!q || norm([f.titre,f.sous_titre,f.theme_name,...(f.note_animateur?.points_cles||[]),...(f[animatorState.age]?.questions||[])].join(' ')).includes(q)));
   const themes = ficheThemes();
   return `<span class="kicker">Espace équipe · bibliothèque pédagogique</span><h2 class="cut big animator-page-title" aria-label="Boîte à outils des animateurs">${['Boîte','à','outils','des','animateurs'].map(w=>'<span class="cut-word">'+[...w].map(ch=>'<span>'+esc(ch)+'</span>').join('')+'</span>').join(' ')}</h2>
     <p class="serif" style="font-size:1.08rem;max-width:52rem">Les 319 pages ci-dessous sont des ressources de contenu juif : thèmes, repères, contexte et questions pour nourrir la transmission. Ce ne sont pas des idées d’activités.</p>
-    <section class="block animator-downloads activity-prep-print" style="margin:1rem 0">
-      <h2 class="serif">Préparer une activité · fiche officielle DEJJ</h2>
-      <p>Ce modèle sert à concevoir une activité concrète : objectifs, matériel, déroulement et évaluation. Il reprend la fiche DEJJ fournie.</p>
+    <details class="block animator-downloads activity-prep-print" style="margin:1rem 0"><summary class="activity-prep-summary"><strong>Fiche officielle DEJJ</strong><span>Ouvrir pour préparer ou imprimer</span></summary>
+      <p>Prépare les objectifs, le matériel et le déroulement. Tu peux aussi télécharger la fiche vierge officielle.</p><a class="btn ghost activity-pdf-link" href="/fiche-activite-dejj.pdf" download="fiche-activite-dejj.pdf">Télécharger le PDF vierge</a>
       <form id="activity-prep-form" class="activity-prep-form">
         <div class="activity-sheet" role="group" aria-label="Fiche d’activité DEJJ">
           <img class="activity-sheet-art" src="/fiche-activite-dejj.jpg" alt="">
@@ -1223,17 +1222,18 @@ function pageAnimateurs() {
         </div>
         <div class="form-actions prep-actions">
           <button class="btn" type="button" data-act="save-activity">Enregistrer la fiche</button>
-          <button class="btn alt" type="button" data-act="print-activity">Imprimer / Créer le PDF</button>
+          <button class="btn alt" type="button" data-act="print-activity">Imprimer la fiche</button>
           <button class="btn ghost" type="button" data-act="clear-activity">Effacer la fiche</button>
           <span class="muted prep-saved" id="prep-saved" aria-live="polite">Enregistrement automatique sur cet appareil</span>
         </div>
       </form>
-    </section>
+    </details>
 
     <section class="block animator-intro" style="margin:1rem 0"><h2 class="serif">Pages de contenu juif</h2><p>Ces pages apportent des connaissances et des supports de transmission sur les thèmes juifs. Elles peuvent aider à préparer une activité, mais ne constituent pas elles-mêmes des activités prêtes à animer. Choisis un thème, puis le public concerné : Redef, Pionniers ou JAC.</p></section>
+    <section class="block fiche-examples"><h3 class="serif">Exemples de pages</h3><div class="fiche-example-list">${FICHES_JUIVES.slice(0,3).map(f => `<button class="btn ghost" type="button" data-act="prepare-fiche" data-title="${esc(f.titre)}" data-theme="${esc(f.theme_name)}" data-level="${esc(AGE_LABELS[animatorState.age])}">${esc(f.titre)} · ${esc(f.theme_name)}</button>`).join("")}</div></section>
     <section class="block fiche-tools"><form id="fiche-search" class="fiche-search"><label for="fiche-q">Rechercher dans les pages de contenu</label><div class="row"><input id="fiche-q" type="search" value="${esc(animatorState.query)}" placeholder="Ex. Chabbat, Israël, tsédaka…"><button class="btn" type="submit">Rechercher</button></div></form>
     <div class="fiche-filters"><label for="fiche-theme">Thème</label><select id="fiche-theme"><option value="tous">Tous les thèmes</option>${themes.map(([n,t])=>`<option value="${n}" ${selectedTheme===String(n)?'selected':''}>${esc(t.replace(/_/g,' '))}</option>`).join('')}</select>
-    <label for="fiche-age">Niveau</label><select id="fiche-age">${Object.entries(AGE_LABELS).map(([v,l])=>`<option value="${v}" ${animatorState.age===v?'selected':''}>${l}</option>`).join('')}</select></div></section>
+    <label for="fiche-age">Niveau</label><select id="fiche-age">${Object.entries(AGE_LABELS).map(([v,l])=>`<option value="${v}" ${animatorState.age===v?'selected':''}>${l}</option>`).join('')}</select><label for="fiche-kind">Type de contenu</label><select id="fiche-kind"><option value="tous">Tout</option><option value="histoire" ${animatorState.kind==="histoire"?"selected":""}>Avec histoire</option><option value="activite" ${animatorState.kind==="activite"?"selected":""}>Avec piste d’activité</option></select></div></section>
     <p class="type muted">${items.length} page${items.length>1?'s':''} affichée${items.length>1?'s':''} sur ${FICHES_JUIVES.length} · ${themes.length} thèmes</p>
     <div class="fiche-grid">${items.map(ficheCard).join('') || '<div class="empty">Aucune fiche ne correspond à cette recherche. Essaie un autre mot-clé ou un autre thème.</div>'}</div>`;
 }
@@ -2105,6 +2105,7 @@ document.addEventListener('change', (e) => {
   }
   if (e.target.id === 'fiche-theme') { animatorState.theme = e.target.value; render(); }
   if (e.target.id === 'fiche-age') { animatorState.age = e.target.value; render(); }
+  if (e.target.id === 'fiche-kind') { animatorState.kind = e.target.value; render(); }
 });
 
 /* ============================== Actions (clics, saisies) ============================== */
@@ -2120,6 +2121,7 @@ document.addEventListener('click', async (e) => {
       set('title', t.dataset.title || '');
       set('theme', t.dataset.theme || '');
       set('age', t.dataset.level || '');
+      try { localStorage.setItem('dejj-selected-content', JSON.stringify({title:t.dataset.title||'',theme:t.dataset.theme||'',level:t.dataset.level||''})); } catch {}
       const data = Object.fromEntries([...form.querySelectorAll('[data-prep-field]')].map(el => [el.name, el.value]));
       try { localStorage.setItem('dejj-activity-prep', JSON.stringify(data)); } catch {}
       form.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -2142,7 +2144,9 @@ document.addEventListener('click', async (e) => {
     case 'print-activity': {
       const form = $('#activity-prep-form');
       if (!form) break;
-      const data = Object.fromEntries([...form.querySelectorAll('[data-prep-field]')].map(el => [el.name, el.value]));
+      let data = Object.fromEntries([...form.querySelectorAll('[data-prep-field]')].map(el => [el.name, el.value]));
+      let chosen = null; try { chosen = JSON.parse(localStorage.getItem('dejj-selected-content') || 'null'); } catch {}
+      if (chosen && confirm('Préremplir le titre, le thème et le niveau avec la page de contenu choisie ?')) { for (const [key,value] of Object.entries({title:chosen.title,theme:chosen.theme,age:chosen.level})) { const field=form.elements.namedItem(key); if(field) field.value=value||''; } data=Object.fromEntries([...form.querySelectorAll('[data-prep-field]')].map(el=>[el.name,el.value])); }
       try { localStorage.setItem('dejj-activity-prep', JSON.stringify(data)); } catch {}
       const safe = value => String(value || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
       const fields = ['title','age','duration','objectives','theme','place','materials','steps','roles','safety','assessment'];
