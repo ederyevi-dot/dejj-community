@@ -1862,3 +1862,9 @@ button,input,select,textarea{font-size:1.05rem;}
  #view .home-desktop .desktop-history-cards article.history-france::before,
  #view .home-desktop .desktop-history-cards article.history-france::after{content:none!important;display:none!important;}
 }
+
+
+/* Masque les raccourcis redondants de l’accueil sur téléphone : la navigation fixe suffit. */
+@media (max-width: 860px) {
+  .mobile-shortcuts { display: none !important; }
+}
