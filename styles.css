@@ -2103,7 +2103,7 @@ button,input,select,textarea{font-size:1.05rem;}
 .activity-sheet-art{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
 .activity-sheet-slot{position:absolute;display:block;min-width:0;margin:0;padding:0}
 .activity-sheet-label{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
-.activity-sheet-slot input,.activity-sheet-slot textarea{position:absolute;inset:0;display:block;width:100%;height:100%;min-width:0;margin:0;padding:0 .2cqw;border:1px solid transparent;border-radius:.8cqw;outline:none;background:transparent;color:#102b58;font:600 clamp(10px,1.25cqw,14px)/1.25 Arial,sans-serif;box-shadow:none;resize:none;overflow:auto;scrollbar-width:none}
+.activity-sheet-slot input,.activity-sheet-slot textarea{position:absolute;inset:0;display:block;width:100%;height:100%;min-width:0;margin:0;padding:0 .2cqw;border:1px solid #1a3d70;border-radius:.8cqw;outline:none;background:rgba(255,255,255,.92);color:#102b58;font:600 clamp(10px,1.25cqw,14px)/1.25 Arial,sans-serif;box-shadow:none;resize:none;overflow:auto;scrollbar-width:none}
 .activity-sheet-slot textarea::-webkit-scrollbar{display:none}
 .activity-sheet-slot input:focus,.activity-sheet-slot textarea:focus{border-color:rgba(31,71,131,.58);background:rgba(255,255,255,.84);box-shadow:0 0 0 2px rgba(31,71,131,.12)}
 .slot-objectives textarea,.slot-theme textarea,.slot-place textarea{font-size:clamp(10px,1.15cqw,13px);line-height:1.28}
@@ -2364,3 +2364,7 @@ button,input,select,textarea{font-size:1.05rem;}
 .prep-saved{display:inline-flex;align-items:center;min-height:2.4rem;padding:.45rem .8rem;border:1px solid #aeb8c7;border-radius:.55rem;background:#fff;color:#24354d;font-weight:700;font-size:.92rem}
 .prep-saved.is-saved{border-color:#9bbda6;background:#edf8f0;color:#14532d}
 @media(max-width:600px){.prep-actions{display:flex;flex-direction:column;align-items:stretch}.prep-actions .btn,.prep-actions .prep-saved{width:100%;justify-content:center;text-align:center}}
+
+
+/* Bleu visible autour des cases de saisie de la fiche animateur */
+.activity-sheet-slot input:focus,.activity-sheet-slot textarea:focus{border-color:#102b58!important;box-shadow:0 0 0 1px rgba(16,43,88,.18)!important;background:#fff!important}
