@@ -1,4 +1,2 @@
 User-agent: *
-Allow: /
-
-Sitemap: https://ederyevi-dot.github.io/dejj-community/sitemap.xml
+Disallow: /
