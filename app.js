@@ -2137,7 +2137,8 @@ document.addEventListener('click', async (e) => {
         toast('Fiche enregistrée sur cet appareil.');
         const status = $('#prep-saved'); if (status) { status.textContent = 'Fiche enregistrée ✓'; status.classList.add('is-saved'); }
       } catch {
-        const status = $('#prep-saved'); if (status) { status.textContent = 'Échec de l’enregistrement sur cet appareil'; status.classList.remove('is-saved'); }\n        toast('Enregistrement impossible : espace de stockage indisponible.');
+        const status = $('#prep-saved'); if (status) { status.textContent = 'Échec de l’enregistrement sur cet appareil'; status.classList.remove('is-saved'); }
+        toast('Enregistrement impossible : espace de stockage indisponible.');
       }
       break;
     }
