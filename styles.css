@@ -2338,3 +2338,9 @@ button,input,select,textarea{font-size:1.05rem;}
   font:600 .82rem var(--f-type);
   text-decoration:none;
 }
+
+
+/* Mobile : un seul accès aux notifications, près du nom du membre. */
+@media(max-width:859px) {
+  #bell { display:none!important; }
+}
