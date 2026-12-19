@@ -787,9 +787,8 @@ function renderModal() {
   } else if (S.modal.type === 'notifs') {
     const ns = notifications();
     inner = `<button class="x" data-act="close" aria-label="Fermer">✕</button>${cut('Notifications', 'mid')}
-      <div style="margin-top:1rem">${ns.length ? ns.map((n) => `<div class="admin-item" style="margin-bottom:.4rem"><span>${n.icon} ${esc(n.text)}</span>${n.href ? `<a class="btn btn-small" href="${n.href}">Voir</a>` : ''}</div>`).join('') : '<p class="muted">Rien de nouveau pour le moment.</p>'}</div>
-      ${'Notification' in window && Notification.permission !== 'granted' ? '<p><button class="btn alt btn-small" data-act="askperm">Activer les alertes sur cet appareil</button></p>' : ''}
-      <p class="muted" style="margin-top:1rem">Les alertes ci-dessus s’affichent dans l’application (elles sont calculées à partir des événements et des contenus). Pour recevoir une notification push quand l’application est fermée, il faut Firebase Cloud Messaging + un serveur d’envoi : c’est gratuit dans l’offre Spark tant que le volume reste raisonnable, mais l’envoi programmé nécessite Cloud Functions ou un petit serveur (voir ADMIN Règles & limites).</p>`;
+      <div class="notification-list">${ns.length ? ns.map((n) => `<div class="notification-item"><span class="notification-text">${esc(n.text)}</span>${n.href ? `<a class="btn btn-small" href="${n.href}">Voir</a>` : ''}</div>`).join('') : '<p class="muted">Rien de nouveau pour le moment.</p>'}</div>
+      ${'Notification' in window && Notification.permission !== 'granted' ? '<div class="notification-actions"><button class="btn alt btn-small" data-act="askperm">Activer les alertes sur cet appareil</button></div>' : ''}`;
   }
   m.innerHTML = `<div class="modal-in">${inner}</div>`;
 }
