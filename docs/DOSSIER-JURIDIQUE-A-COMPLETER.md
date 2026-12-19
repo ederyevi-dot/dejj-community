@@ -29,3 +29,38 @@ DEJJ Community est une application destinée à l'ensemble du réseau DEJJ. Le p
 
 ## Règle de publication
 Ne pas afficher de noms, adresses, numéros d'identification ou fonctions inventés. Ne pas publier ces documents comme conformes tant que les informations obligatoires et les traitements réels n'ont pas été vérifiés. Les champs non confirmés doivent rester signalés comme « à compléter » dans ce dossier interne, et non être masqués dans une page publique.
+
+
+## Audit complémentaire — état au 20 décembre 2026
+
+### Identité et responsabilité
+Aucune dénomination juridique complète, adresse de siège, adresse de contact ou personne responsable de la publication n'a été fournie ou vérifiée. Le projet est destiné à tout le réseau DEJJ et associé au DEJJ Marseille, mais cela ne suffit pas à identifier l'éditeur juridique. Les champs obligatoires ne doivent donc pas être inventés. Ce dossier reste interne et ne doit pas être publié comme mentions légales.
+
+### Données personnelles et RGPD — éléments techniques observés
+L'application utilise Firebase Authentication et Cloud Firestore. Les règles du dépôt prévoient notamment :
+- lecture d'un profil par son propriétaire et les administrateurs ;
+- lecture des listes nominatives d'inscriptions par les animateurs et rôles supérieurs ;
+- accès des membres à leurs propres inscriptions et collections ;
+- restrictions d'écriture sur les contenus administrés selon les rôles ;
+- stockage possible de jetons de notification push dans le profil utilisateur.
+
+Ces constats décrivent le code et les règles versionnées, pas les réglages réellement actifs dans la console Firebase. Les finalités, bases légales, durées de conservation, destinataires, sous-traitants, transferts et processus de réponse aux demandes RGPD restent à documenter avec le responsable réel du traitement.
+
+### Photos et témoignages — droits
+Le dépôt contient un inventaire de photographies génériques attribuées à Wikimedia Commons. Plusieurs lignes renvoient à une licence à vérifier sur la page source et ne donnent pas encore une attribution complète et exploitable. Il faut vérifier chaque fichier effectivement présent et diffusé, conserver la preuve de licence, respecter les conditions d'attribution et de partage à l'identique lorsqu'elles s'appliquent.
+Les témoignages et archives de DEJJ La Saga sont référencés par des liens externes dans le code. Le fait qu'une page soit publiquement accessible ne vaut pas autorisation de reproduire les textes, portraits ou photographies. Obtenir l'autorisation écrite du titulaire des droits pour toute reproduction, et l'accord des personnes concernées lorsque nécessaire. En l'absence de preuve, ne pas republier les médias ou extraits protégés ; privilégier un lien vers la source d'origine.
+Aucune preuve de cession de droits, licence ou autorisation individuelle n'a été trouvée dans les fichiers consultés.
+
+### Sécurité applicative — constats de revue statique
+- Firebase Web API key et identifiants de projet sont présents dans le fichier de configuration client. Une clé Firebase Web est normalement publique ; elle ne doit pas être traitée comme un secret. Restreindre les API autorisées et compter sur les règles Firebase/App Check pour la protection des données.
+- Le code initialise App Check avec reCAPTCHA Enterprise, mais indique lui-même que l'enforcement est à activer après les tests. L'activation réelle n'est pas vérifiable depuis le dépôt.
+- Aucun rate limiting applicatif serveur n'a été établi par cette revue. Les protections et quotas Auth/Firebase doivent être contrôlés dans la console ; une limite côté navigateur ne constituerait pas une protection fiable.
+- Plusieurs rendus utilisent innerHTML. Les principaux champs de texte de membres/événements examinés sont échappés avec esc(). Les URLs fournies dans certains champs administrables doivent aussi être validées par schéma (https/http) et domaine autorisé, pas seulement échappées en HTML.
+- Les règles Firestore versionnées ont été relues. Elles doivent être publiées dans le bon projet Firebase et testées dans l'émulateur avec des comptes membre, animateur, responsable et administrateur. Aucun test runtime de ces permissions n'est certifié dans ce dossier.
+
+### Tests et déploiement
+Le workflow GitHub Actions « Validate DEJJ Community » a réussi sur le commit d4ac8bad67dadeb83385dc2d0978c55ca9d52d2b. Ce workflow vérifie la syntaxe JavaScript, le manifeste PWA et la présence de fichiers ; il ne réalise pas de tests de sécurité, de permissions Firebase ni de conformité RGPD.
+Le déploiement Cloudflare Pages a été déclenché depuis main ; le statut de publication doit être confirmé dans Cloudflare avant d'affirmer que la dernière version est en production.
+
+### Décision de publication
+Ne pas déclarer l'application « conforme RGPD » ou « entièrement sécurisée » à ce stade. Ne pas publier de mentions légales ou de politique de confidentialité contenant des informations fictives. Les points ci-dessus sont des conditions de finalisation et nécessitent les informations et accès externes indiqués.
