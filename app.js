@@ -799,8 +799,7 @@ function renderModal() {
   } else if (S.modal.type === 'notifs') {
     const ns = notifications();
     inner = `<button class="x" data-act="close" aria-label="Fermer">✕</button>${cut('Notifications', 'mid')}
-      <div class="notification-list">${ns.length ? ns.map((n) => `<div class="notification-item"><span class="notification-text">${esc(n.text)}</span>${n.href ? `<a class="btn btn-small" href="${n.href}">Voir</a>` : ''}</div>`).join('') : '<p class="muted">Rien de nouveau pour le moment.</p>'}</div>
-      ${'Notification' in window && Notification.permission !== 'granted' ? '<div class="notification-actions"><button class="btn alt btn-small" data-act="askperm">Activer les alertes sur cet appareil</button></div>' : ''}`;
+      <div class="notification-list">${ns.length ? ns.map((n) => `<div class="notification-item"><span class="notification-text">${esc(n.text)}</span>${n.href ? `<a class="btn btn-small" href="${n.href}">Voir</a>` : ''}</div>`).join('') : '<p class="muted">Rien de nouveau pour le moment.</p>'}</div>`;
   }
   m.innerHTML = `<div class="modal-in">${inner}</div>`;
 }
