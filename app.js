@@ -807,7 +807,9 @@ function pageBoosters() {
   const rarLine = `<div class="odds">${Object.entries(RAR).map(([k, v]) => `<div class="odd r-${k}"><b>${cfg.perCard[k] ?? 0} %</b><span>${v.label}</span></div>`).join('')}</div>`;
   return `<span class="kicker">${isAdmin() ? 'Ouvertures illimitées pour l’administrateur' : 'Un booster gratuit par jour'}</span>${cut('Boosters', 'big')}
   <div class="block" style="margin-top:1.2rem;text-align:center">
-    <div class="pack-preview">${packHTML()}</div>
+    <div class="pack-preview"><div class="booster-rotation-stage">${packHTML("booster-preview")}</div></div>
+    <p class="booster-rotation-hint">Le sachet tourne sur 360°. Fais-le glisser avec le doigt ou la souris pour voir le recto et le verso.</p>
+    <button class="btn ghost btn-small booster-spin-toggle" type="button" data-act="toggle-pack-spin" data-pack="booster-preview" aria-pressed="false">Pause rotation</button>
     <p class="serif" style="font-size:1.2rem">${cfg.packSize} cartes par booster${cfg.minRareLast ? ', la dernière au moins rare' : ''}.</p>
     ${!S.user ? '<a class="btn" href="#/compte">Se connecter pour ouvrir</a>'
       : ok ? '<button class="btn" data-act="openpack">Ouvrir mon booster</button>'
@@ -958,14 +960,25 @@ const FX_COL = { commune: '#ffffff', rare: '#ffc934', epique: '#c36bff', legenda
 function enablePackRotation(pack) {
   if (!pack || pack.dataset.rotationReady) return;
   pack.dataset.rotationReady = '1';
-  let pointerId = null, startX = 0, startY = 0, baseX = 0, baseY = 0, moved = false;
+  let pointerId = null, startX = 0, startY = 0, baseX = 0, baseY = 0, moved = false, lastFrame = 0;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const readAngle = (name) => Number.parseFloat(pack.style.getPropertyValue(name)) || 0;
   const setAngle = (x, y) => {
-    pack.style.setProperty('--rx', `${Math.max(-28, Math.min(28, x))}deg`);
+    pack.style.setProperty('--rx', `${Math.max(-35, Math.min(35, x))}deg`);
     pack.style.setProperty('--ry', `${y}deg`);
     const yaw = ((y % 360) + 360) % 360;
     pack.classList.toggle('show-reverse', yaw > 90 && yaw < 270);
   };
+  const spinFrame = (now) => {
+    if (!pack.isConnected || pack.classList.contains('tear') || pack.classList.contains('out')) return;
+    if (lastFrame && !reduceMotion && pointerId === null && pack.dataset.spinPaused !== '1') {
+      setAngle(readAngle('--rx'), readAngle('--ry') + (now - lastFrame) * 0.03);
+    }
+    lastFrame = now;
+    requestAnimationFrame(spinFrame);
+  };
+  if (!reduceMotion) pack.classList.add('is-spinning');
+  requestAnimationFrame(spinFrame);
   pack.addEventListener('pointerdown', (event) => {
     if (pointerId !== null || pack.classList.contains('charge') || pack.classList.contains('tear') || pack.classList.contains('out')) return;
     if (event.button !== undefined && event.button !== 0) return;
@@ -979,7 +992,7 @@ function enablePackRotation(pack) {
     if (pointerId !== event.pointerId) return;
     const dx = event.clientX - startX, dy = event.clientY - startY;
     if (Math.hypot(dx, dy) > 4) moved = true;
-    setAngle(baseX - dy * .42, baseY + dx * .72);
+    setAngle(baseX - dy * .58, baseY + dx * 1.15);
   });
   const finish = (event) => {
     if (pointerId !== event.pointerId) return;
@@ -995,8 +1008,8 @@ function enablePackRotation(pack) {
   }, true);
   pack.addEventListener('keydown', (event) => {
     const x = readAngle('--rx'), y = readAngle('--ry');
-    if (event.key === 'ArrowLeft') { setAngle(x, y - 18); event.preventDefault(); }
-    else if (event.key === 'ArrowRight') { setAngle(x, y + 18); event.preventDefault(); }
+    if (event.key === 'ArrowLeft') { setAngle(x, y - 25); event.preventDefault(); }
+    else if (event.key === 'ArrowRight') { setAngle(x, y + 25); event.preventDefault(); }
     else if (event.key === 'ArrowUp') { setAngle(x - 10, y); event.preventDefault(); }
     else if (event.key === 'ArrowDown') { setAngle(x + 10, y); event.preventDefault(); }
   });
@@ -1037,7 +1050,7 @@ function showStage(pack, wasNew) {
     flash(); sparks(80, col, 1.6); sparks(34, '#ffffff', 1.2); ring(col); shake('shake2'); $('#rays')?.classList.add('on');
   };
   const showPack = () => {
-    body.innerHTML = `<div class="st-center pack-opening-scene"><div class="pk-cards-under" aria-hidden="true"><i></i><i></i><i></i></div>${packHTML('pack')}<p class="hint">Fais glisser pour le tourner, puis ouvre-le</p><button class="btn" id="tear">Ouvrir le booster</button></div>`;
+    body.innerHTML = `<div class="st-center pack-opening-scene"><div class="pk-cards-under" aria-hidden="true"><i></i><i></i><i></i></div>${packHTML('pack')}<p class="hint">Tourne le sachet à 360°, puis déchire la bande du haut pour révéler les 3 cartes.</p><button class="btn ghost btn-small" type="button" data-act="toggle-pack-spin" data-pack="pack" aria-pressed="false">Pause rotation</button><button class="btn" id="tear">Déchirer et ouvrir</button></div>`;
     let started = false;
     const start = async () => {
       if (started) return; started = true;
@@ -2120,6 +2133,15 @@ document.addEventListener('click', async (e) => {
     case 'askperm': askPermission(); break;
     case 'rsvp': await setRsvp(id, t.dataset.ans); break;
     case 'rsvpview': if (!DEMO && canSeeRsvps()) await loadRsvpNames([id]); openModal({ type: 'event', id }); break;
+    case 'toggle-pack-spin': {
+      const pack = document.getElementById(t.dataset.pack || 'booster-preview');
+      if (!pack) break;
+      const paused = pack.dataset.spinPaused !== '1';
+      pack.dataset.spinPaused = paused ? '1' : '0';
+      t.setAttribute('aria-pressed', String(paused));
+      t.textContent = paused ? 'Reprendre la rotation' : 'Pause rotation';
+      break;
+    }
     case 'openpack': openBooster(); break;
     case 'closestage': closeStage(); break;
     case 'albumfilter': S.album.filter = t.dataset.v; render(); break;

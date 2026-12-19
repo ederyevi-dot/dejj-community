@@ -2122,3 +2122,24 @@ button,input,select,textarea{font-size:1.05rem;}
   .slot-steps textarea{min-height:10rem;line-height:1.4}
   .slot-roles textarea{min-height:6rem}
 }
+
+/* Booster 3D façon sachet à collectionner : ratio physique 6,5 × 12 cm. */
+.pk.dejj-packet {
+  width: clamp(170px, 22vw, 230px) !important;
+  aspect-ratio: 13 / 24 !important;
+  min-height: 0 !important;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transform-origin: center;
+  transition: transform .18s ease-out;
+}
+.pk.dejj-packet.is-spinning { transition: none; }
+.pk.dejj-packet.is-dragging { transition: none; cursor: grabbing; }
+.booster-rotation-stage { perspective: 1100px; display: grid; place-items: center; min-height: 350px; }
+.booster-rotation-hint { max-width: 34rem; margin: .25rem auto .5rem; color: var(--muted, #52627a); }
+.booster-spin-toggle { margin: 0 auto .6rem; }
+@media (max-width: 600px) {
+  .booster-rotation-stage { min-height: 300px; }
+  .pk.dejj-packet { width: min(58vw, 210px) !important; }
+}
