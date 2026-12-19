@@ -1204,7 +1204,7 @@ function pageAnimateurs() {
   return `<span class="kicker">Espace équipe · bibliothèque pédagogique</span><h2 class="cut big animator-page-title" aria-label="Boîte à outils des animateurs">${['Boîte','à','outils','des','animateurs'].map(w=>'<span class="cut-word">'+[...w].map(ch=>'<span>'+esc(ch)+'</span>').join('')+'</span>').join(' ')}</h2>
     <p class="serif" style="font-size:1.08rem;max-width:52rem">Les 319 pages ci-dessous sont des ressources de contenu juif : thèmes, repères, contexte et questions pour nourrir la transmission. Ce ne sont pas des idées d’activités.</p>
     <details class="block animator-downloads activity-prep-print" style="margin:1rem 0"><summary class="activity-prep-summary"><strong>Fiche officielle DEJJ</strong><span>Ouvrir pour préparer ou imprimer</span></summary>
-      <p>Prépare les objectifs, le matériel et le déroulement. Tu peux aussi télécharger la fiche vierge officielle.</p><a class="btn ghost activity-pdf-link" href="/fiche-activite-dejj.pdf" download="fiche-activite-dejj.pdf">Télécharger le PDF vierge</a>
+      <p>Renseigne la fiche puis télécharge-la remplie en PDF sur le modèle officiel. Le brouillon reste aussi enregistré sur cet appareil.</p><a class="btn ghost activity-pdf-link" href="/fiche-activite-dejj.pdf" download="fiche-activite-dejj.pdf">Télécharger le PDF vierge</a>
       <form id="activity-prep-form" class="activity-prep-form">
         <div class="activity-sheet" role="group" aria-label="Fiche d’activité DEJJ">
           <img class="activity-sheet-art" src="/fiche-activite-dejj.jpg" alt="">
