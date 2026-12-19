@@ -7,7 +7,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Nicole évoque l’actualité de l’histoire du DEJJ face aux enjeux d’intégration, d’identité et de lien social.",
     "category": "DEJJ",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=59"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=158"
   },
   {
     "id": 60,
@@ -17,7 +17,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Un regard sur le DEJJ comme mouvement de jeunesse juif ouvert, pluriel et éloigné de l’uniformité.",
     "category": "Pionniers",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=60"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=157"
   },
   {
     "id": 61,
@@ -27,7 +27,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Un parcours marqué par l’engagement communautaire et l’éducation populaire au sein du DEJJ.",
     "category": "Unités communautaires",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=61"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=153"
   },
   {
     "id": 62,
@@ -37,7 +37,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Le témoignage revient sur le remplacement d’une directrice de colonie à Quimper, en juillet 1968, et sur la naissance d’un engagement éducatif.",
     "category": "Centres de vacances",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=62"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=148"
   },
   {
     "id": 63,
@@ -47,7 +47,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Le récit évoque l’arrivée en France après l’exil d’Algérie et la place prise par l’engagement auprès des jeunes.",
     "category": "Pionniers",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=63"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=147"
   },
   {
     "id": 64,
@@ -57,7 +57,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Edmond Lahmi raconte la création d’une antenne du DEJJ à Bondy, dans le prolongement d’un séminaire à Boltigen.",
     "category": "JAC",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=64"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=144"
   },
   {
     "id": 65,
@@ -67,7 +67,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Robert Sebbag rend hommage à André Darmon et retrace son rôle dans la vie communautaire en Midi-Pyrénées.",
     "category": "JAC",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=65"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=143"
   },
   {
     "id": 66,
@@ -77,7 +77,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Une seconde publication consacrée à l’engagement d’André Darmon au sein du DEJJ.",
     "category": "JAC",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=66"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=142"
   },
   {
     "id": 67,
@@ -87,7 +87,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Jean-Alain Steinfeld se remémore la jeunesse juive parisienne de la fin des années 1960 et l’esprit du DEJJ.",
     "category": "JAC",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=67"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=119"
   },
   {
     "id": 68,
@@ -97,7 +97,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Jacques Rozen raconte son engagement à la JAC et le développement du mouvement dans plusieurs villes.",
     "category": "JAC",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=68"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=115"
   },
   {
     "id": 69,
@@ -107,7 +107,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Nicole Okra raconte la découverte d’une communauté et les liens entre jeunes séfarades et ashkénazes entre 1965 et 1968.",
     "category": "JAC · Centres de vacances",
     "region": "Paris",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=69"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=85"
   },
   {
     "id": 70,
@@ -117,7 +117,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Maurice Mach Chalom revient sur les débuts du projet Aleh DEJJ, de Netanya à Jérusalem puis Safed.",
     "category": "Aleh DEJJ",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=70"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=62"
   },
   {
     "id": 71,
@@ -127,7 +127,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Hommage à Rikki à partir d’un résumé d’entretien réalisé par David Gordon et Yves Rouas.",
     "category": "Unités communautaires / REDEF",
     "region": "Paris",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=71"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=58"
   },
   {
     "id": 72,
@@ -137,7 +137,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Jean-Michel Soulem raconte son engagement dans le DEJJ après son arrivée à Pau et sa rencontre avec les équipes locales.",
     "category": "JAC",
     "region": "Toulouse",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=72"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=77"
   },
   {
     "id": 73,
@@ -147,7 +147,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Cathy Amar-Abisror raconte sa découverte du mouvement en colonie de vacances à Levens au milieu des années 1960.",
     "category": "Centres de vacances",
     "region": "Région parisienne",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=73"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=74"
   },
   {
     "id": 74,
@@ -157,7 +157,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Jean-Charles Zerbib revient sur sa rencontre et son long entretien avec Lynclair.",
     "category": "Autres",
     "region": "Paris",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=74"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=76"
   },
   {
     "id": 75,
@@ -177,7 +177,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Des proches rendent hommage à Edmond Elalouf à l’occasion des chlochim, entre Fès et Paris.",
     "category": "Cercle du Renouveau",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=76"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=124"
   },
   {
     "id": 77,
@@ -187,7 +187,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Retour sur l’immeuble qui a accueilli le DEJJ et le Centre communautaire de Paris à partir de 1963.",
     "category": "Cercle du Renouveau",
     "region": "Paris",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=77"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=122"
   },
   {
     "id": 78,
@@ -197,7 +197,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Un retour sur le rôle d’Edmond Elalouf dans la création et le développement du MAHJ.",
     "category": "Cercle du Renouveau",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=78"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=123"
   },
   {
     "id": 79,
@@ -207,7 +207,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Yves Rouas évoque l’engagement de Jacques Bakouch au service de la jeunesse et de la communauté marseillaise.",
     "category": "Autres",
     "region": "Marseille",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=79"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=15"
   },
   {
     "id": 80,
@@ -217,7 +217,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Un hommage à Jacques Bakouch et à son action auprès des jeunes à Marseille.",
     "category": "Autres",
     "region": "Marseille",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=80"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=14"
   },
   {
     "id": 81,
@@ -227,7 +227,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Philippe Levy rappelle le sens de la solidarité, de la tsédaka et de l’engagement de Jacques Bakouch.",
     "category": "JAC",
     "region": "Marseille",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=81"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=13"
   },
   {
     "id": 82,
@@ -237,7 +237,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Un hommage à Haïm Shiran, homme de théâtre, de cinéma et de télévision, et à ses liens avec le DEJJ.",
     "category": "Aleh DEJJ",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=82"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=4"
   },
   {
     "id": 83,
@@ -247,7 +247,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Un entretien publié dans les archives de témoignages de DEJJ La Saga.",
     "category": "Aleh DEJJ",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=83"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=88"
   },
   {
     "id": 84,
@@ -257,7 +257,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Un entretien sur le parcours de Haïm Shiran et son engagement au sein du mouvement.",
     "category": "Aleh DEJJ",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=84"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=87"
   },
   {
     "id": 85,
@@ -267,7 +267,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Dollar Uzan propose une radioscopie du DEJJ et de son esprit à travers un texte personnel.",
     "category": "Autres",
     "region": "Paris",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=85"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=11"
   },
   {
     "id": 86,
@@ -277,7 +277,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Retour sur le congrès Nitsavim de 1973 à Jérusalem et sur les réflexions autour du sionisme communautaire.",
     "category": "Aleh DEJJ",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=86"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=73"
   },
   {
     "id": 87,
@@ -287,7 +287,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "René-Samuel Sirat apporte son regard sur l’éducation juive et l’action du mouvement.",
     "category": "Autres",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=87"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=72"
   },
   {
     "id": 88,
@@ -297,7 +297,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Charles Ohnona raconte l’action des centres communautaires et les liens avec le DEJJ.",
     "category": "Autres",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=88"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=71"
   },
   {
     "id": 89,
@@ -307,7 +307,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Théo Klein décrit une démarche d’accompagnement, de formation et de structuration portée par Lynclair.",
     "category": "Autres",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=89"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=70"
   },
   {
     "id": 90,
@@ -317,7 +317,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Raymond Fitoussi revient sur le rôle du livre et de l’éducation dans une communauté fragilisée après la Shoah.",
     "category": "Autres",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=90"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=69"
   },
   {
     "id": 91,
@@ -327,7 +327,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Un portrait de l’action de terrain d’Edgar Guedj et de son rôle dans le développement du DEJJ.",
     "category": "Autres",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=91"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=51"
   },
   {
     "id": 92,
@@ -337,7 +337,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Erik Cohen partage une allocution prononcée à Jérusalem à la mémoire de Lynclair.",
     "category": "Aleh DEJJ",
     "region": "Lyon",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=92"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=61"
   },
   {
     "id": 93,
@@ -347,7 +347,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "André Rosilio évoque les Cercles du Renouveau, l’engagement communautaire et le soutien à Israël.",
     "category": "Espace Francophone",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=93"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=83"
   },
   {
     "id": 94,
@@ -357,7 +357,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Salomon Aflalo réfléchit à la transmission de l’éducation informelle et à la responsabilité communautaire.",
     "category": "Stages",
     "region": "Nice",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=94"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=44"
   },
   {
     "id": 95,
@@ -367,7 +367,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Un témoignage sur la transmission et l’histoire des centres communautaires et du DEJJ.",
     "category": "DEJJ",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=95"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=149"
   },
   {
     "id": 96,
@@ -377,7 +377,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Un texte sur la transmission de la tradition et l’action des centres de jeunesse et communautaires.",
     "category": "DEJJ & Centres communautaires",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=96"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=152"
   },
   {
     "id": 97,
@@ -387,7 +387,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Edmond Elalouf retrace la saga du mouvement dans un témoignage historique.",
     "category": "Centres communautaires",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=97"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=150"
   },
   {
     "id": 98,
@@ -397,7 +397,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Davis Saada rend hommage à Lynclair à l’occasion de son départ à la retraite.",
     "category": "Autres",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=98"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=121"
   },
   {
     "id": 99,
@@ -407,7 +407,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Valérie Suchod raconte une rencontre fondatrice et l’engagement éducatif autour du DEJJ.",
     "category": "REDEF",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=99"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=139"
   },
   {
     "id": 100,
@@ -417,7 +417,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Jean-Michel Soulem raconte la création d’un club communautaire de karaté à Pau.",
     "category": "JAC",
     "region": "Toulouse",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=100"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=79"
   },
   {
     "id": 101,
@@ -427,7 +427,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Jean-Claude Bensoussan rend hommage à Esther Abitbol et à son rôle éducatif à Lyon.",
     "category": "Autres",
     "region": "Lyon",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=101"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=1"
   },
   {
     "id": 102,
@@ -437,7 +437,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Maurice Mach Chalom raconte les préparatifs et la vie de cette promotion Aleh DEJJ.",
     "category": "Aleh DEJJ",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=102"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=56"
   },
   {
     "id": 103,
@@ -447,7 +447,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Nicole Farhi revient sur la formulation d’un sionisme communautaire enraciné en France et solidaire d’Israël.",
     "category": "Aleh DEJJ",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=103"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=55"
   },
   {
     "id": 104,
@@ -457,7 +457,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Serge Ankri raconte la première promotion et le souvenir laissé par cette expérience.",
     "category": "Aleh DEJJ",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=104"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=54"
   },
   {
     "id": 105,
@@ -467,7 +467,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Un retour sur le rassemblement national du DEJJ organisé en Israël à Pessah 1973.",
     "category": "Aleh DEJJ",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=105"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=156"
   },
   {
     "id": 106,
@@ -477,7 +477,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Un témoignage sur l’impact du rassemblement Nitsavim auprès des cadres du mouvement.",
     "category": "Aleh DEJJ",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=106"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=155"
   },
   {
     "id": 107,
@@ -487,7 +487,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Jean-Luc Allouche évoque le rôle du DEJJ comme point d’ancrage pour des familles arrivées d’Afrique du Nord.",
     "category": "JAC",
     "region": "Paris",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=107"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=96"
   },
   {
     "id": 108,
@@ -497,7 +497,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Nicole Farhi raconte une expérience à Tzfat mêlant engagement social et expérience professionnelle.",
     "category": "Aleh DEJJ",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=108"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=64"
   },
   {
     "id": 109,
@@ -507,7 +507,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Nicole Farhi retrace un itinéraire allant de l’action pionnière à la réflexion universitaire.",
     "category": "Pionniers",
     "region": "Paris",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=109"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=23"
   },
   {
     "id": 110,
@@ -517,7 +517,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Gérard Fhal se souvient d’un camp de pionniers et de ses activités en juillet 1970.",
     "category": "Pionniers · Centres de vacances",
     "region": "Marseille",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=110"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=57"
   },
   {
     "id": 111,
@@ -527,7 +527,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Prosper Corcos rend hommage à l’action d’André Darmon auprès de la jeunesse.",
     "category": "Unités communautaires / REDEF",
     "region": "Toulouse",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=111"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=40"
   },
   {
     "id": 112,
@@ -537,7 +537,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Jacques Bendelac raconte son parcours au DEJJ, des Pionniers à la direction de centres de vacances.",
     "category": "Pionniers",
     "region": "Paris",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=112"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=90"
   },
   {
     "id": 113,
@@ -547,7 +547,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Nicole Tordjman raconte son passage au DEJJ de Lyon et l’empreinte durable de cette période.",
     "category": "Unités communautaires / REDEF",
     "region": "Lyon",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=113"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=49"
   },
   {
     "id": 114,
@@ -557,7 +557,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Alain Sebban revient sur les transformations du judaïsme français et le développement du mouvement.",
     "category": "Cercles du Renouveau",
     "region": "Lyon",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=114"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=5"
   },
   {
     "id": 115,
@@ -567,7 +567,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Richard Tuil évoque l’expérience du DEJJ à Goncourt et la transmission de l’engagement.",
     "category": "JAC",
     "region": "Paris",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=115"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=97"
   },
   {
     "id": 116,
@@ -577,7 +577,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Gérard Sebag raconte son arrivée au DEJJ en 1967 et l’importance du mouvement dans son parcours.",
     "category": "JAC · Centres de vacances",
     "region": "Nice",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=116"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=32"
   },
   {
     "id": 117,
@@ -587,7 +587,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Un extrait du livre d’Arieh Azoulay évoque le rôle de Rikki et d’Edgar Guedj dans l’éducation populaire.",
     "category": "Unités communautaires / REDEF",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=117"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=7"
   },
   {
     "id": 118,
@@ -597,7 +597,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Le récit d’un adolescent de 15 ans au camp de vacances du DEJJ à La Tour de Mare en 1967.",
     "category": "JAC · Centres de vacances",
     "region": "Lyon",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=118"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=89"
   },
   {
     "id": 119,
@@ -607,7 +607,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Yves Rouas dresse le portrait de Chevreuil et de sa manière d’accompagner les équipes.",
     "category": "Autres",
     "region": "Nice",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=119"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=47"
   },
   {
     "id": 120,
@@ -617,7 +617,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Serge Ben-Ange témoigne de l’engagement éducatif de Chevreuil.",
     "category": "Autres",
     "region": "Nice",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=120"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=46"
   },
   {
     "id": 121,
@@ -627,7 +627,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Un retour sur la création et le développement de la base d’Ashkelon en 1965.",
     "category": "JAC · Centres de vacances",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=121"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=67"
   },
   {
     "id": 122,
@@ -637,7 +637,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Jacky Lachkar revient sur la JAC, Mady Elalouf et les débuts de la vie communautaire.",
     "category": "JAC",
     "region": "Paris",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=122"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=65"
   },
   {
     "id": 123,
@@ -647,7 +647,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Daniel Brami raconte l’évolution d’un moniteur de colonie vers la psychologie et l’enseignement.",
     "category": "Unités communautaires / REDEF",
     "region": "Nice",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=123"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=59"
   },
   {
     "id": 124,
@@ -657,7 +657,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Daniel Rouach raconte son arrivée à Annecy et son engagement dans les colonies et les équipes du DEJJ.",
     "category": "Unités communautaires / REDEF",
     "region": "Lyon",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=124"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=93"
   },
   {
     "id": 125,
@@ -667,7 +667,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Bella Bel-Ange raconte la création d’une antenne du DEJJ à Puteaux et la solidarité communautaire.",
     "category": "JAC",
     "region": "Région parisienne",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=125"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=68"
   },
   {
     "id": 126,
@@ -677,7 +677,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Raphaël Rouach revient sur l’installation de familles juives à Annecy et le développement des activités.",
     "category": "JAC · Centres de vacances",
     "region": "Lyon",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=126"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=52"
   },
   {
     "id": 127,
@@ -687,7 +687,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Mady et Edmond Elalouf témoignent de l’engagement de Salomon Aflalo.",
     "category": "Autres",
     "region": "Nice",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=127"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=45"
   },
   {
     "id": 128,
@@ -697,7 +697,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Benny Benichou rend hommage à Esther et Shlomo Abitbol et aux activités qu’ils organisaient à Lyon.",
     "category": "JAC",
     "region": "Lyon",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=128"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=140"
   },
   {
     "id": 129,
@@ -707,7 +707,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Laurence, Nikki et Raymond racontent la structuration du DEJJ à Nice autour de Salomon Aflalo.",
     "category": "Création",
     "region": "Nice",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=129"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=82"
   },
   {
     "id": 130,
@@ -717,7 +717,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Un récit des vacances organisées à Levens pour de jeunes adolescents issus de familles rapatriées d’Algérie.",
     "category": "Pionniers · Centres de vacances",
     "region": "Lyon",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=130"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=86"
   },
   {
     "id": 131,
@@ -727,7 +727,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Charly Dahan raconte sa rencontre avec Esther et Salomon Abitbol et ses débuts au DEJJ à Lyon.",
     "category": "JAC",
     "region": "Lyon",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=131"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=95"
   },
   {
     "id": 132,
@@ -737,7 +737,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Une fiche de présentation du projet éducatif et d’émancipation de la JAC pour les 16–19 ans.",
     "category": "JAC",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=132"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=66"
   },
   {
     "id": 133,
@@ -747,7 +747,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Un retour sur les séminaires de formation des cadres du DEJJ organisés à Boltigen dès 1964.",
     "category": "Stages",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=133"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=80"
   },
   {
     "id": 134,
@@ -757,7 +757,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Paul Sayada retrace l’histoire du DEJJ à Belleville et rend hommage aux figures qui l’ont animé.",
     "category": "Pionniers",
     "region": "Paris",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=134"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=94"
   },
   {
     "id": 135,
@@ -767,7 +767,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Yves Rouas raconte ses débuts dans le mouvement et le déploiement des antennes parisiennes.",
     "category": "Création",
     "region": "Paris",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=135"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=91"
   },
   {
     "id": 136,
@@ -777,7 +777,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Gérald Benarrous raconte son engagement à Toulouse sous l’impulsion d’André Darmon.",
     "category": "JAC",
     "region": "Toulouse",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=136"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=81"
   },
   {
     "id": 137,
@@ -787,7 +787,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Dany Bel Ange raconte son arrivée à Nice et ses premiers camps au DEJJ à Levens.",
     "category": "JAC · Centres de vacances",
     "region": "Nice",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=137"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=31"
   },
   {
     "id": 138,
@@ -797,7 +797,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Haïm Benlolo rend hommage à la discrétion, à l’humilité et à l’action éducative de Chevreuil.",
     "category": "Autres",
     "region": "Nice",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=138"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=43"
   },
   {
     "id": 139,
@@ -807,7 +807,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Charles et Léa Tresser dressent le portrait d’un éducateur à l’écoute, guidant sans imposer.",
     "category": "JAC",
     "region": "Nice",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=139"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=42"
   },
   {
     "id": 140,
@@ -817,7 +817,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Salomon Abitbol raconte les débuts de la relance des activités communautaires à Lyon.",
     "category": "Autres",
     "region": "Lyon",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=140"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=27"
   },
   {
     "id": 141,
@@ -827,7 +827,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Haïm Benlolo rend hommage à son ami Salomon Abitbol et à une vie d’engagement.",
     "category": "Autres",
     "region": "Lyon",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=141"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=26"
   },
   {
     "id": 142,
@@ -837,7 +837,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Monique Abbou se souvient de l’arrivée des familles rapatriées et de la vie communautaire à Saint-Fons et Vénissieux.",
     "category": "JAC",
     "region": "Lyon",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=142"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=25"
   },
   {
     "id": 143,
@@ -847,7 +847,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Un témoignage personnel sur l’arrivée de Salomon Abitbol à Saint-Fons en 1963.",
     "category": "JAC",
     "region": "Lyon",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=143"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=24"
   },
   {
     "id": 144,
@@ -857,7 +857,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Haïm Benlolo retrace le parcours de Charles Ohnona et son action de Marseille à Grenoble.",
     "category": "Espace Francophone · Centres de vacances",
     "region": "Marseille",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=144"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=78"
   },
   {
     "id": 145,
@@ -867,7 +867,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Paul Bensadoun raconte un souvenir de Chabbat en colonie avec le DEJJ de Lyon.",
     "category": "Pionniers · Centres de vacances",
     "region": "Lyon",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=145"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=60"
   },
   {
     "id": 146,
@@ -877,7 +877,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Une biographie de Haïm Shiran, de son enfance à Meknès à son parcours culturel.",
     "category": "Aleh DEJJ · Stages",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=146"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=48"
   },
   {
     "id": 147,
@@ -887,7 +887,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Gérard Brami raconte son arrivée à Nice et son intégration dans le mouvement après avoir quitté la Tunisie.",
     "category": "JAC · Centres de vacances",
     "region": "Nice",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=147"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=33"
   },
   {
     "id": 148,
@@ -897,7 +897,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Charles Ohnona évoque la voix de Simon Busbib et son rôle dans les chants collectifs.",
     "category": "Autres",
     "region": "Région parisienne",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=148"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=21"
   },
   {
     "id": 149,
@@ -907,7 +907,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Raymond Fitoussi partage une réflexion sur les fondateurs, leurs équipes et la mémoire du mouvement.",
     "category": "Autres",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=149"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=8"
   },
   {
     "id": 150,
@@ -917,7 +917,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Max Guenine revient sur la création de la JAC à Paris.",
     "category": "JAC",
     "region": "Paris",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=150"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=2"
   },
   {
     "id": 151,
@@ -927,7 +927,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Un article de presse consacré à la remise du prix Shazar à Salomon Abitbol.",
     "category": "Autres",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=151"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=126"
   },
   {
     "id": 152,
@@ -937,7 +937,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Saby Benveniste rend hommage à Salomon Abitbol et à son engagement éducatif.",
     "category": "Autres",
     "region": "Lyon",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=152"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=125"
   },
   {
     "id": 153,
@@ -947,7 +947,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Roger Derhi témoigne du leadership d’André Darmon au sein du mouvement.",
     "category": "Pionniers",
     "region": "Toulouse",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=153"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=41"
   },
   {
     "id": 154,
@@ -957,7 +957,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Alain Benhamou raconte comment le DEJJ l’a aidé à prendre confiance et à grandir à Marseille.",
     "category": "Pionniers · Centres de vacances",
     "region": "Marseille",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=154"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=37"
   },
   {
     "id": 155,
@@ -967,7 +967,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Marc Meimoun rend hommage à Georges Fhal et à son engagement marseillais.",
     "category": "Autres",
     "region": "Marseille",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=155"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=36"
   },
   {
     "id": 156,
@@ -977,7 +977,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Jean-Claude Bensoussan raconte la nomination d’Esther Abitbol et la création de la délégation lyonnaise.",
     "category": "Création · Pionniers",
     "region": "Lyon",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=156"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=3"
   },
   {
     "id": 157,
@@ -987,7 +987,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Germain Belassein raconte son entrée dans la famille du DEJJ à Lyon.",
     "category": "JAC · Centres de vacances",
     "region": "Lyon",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=157"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=50"
   },
   {
     "id": 158,
@@ -997,7 +997,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Raphaël Serfaty raconte l’arrivée de familles juives à Marseille en 1962 et l’action de Rikki auprès des jeunes.",
     "category": "Unités communautaires / REDEF · Centres de vacances",
     "region": "Marseille",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=158"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=34"
   },
   {
     "id": 159,
@@ -1017,7 +1017,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Charles Benchetrit se souvient du 15 avenue de la Victoire à Nice et des fondateurs du mouvement.",
     "category": "JAC · Centres de vacances",
     "region": "Nice",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=160"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=29"
   },
   {
     "id": 161,
@@ -1027,7 +1027,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Nicole Samak raconte son arrivée de Constantine à Nice et ses premiers camps au DEJJ.",
     "category": "JAC",
     "region": "Nice",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=161"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=28"
   },
   {
     "id": 162,
@@ -1037,7 +1037,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Monique et Éric Sultan partagent des souvenirs de Ralph Sultan.",
     "category": "Autres",
     "region": "Paris",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=162"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=20"
   },
   {
     "id": 163,
@@ -1047,7 +1047,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Joseph Gabay rassemble des témoignages de proches de Ralph Sultan.",
     "category": "Autres",
     "region": "Paris",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=163"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=19"
   },
   {
     "id": 164,
@@ -1057,7 +1057,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Bruno Guez évoque la formation des cadres et les publications réalisées par Ralph Sultan.",
     "category": "Autres",
     "region": "Paris",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=164"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=18"
   },
   {
     "id": 165,
@@ -1067,7 +1067,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Maurice Arama se souvient de son amitié et de son travail aux côtés de Ralph Sultan.",
     "category": "Autres",
     "region": "Paris",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=165"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=17"
   },
   {
     "id": 166,
@@ -1077,7 +1077,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Shmuel Trigano raconte la découverte des lieux communautaires après l’arrivée en France.",
     "category": "JAC",
     "region": "Paris",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=166"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=12"
   },
   {
     "id": 167,
@@ -1087,7 +1087,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "André Rosilio partage un regard personnel sur l’action du DEJJ dans les deux pays.",
     "category": "Autres",
     "region": "Paris",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=167"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=10"
   },
   {
     "id": 168,
@@ -1097,7 +1097,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Jean-Claude Bensoussan revient sur la vision fondatrice d’Edgar Guedj et la naissance du projet DEJJ.",
     "category": "Autres",
     "region": "Paris",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=168"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=9"
   },
   {
     "id": 169,
@@ -1107,7 +1107,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Un récit de la création de la délégation toulousaine et de la rencontre entre André Darmon et Edgar Guedj.",
     "category": "Création · JAC",
     "region": "Toulouse",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=169"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=6"
   },
   {
     "id": 170,
@@ -1117,7 +1117,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Gisèle Mamane-Corcos partage un souvenir lié à la mémoire du DEJJ à Toulouse.",
     "category": "Unités communautaires / REDEF · Centres de vacances",
     "region": "Toulouse",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=170"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=39"
   },
   {
     "id": 171,
@@ -1127,7 +1127,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Maurice Arama raconte ses débuts de journaliste dans Maroc Presse.",
     "category": "Autres",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=171"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=22"
   },
   {
     "id": 172,
@@ -1137,7 +1137,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Maud Berreby raconte le projet d’Alya d’un groupe d’amis marseillais, anciens du DEJJ.",
     "category": "Aleh DEJJ",
     "region": "",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=172"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=84"
   },
   {
     "id": 173,
@@ -1147,7 +1147,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Haïm Benlolo retrace la création des Pionniers, des bases pionnières et de la formation des cadres.",
     "category": "Création · Pionniers",
     "region": "Paris",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=173"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=63"
   },
   {
     "id": 174,
@@ -1157,7 +1157,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Serge Aharfi partage un hommage personnel à Georges Fhal.",
     "category": "Autres",
     "region": "Marseille",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=174"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=38"
   },
   {
     "id": 175,
@@ -1167,7 +1167,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Charles Ohnona raconte la création du DEJJ en France et le rôle de Georges Fhal.",
     "category": "Unités communautaires / REDEF · Centres de vacances",
     "region": "Marseille",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=175"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=35"
   },
   {
     "id": 176,
@@ -1177,7 +1177,7 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Lucien Samak raconte ses souvenirs autour du 15 avenue de la Victoire à Nice et du DEJJ.",
     "category": "JAC · Centres de vacances",
     "region": "Nice",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=176"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=30"
   },
   {
     "id": 177,
@@ -1187,6 +1187,6 @@ export const SAGA_TESTIMONIALS = [
     "summary": "Elias Levy rend hommage à Ralph Sultan et à son engagement communautaire.",
     "category": "Autres",
     "region": "Paris",
-    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=177"
+    "url": "https://www.dejjlasaga.com/fr/temoignages.php?id=16"
   }
 ];
