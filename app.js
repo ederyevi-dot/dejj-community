@@ -155,7 +155,7 @@ const S = {
   cfgBooster: null, cfgApp: null, cfgChabbat: null,
   rsvpCounts: {}, rsvpNames: {}, myRsvps: [], collection: new Map(),
   dayCard: null, dayWord: null, boosterLog: null,
-  lock: false, authMode: 'login', pendingProfile: null,
+  lock: false, authMode: 'login', pendingProfile: null, authChecking: false,
   del: localStorage.getItem('dejj-del') || 'Marseille',
   wordState: { guess: '', hint: false, revealed: false, result: '' },
   quizState: { i: 0, score: 0, picked: null, done: false, order: null },
@@ -1207,6 +1207,7 @@ function photoField(v = '', name = 'image') {
 }
 
 function pageAccount() {
+  if (S.user && S.authChecking) return '<div class="block"><p>Vérification de ton accès à l’espace équipe…</p></div>';
   if (S.user && !can('animateur')) {
     const pending = myRole() === 'pending';
     return `<div class="auth block tape"><span class="kicker">Espace réservé à l’équipe</span>${cut(pending ? 'Demande en attente' : 'Accès non autorisé', 'mid')}
@@ -2441,6 +2442,7 @@ if (CONFIGURED && !DEMO) {
   onAuthStateChanged(auth, async (user) => {
     S.user = user;
     S.profile = null;
+    S.authChecking = !!user;
     userUnsubs.forEach((u) => u()); userUnsubs = [];
     eventStatsUnsubs.forEach((u) => u()); eventStatsUnsubs = [];
     unsubs.forEach((u) => u()); unsubs.length = 0;
@@ -2459,6 +2461,7 @@ if (CONFIGURED && !DEMO) {
       S.events = []; S.news = []; S.cards = []; S.anecdotes = []; S.quiz = [];
       S.words = []; S.dailies = []; S.parashot = [];
     }
+    S.authChecking = false;
     if (route().startsWith('#/admin') && can('animateur')) loadAdmin(); else refresh(true);
   });
 }
