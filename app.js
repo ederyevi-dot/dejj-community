@@ -1039,8 +1039,9 @@ function showStage(pack, wasNew) {
       if (started) return; started = true;
       const pk = $('#pack'); const tb = $('#tear'); if (tb) tb.disabled = true;
       const h = $('.hint', body); if (h) h.textContent = '';
-      pk.classList.add('charge'); await sleep(650);
-      pk.classList.add('tear'); body.querySelector('.pk-cards-under')?.classList.add('emerge');
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      pk.classList.add('charge'); await sleep(reduceMotion ? 0 : 650);
+      pk.classList.remove('charge'); pk.classList.add('tear'); body.querySelector('.pk-cards-under')?.classList.add('emerge');
       sparks(18, '#ffdca0', .75); await sleep(900);
       pk.classList.add('out'); await sleep(500);
       showDeck();
