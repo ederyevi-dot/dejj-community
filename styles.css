@@ -2515,3 +2515,28 @@ button,input,select,textarea{font-size:1.05rem;}
   outline:0!important;
   box-shadow:inset 0 1px 2px rgba(255,255,255,.18),inset 0 -2px 4px rgba(0,0,0,.3)!important;
 }
+
+
+/* Retouche visuelle du booster : suppression des reflets verticaux blancs sur la face */
+.pk.dejj-packet .pk-body {
+  border:1px solid rgba(184,141,57,.72)!important;
+  background:linear-gradient(160deg,#10264a 0%,#071a36 48%,#0d2345 100%)!important;
+  box-shadow:inset 0 0 0 1px rgba(184,141,57,.16),inset 0 0 14px rgba(0,0,0,.24)!important;
+}
+.pk.dejj-packet .pk-body::before {
+  content:none!important;
+  display:none!important;
+  background:none!important;
+}
+.pk.dejj-packet .pk-body::after {
+  content:none!important;
+  display:none!important;
+  background:none!important;
+}
+.pk.dejj-packet .dejj-pack-frame {
+  border-color:rgba(198,160,76,.72)!important;
+  box-shadow:none!important;
+}
+.pk.dejj-packet .dejj-pack-frame::before {
+  border-color:rgba(198,160,76,.38)!important;
+}
