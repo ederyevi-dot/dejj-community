@@ -2092,7 +2092,7 @@ document.addEventListener('input', (e) => {
   if (!form) return;
   const data = Object.fromEntries([...form.querySelectorAll('[data-prep-field]')].map(el => [el.name, el.value]));
   try { localStorage.setItem('dejj-activity-prep', JSON.stringify(data)); } catch {}
-  const status = $('#prep-saved'); if (status) status.textContent = 'Modifications enregistrées sur cet appareil';
+  const status = $('#prep-saved'); if (status) { status.textContent = 'Enregistrée automatiquement ✓'; status.classList.add('is-saved'); }
 });
 document.addEventListener('change', (e) => {
   const albumControl = e.target.closest('[data-album-control]');
@@ -2135,9 +2135,9 @@ document.addEventListener('click', async (e) => {
       try {
         localStorage.setItem('dejj-activity-prep', JSON.stringify(data));
         toast('Fiche enregistrée sur cet appareil.');
-        const status = $('#prep-saved'); if (status) status.textContent = 'Fiche enregistrée';
+        const status = $('#prep-saved'); if (status) { status.textContent = 'Fiche enregistrée ✓'; status.classList.add('is-saved'); }
       } catch {
-        toast('Enregistrement impossible : espace de stockage indisponible.');
+        const status = $('#prep-saved'); if (status) { status.textContent = 'Échec de l’enregistrement sur cet appareil'; status.classList.remove('is-saved'); }\n        toast('Enregistrement impossible : espace de stockage indisponible.');
       }
       break;
     }
@@ -2146,37 +2146,36 @@ document.addEventListener('click', async (e) => {
       if (!form) break;
       let data = Object.fromEntries([...form.querySelectorAll('[data-prep-field]')].map(el => [el.name, el.value]));
       let chosen = null; try { chosen = JSON.parse(localStorage.getItem('dejj-selected-content') || 'null'); } catch {}
-      if (chosen && confirm('Préremplir le titre, le thème et le niveau avec la page de contenu choisie ?')) { for (const [key,value] of Object.entries({title:chosen.title,theme:chosen.theme,age:chosen.level})) { const field=form.elements.namedItem(key); if(field) field.value=value||''; } data=Object.fromEntries([...form.querySelectorAll('[data-prep-field]')].map(el=>[el.name,el.value])); }
+      if (chosen && confirm('Préremplir le titre, le thème et le niveau avec la page de contenu choisie ?')) {
+        for (const [key,value] of Object.entries({title:chosen.title,theme:chosen.theme,age:chosen.level})) {
+          const field = form.elements.namedItem(key); if (field) field.value = value || '';
+        }
+        data = Object.fromEntries([...form.querySelectorAll('[data-prep-field]')].map(el => [el.name, el.value]));
+      }
       try { localStorage.setItem('dejj-activity-prep', JSON.stringify(data)); } catch {}
       const safe = value => String(value || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-      const fields = ['title','age','duration','objectives','theme','place','materials','steps','roles','safety','assessment'];
-      const content = fields.map((key) => {
+      const content = Object.keys(ACTIVITY_SHEET_LAYOUT).map(key => {
         const p = ACTIVITY_SHEET_LAYOUT[key];
         const value = safe(data[key]).replace(/\r?\n/g, '<br>');
         return '<div class="sheet-field field-' + key + '" style="left:' + p.left + ';top:' + p.top + ';width:' + p.width + ';height:' + p.height + ';">' + value + '</div>';
       }).join('');
-      let printWindow = window.open('', '_blank');
-      let printFrame = null;
-      if (!printWindow) {
-        printFrame = document.createElement('iframe');
-        printFrame.title = 'Impression de la fiche DEJJ';
-        printFrame.style.cssText = 'position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none';
-        document.body.appendChild(printFrame);
-        printWindow = printFrame.contentWindow;
-      }
-      const imageUrl = new URL('/fiche-activite-dejj.jpg', location.origin).href;
-      printWindow.document.open();
-      printWindow.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Fiche d’activité DEJJ</title><style>@page{size:A4 portrait;margin:0}*{box-sizing:border-box}html,body{margin:0;width:210mm;height:297mm;background:#fff}.sheet{position:relative;width:210mm;height:297mm;overflow:hidden}.sheet-image{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}.sheet-field{position:absolute;overflow:hidden;overflow-wrap:anywhere;white-space:normal;color:#102b58;font:600 8pt/1.2 Arial,sans-serif;padding:0 .5mm}.field-title,.field-age,.field-duration{font-size:9pt;white-space:nowrap}.field-objectives,.field-theme,.field-place{font-weight:500;line-height:1.25}.field-materials{font-size:7.4pt;line-height:6.6mm}.field-steps{font-size:7.4pt;line-height:12.1mm}.field-roles{font-size:7.7pt;line-height:7.1mm}.field-safety,.field-assessment{font-size:7.2pt;line-height:7.1mm}@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style></head><body><main class="sheet"><img class="sheet-image" src="' + safe(imageUrl) + '" alt="">' + content + '</main></body></html>');
-      printWindow.document.close();
-      const image = printWindow.document.querySelector('.sheet-image');
-      const cleanupPrintFrame = () => { if (printFrame) printFrame.remove(); };
-      const startPrint = () => printWindow.setTimeout(() => {
-        printWindow.focus();
-        printWindow.print();
-        if (printFrame) printWindow.addEventListener('afterprint', cleanupPrintFrame, { once: true });
-      }, 250);
+      document.querySelector('#dejj-print-styles')?.remove();
+      document.querySelector('#dejj-activity-print')?.remove();
+      const printStyles = document.createElement('style');
+      printStyles.id = 'dejj-print-styles';
+      printStyles.textContent = '@media print{@page{size:A4 portrait;margin:0}html,body{margin:0!important;width:210mm!important;height:297mm!important;background:#fff!important}body>*:not(#dejj-activity-print){display:none!important}#dejj-activity-print{display:block!important;position:fixed!important;inset:0!important;width:210mm!important;height:297mm!important;z-index:2147483647!important;background:#fff!important}.dejj-print-sheet{position:relative;width:210mm;height:297mm;overflow:hidden}.dejj-print-sheet img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}.dejj-print-sheet .sheet-field{position:absolute;overflow:hidden;overflow-wrap:anywhere;white-space:normal;color:#102b58;font:600 8pt/1.2 Arial,sans-serif;padding:0 .5mm}.dejj-print-sheet .field-title,.dejj-print-sheet .field-age,.dejj-print-sheet .field-duration{font-size:9pt;white-space:nowrap}.dejj-print-sheet .field-objectives,.dejj-print-sheet .field-theme,.dejj-print-sheet .field-place{font-weight:500;line-height:1.25}.dejj-print-sheet .field-materials{font-size:7.4pt;line-height:6.6mm}.dejj-print-sheet .field-steps{font-size:7.4pt;line-height:12.1mm}.dejj-print-sheet .field-roles{font-size:7.7pt;line-height:7.1mm}.dejj-print-sheet .field-safety,.dejj-print-sheet .field-assessment{font-size:7.2pt;line-height:7.1mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}';
+      const printRoot = document.createElement('div');
+      printRoot.id = 'dejj-activity-print';
+      printRoot.style.display = 'none';
+      printRoot.innerHTML = '<main class="dejj-print-sheet"><img src="' + safe(new URL('/fiche-activite-dejj.jpg', location.origin).href) + '" alt="">' + content + '</main>';
+      document.head.appendChild(printStyles);
+      document.body.appendChild(printRoot);
+      const image = printRoot.querySelector('img');
+      const cleanup = () => { printRoot.remove(); printStyles.remove(); };
+      window.addEventListener('afterprint', cleanup, { once: true });
+      const startPrint = () => window.setTimeout(() => window.print(), 250);
       if (image.complete) startPrint(); else image.addEventListener('load', startPrint, { once: true });
-      if (printFrame) printWindow.addEventListener('error', cleanupPrintFrame, { once: true });
+      const saved = $('#prep-saved'); if (saved) { saved.textContent = 'Fiche enregistrée · ouverture de l’impression'; saved.classList.add('is-saved'); }
       break;
     }
     case 'clear-activity': {
