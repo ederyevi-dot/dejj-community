@@ -1339,7 +1339,13 @@ function pageAccount() {
         <div class="row"><button class="btn btn-small" type="button" data-act="demosignin" data-v="member">Membre</button><button class="btn btn-small navy" type="button" data-act="demosignin" data-v="admin">Administrateur</button></div></div>` : ''}
       <form data-form="auth">
         ${reg ? `<label class="f" for="a-name">Prénom ou pseudo</label><input id="a-name" name="name" required maxlength="60" autocomplete="nickname">
-        <label class="f" for="a-del">Délégation</label><select id="a-del" name="delegation">${cities.map((d) => `<option>${d}</option>`).join('')}</select>` : ''}
+        <label class="f" for="a-del">Délégation</label><select id="a-del" name="delegation" required><option value="" selected disabled>Choisir une délégation</option>${cities.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join('')}</select>
+        <label class="f" for="a-animator-since">Depuis combien de temps es-tu animateur ?</label><select id="a-animator-since" name="animatorSince" required>
+          <option value="" selected disabled>Choisir une réponse</option><option value="not-yet">Je ne suis pas encore animateur</option><option value="under-1">Moins d’un an</option><option value="1-3">Entre 1 et 3 ans</option><option value="over-3">Plus de 3 ans</option>
+        </select>
+        <label class="f" for="a-training">Formation envisagée</label><select id="a-training" name="trainingPlan" required>
+          <option value="none">Aucune pour le moment</option><option value="bafa">Je vais passer le BAFA</option><option value="maayan">Je vais passer Maayan</option><option value="both">Je vais passer le BAFA et Maayan</option>
+        </select>` : ''}
         <label class="f" for="a-mail">E-mail</label><input id="a-mail" name="email" type="email" required autocomplete="email">
         <label class="f" for="a-pw">Mot de passe</label><input id="a-pw" name="password" type="password" required minlength="6" autocomplete="${reg ? 'new-password' : 'current-password'}">
         <p class="muted" style="font-size:.82rem">En créant un compte, tu acceptes que ton nom, ton e-mail et tes inscriptions soient enregistrés pour le fonctionnement de l’application. Ton e-mail est réservé aux administrateurs ; les animateurs et responsables voient uniquement ton nom et ta délégation.</p>
@@ -2389,8 +2395,11 @@ document.addEventListener('submit', async (e) => {
     const email = String(fd.get('email')).trim(), pw = String(fd.get('password'));
     try {
       if (S.authMode === 'register') {
-        const name = String(fd.get('name')).trim(); const delegation = String(fd.get('delegation'));
-        S.pendingProfile = { name, delegation };
+        const name = String(fd.get('name')).trim();
+        const delegation = String(fd.get('delegation'));
+        const animatorSince = String(fd.get('animatorSince'));
+        const trainingPlan = String(fd.get('trainingPlan'));
+        S.pendingProfile = { name, delegation, animatorSince, trainingPlan };
         const cred = await createUserWithEmailAndPassword(auth, email, pw);
         await updateProfile(cred.user, { displayName: name }).catch(() => {});
         toast('Bienvenue au DEJJ ! Ton compte est créé (rôle membre).');
@@ -2532,6 +2541,7 @@ async function ensureProfile(user) {
   const profile = {
     name: p.name || user.displayName || (user.email || '').split('@')[0], email: user.email || '',
     delegation: p.delegation || S.del, role: 'member', photoURL: '',
+    animatorSince: p.animatorSince || '', trainingPlan: p.trainingPlan || 'none',
     notifyEvents: true, notifyCards: true, notifyContent: true,
     createdAt: serverTimestamp(), lastBoosterDay: 0
   };
