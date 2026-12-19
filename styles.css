@@ -2049,3 +2049,12 @@ button,input,select,textarea{font-size:1.05rem;}
     animation:none!important;
   }
 }
+
+
+/* Choisir explicitement la face visible pendant le demi-tour du paquet. */
+.pk.dejj-packet:not(.show-reverse) .pk-reverse { visibility:hidden; }
+.pk.dejj-packet.show-reverse .pk-body { visibility:hidden!important; }
+.pk.dejj-packet.show-reverse .pk-reverse {
+  visibility:visible!important;
+  z-index:2!important;
+}
