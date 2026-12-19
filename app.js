@@ -98,10 +98,11 @@ const RAR = {
   legendaire: { label: 'Légendaire', w: 3, sym: '✦', desc: 'Holographie multicolore animée, effet spécial à l’ouverture.', col: '#ffcf3a' }
 };
 const ROLES = {
+  pending: { label: 'Accès en attente', rank: 0, desc: 'Demande reçue, en attente de validation par un responsable.' },
   admin: { label: 'Administrateur', rank: 4, desc: 'Tout gérer : contenus, cartes, membres, rôles, probabilités.' },
   responsable: { label: 'Responsable', rank: 3, desc: 'Gérer les événements, les inscriptions, les exports et le planning des contenus.' },
   animateur: { label: 'Animateur', rank: 2, desc: 'Consulter les événements, les inscrits et les contenus.' },
-  member: { label: 'Membre', rank: 1, desc: 'Participer aux événements, ouvrir le booster du jour, remplir son album.' }
+  member: { label: 'Ancien compte membre', rank: 1, desc: 'Compte sans accès à l’espace de l’équipe.' }
 };
 const DELS = { Marseille: 2995469, Paris: 2988507, Nice: 2990440, Lyon: 2996944 };
 const CATS = { personne: 'Personnalité', animateur: 'Animateur', objet: 'Objet', lieu: 'Lieu', evenement: 'Événement', rituel: 'Rituel' };
@@ -125,6 +126,9 @@ let D = null;
 function demoLoad() {
   try { D = JSON.parse(localStorage.getItem(DEMO_KEY)) || demoDefaults(); } catch { D = demoDefaults(); }
   if (!D.cards || !Object.keys(D.cards).length) D.cards = Object.fromEntries(SEED_CARDS.map((c) => [c.id, c]));
+  if (!D.users) D.users = {};
+  if (!D.users['demo-animateur']) D.users['demo-animateur'] = { name: 'Animateur démo', email: 'animateur@dejj.local', delegation: 'Marseille', role: 'animateur', lastBoosterDay: 0 };
+  if (D.user === 'demo-membre') D.user = null;
   demoPersist();
 }
 function demoPersist() { try { localStorage.setItem(DEMO_KEY, JSON.stringify(D)); } catch (e) { console.warn('demo plein', e); } }
@@ -137,7 +141,7 @@ function demoBeacon() {
 }
 function demoReset() { localStorage.removeItem(DEMO_KEY); demoLoad(); location.hash = '#/'; refresh(true); toast('Données de démonstration réinitialisées.'); }
 function demoSignIn(role) {
-  const uid = role === 'admin' ? 'demo-admin' : 'demo-membre';
+  const uid = role === 'admin' ? 'demo-admin' : 'demo-animateur';
   D.user = uid; demoPersist();
   S.user = { uid, email: D.users[uid].email };
   startDemoUser();
@@ -199,8 +203,8 @@ const sortCards = (list) => [...list].sort((a, b) => {
 const visibleCards = () => sortCards(allCards().filter((c) => c.published !== false));
 const packPool = () => visibleCards().filter((c) => c.inPack !== false);
 const cardById = (id) => allCards().find((c) => c.id === id) || null;
-const roleRank = (r) => (ROLES[r] ? ROLES[r].rank : 1);
-const myRole = () => S.profile?.role || 'member';
+const roleRank = (r) => (ROLES[r] ? ROLES[r].rank : 0);
+const myRole = () => S.profile?.role || 'pending';
 const can = (min) => roleRank(myRole()) >= roleRank(min);
 const isAdmin = () => myRole() === 'admin';
 const canManageEvents = () => can('responsable');
@@ -234,35 +238,36 @@ const icon = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-h
 
 /* ============================== Routage ============================== */
 const NAV = [
-  ['#/agenda', 'Agenda', 'calendar'], ['#/boosters', 'Booster', 'cards'], ['#/album', 'Album', 'album'],
-  ['#/', 'Accueil', 'home'], ['#/animateurs', 'Animateurs', 'user'], ['#/chabbat', 'Chabbat', 'candle']
+  ['#/', 'Accueil', 'home'], ['#/agenda', 'Agenda', 'calendar'],
+  ['#/animateurs', 'Outils équipe', 'user'], ['#/chabbat', 'Chabbat', 'candle']
 ];
 const route = () => location.hash || '#/';
 
 function renderNav() {
+  const team = can('animateur');
   const r = route();
-  const items = NAV.slice();
-  if (isAdmin()) items.push(['#/admin', 'Admin', 'gear']);
+  const items = team ? NAV.slice() : [];
+  if (team) items.push(['#/admin', can('responsable') ? 'Gestion' : 'Infos équipe', 'gear']);
   const on = (h) => (h === '#/' ? r === '#/' : r.startsWith(h));
-  const markup = items.map(([h, l, ic]) => `<a href="${h}" class="${on(h) ? 'on' : ''}" aria-label="${l}">${icon(ic)}<span>${l}</span></a>`).join('');
-  $('#nav').innerHTML = markup;
+  $('#nav').innerHTML = items.map(([h, l, ic]) => `<a href="${h}" class="${on(h) ? 'on' : ''}" aria-label="${l}">${icon(ic)}<span>${l}</span></a>`).join('');
   const mobile = $('#mobile-nav');
   if (mobile) {
-    const mobileItems = [
+    const mobileItems = team ? [
       ['#/', 'Accueil', 'home'],
       ['#/agenda', 'Agenda', 'calendar'],
-      ['#/album', 'Cartes', 'album'],
+      ['#/animateurs', 'Outils', 'user'],
       ['#/chabbat', 'Chabbat', 'candle'],
-      ['#/compte', 'Profil', 'user']
-    ];
+      ['#/compte', 'Compte', 'user']
+    ] : [];
     mobile.innerHTML = mobileItems.map(([h, l, ic]) => {
       const active = h === '#/' ? r === '#/' : r.startsWith(h);
       return `<a href="${h}" class="${active ? 'on' : ''}" aria-label="${l}">${icon(ic)}<span>${l}</span></a>`;
     }).join('');
+    mobile.style.display = team ? '' : 'none';
   }
   const acc = $('#head-account');
-  acc.textContent = S.user ? (S.profile?.name || 'Mon compte') : 'Connexion';
-  const n = notifications().length;
+  acc.textContent = team ? (S.profile?.name || 'Mon compte') : 'Connexion';
+  const n = team ? notifications().length : 0;
   const bn = $('#bell-n'); bn.hidden = !n; bn.textContent = n;
 }
 
@@ -282,12 +287,14 @@ function refresh(force = false) {
 window.addEventListener('hashchange', () => { closeModal(); refresh(true); window.scrollTo(0, 0); });
 
 function render() {
-  const r = route();
   const v = $('#view');
+  if (!can('animateur')) {
+    v.innerHTML = pageAccount();
+    return;
+  }
+  const r = route();
   let html;
   if (r === '#/agenda') html = pageAgenda();
-  else if (r === '#/boosters') html = pageBoosters();
-  else if (r === '#/album') html = pageAlbum();
   else if (r === '#/animateurs') html = pageAnimateurs();
   else if (r === '#/saga' || r === '#/infos') { location.replace('#/'); html = pageHome(); }
   else if (r === '#/chabbat') html = pageChabbat();
@@ -295,9 +302,9 @@ function render() {
   else if (r.startsWith('#/admin')) html = pageAdmin();
   else html = pageHome();
   v.innerHTML = html;
-  v.querySelectorAll('.pack-preview .pk.dejj-packet').forEach(enablePackRotation);
   hydrate();
 }
+
 
 /* ============================== Cartes ============================== */
 const initials = (name) => String(name || '?').split(/\s+/).filter(Boolean).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
@@ -561,141 +568,32 @@ function anecdoteOfDay() {
 }
 
 function pageHome() {
-  const evs = upcomingEvents().slice(0, 3);
-  const dc = S.dayCard || dailyCard();
-  const an = anecdoteOfDay();
-  const all = visibleCards();
-  const ownedCards = all.filter((c) => S.collection?.has(c.id)).slice(0, 3);
-  const memberName = S.profile?.name || S.user?.displayName || S.user?.email?.split('@')[0] || 'Bienvenue';
-  const roleName = ROLES[myRole()]?.label || 'Membre';
-  const featured = evs[0];
-  const featuredDate = featured ? toDate(featured.date) : null;
-  const featuredPct = featured && Number(featured.capacity) > 0
-    ? Math.min(100, Math.round((evCounts(featured).confirmedN / Number(featured.capacity)) * 100)) : null;
+  const name = S.profile?.name || S.user?.displayName || S.user?.email?.split('@')[0] || 'équipe DEJJ';
+  const events = upcomingEvents().slice(0, 4);
   const news = activeNews().slice(0, 3);
   return `
-  <div class="home-mobile">
-    <section class="mobile-welcome">
-      <div class="mobile-welcome-copy">
-        <span class="mobile-eyebrow">${S.user ? 'Ravi de te retrouver' : 'Bienvenue dans la communauté'}</span>
-        <h1>Bonjour, ${esc(memberName)} !</h1>
-        <span class="mobile-role">${esc(roleName)}</span>
-      </div>
-      <button class="mobile-notif" data-act="notifs" aria-label="Voir les notifications">${icon('bell')}${notifications().length ? `<span>${notifications().length}</span>` : ''}</button>
+    <section class="block dark" style="margin-bottom:1rem">
+      <span class="kicker">DEJJ Community · espace équipe</span>
+      ${cut('Bonjour ' + name, 'big')}
+      <p class="serif" style="font-size:1.12rem;max-width:48rem">Les outils pour préparer les activités, suivre l’agenda et transmettre la vie du DEJJ. Cet espace est réservé aux animateurs, responsables et administrateurs.</p>
     </section>
-    <section class="mobile-brandline">
-      <img src="logo-flame.png" alt="Logo DEJJ">
-      <div><strong>DEJJ COMMUNITY</strong><small>Le réseau de la jeunesse</small></div>
-    </section>
-    <a class="mobile-search" href="#/agenda" aria-label="Rechercher dans les événements">${icon('calendar')}<span>Retrouver un événement ou une activité…</span>${icon('news')}</a>
-
-    <section class="mobile-shabbat-panel">
-      <div class="mobile-section-head"><span>Chabbat & vie juive</span><a href="#/chabbat">Tout voir</a></div>
-      <div class="mobile-shabbat-content">
-        <div class="mobile-shabbat-title">Prochain Chabbat · ${esc(S.del)}</div>
-        <div id="js-shabbat-mobile" data-mini="1">Chargement des horaires…</div>
-        <a class="mobile-shabbat-link" href="#/chabbat">Horaires, paracha et infos communautaires</a>
-      </div>
-    </section>
-
-    <nav class="mobile-shortcuts" aria-label="Accès rapides">
-      <a href="#/agenda"><span class="mobile-shortcut-icon">${icon('calendar')}</span><strong>Agenda</strong><small>Les activités</small></a>
-      <a href="#/album"><span class="mobile-shortcut-icon">${icon('album')}</span><strong>Album & cartes</strong><small>${S.collection?.size || 0} débloquée(s)</small></a>
-      <a href="#/chabbat"><span class="mobile-shortcut-icon">${icon('candle')}</span><strong>Chabbat</strong><small>${esc(S.del)}</small></a>
-      <a href="#/compte"><span class="mobile-shortcut-icon">${icon('user')}</span><strong>Mon espace</strong><small>${S.user ? 'Mon profil' : 'Connexion'}</small></a>
-    </nav>
-
-    <section class="mobile-home-section">
-      <div class="mobile-section-head"><h2>Événements à la une</h2><a href="#/agenda">Voir l’agenda</a></div>
-      ${featured ? `
-        <button class="mobile-featured-event" data-act="event" data-id="${esc(featured.id)}">
-          ${featured.image ? `<img class="mobile-featured-image" src="${esc(featured.image)}" alt="" loading="lazy">` : `<div class="mobile-featured-image mobile-event-placeholder">${icon('calendar')}</div>`}
-          <span class="mobile-featured-copy">
-            <strong>${esc(featured.title)}</strong>
-            <small>${esc(featuredDate.toLocaleDateString('fr-FR',{day:'numeric',month:'long'}))}${featured.place ? ' · '+esc(featured.place) : ''}</small>
-            <span class="mobile-event-status">${featured.registrationOpen === false ? 'Inscriptions fermées' : featured.registrationUrl || S.user ? 'Inscriptions ouvertes' : 'Connecte-toi pour t’inscrire'}</span>
-            ${featuredPct !== null ? `<span class="mobile-progress"><i style="width:${featuredPct}%"></i></span><small>${featuredPct}% des places réservées</small>` : ''}
-            <span class="mobile-event-cta">Découvrir l’événement</span>
-          </span>
-        </button>
-      ` : '<div class="mobile-empty">Aucun événement à la une pour le moment.</div>'}
-      ${evs.slice(1,3).map((ev) => `<button class="mobile-event-row" data-act="event" data-id="${esc(ev.id)}"><span>${icon('calendar')}</span><span><strong>${esc(ev.title)}</strong><small>${esc(fmtDay(toDate(ev.date)))} · ${esc(ev.place || 'Lieu à préciser')}</small></span><b></b></button>`).join('')}
-    </section>
-
-    <section class="mobile-home-section mobile-collection-section">
-      <div class="mobile-section-head"><h2>Mon album & cartes</h2><a href="#/album">Ouvrir l’album</a></div>
-      <div class="mobile-collection-summary"><span>${icon('album')}</span><strong>${S.collection?.size || 0} / ${all.length}</strong><small>cartes débloquées</small><a href="#/boosters">Ouvrir un booster </a></div>
-      <div class="mobile-card-strip">
-        ${ownedCards.length ? ownedCards.map((c) => `<button class="mobile-card-tile" data-act="card" data-id="${esc(c.id)}">${cardImage(c) ? `<img src="${esc(cardImage(c))}" alt="" loading="lazy">` : '<span class="mobile-card-placeholder">DEJJ</span>'}<strong>${esc(c.name || 'Carte DEJJ')}</strong></button>`).join('') : '<p class="mobile-empty">Tes premières cartes t’attendent dans les boosters.</p>'}
-      </div>
-    </section>
-
-    <section class="mobile-home-section">
-      <div class="mobile-section-head"><h2>Actualités & notifications</h2><button data-act="notifs">Notifications</button></div>
-      ${news.length ? news.map((n) => `<article class="mobile-news-item"><span class="mobile-news-dot"></span><div><strong>${esc(n.title)}</strong><p>${esc(n.body)}</p></div></article>`).join('') : an ? `<article class="mobile-news-item"><span class="mobile-news-dot"></span><div><strong>${esc(an.title)}</strong><p>${esc(an.body || an.summary || '')}</p></div></article>` : '<div class="mobile-empty">Les nouvelles de la communauté apparaîtront ici.</div>'}
-    </section>
-  </div>
-
-  <div class="home-desktop">
-    <section class="desktop-hero">
-      <span class="desktop-date">${esc(fmtDay(new Date()))}</span>
-      ${cut('DEJJ Community', 'big')}
-      <p>Événements, cartes à collectionner, mémoire de l’association : toute la communauté au même endroit.</p>
-      <div class="desktop-hero-actions">
-        <span>${!S.user ? 'Ton booster du jour t’attend.' : canOpenBooster() ? 'Ton booster du jour t’attend.' : 'Booster du jour déjà ouvert.'}</span>
-        <a class="btn desktop-gold-btn" href="#/boosters">${S.user && canOpenBooster() ? 'Ouvrir mon booster' : 'Voir les boosters'}</a>
-        <a class="btn desktop-outline-btn" href="#/agenda">Voir l’agenda</a>
-      </div>
-      <div class="desktop-hero-mark" aria-label="Logos DEJJ"><div class="desktop-hero-logo-stack" aria-hidden="true"><img src="logo-flame.png" alt=""><img src="logo-flame.png" alt=""><img src="logo-flame.png" alt=""><img src="logo-flame.png" alt=""><img src="logo-flame.png" alt=""></div><span><b>DEJJ</b><small>Un mouvement pour tous</small></span></div>
-    </section>
-
-    <div class="desktop-feature-grid">
-      <section class="desktop-panel desktop-saga">
-        <div class="desktop-panel-heading">
-          <h2>Anecdote du jour · La Saga</h2>
-          ${an?.region ? `<span class="desktop-tag">${esc(an.region)}</span>` : ''}
-        </div>
-        ${an ? `
-          <h3>${esc(an.year || '')} · ${esc(an.title)}</h3>
-          ${an.image || an.photo || an.imageUrl ? `<img class="desktop-saga-image" src="${esc(an.image || an.photo || an.imageUrl)}" alt="" loading="lazy">` : ''}
-          <p>${esc(an.body || an.summary || '')}</p>
-          ${an.url ? `<a class="desktop-text-link" href="${esc(an.url)}" target="_blank" rel="noopener noreferrer">Lire le témoignage dans les archives de La Saga</a>` : ''}
-          ${an.category ? `<span class="desktop-tag desktop-saga-tag">${esc(an.category)} · Archives DEJJ</span>` : ''}
-        ` : '<p class="muted">Une anecdote de la Saga sera publiée ici chaque jour.</p>'}
-      </section>
-
-      <div class="desktop-right-stack">
-        <section class="desktop-panel desktop-shabbat">
-          <span class="desktop-eyebrow">Chabbat · ${esc(S.del)}</span>
-          <div id="js-shabbat-desktop" data-mini="1">Chargement des horaires…</div>
-          <a href="#/chabbat">Horaires et paracha</a>
-        </section>
-        <section class="desktop-panel desktop-events">
-          <h2>Prochains événements</h2>
-          ${evs.length ? `<div class="events">${evs.slice(0,2).map(eventRow).join('')}</div>` : '<p>Aucun événement programmé pour le moment.</p>'}
-          <a class="desktop-agenda-link" href="#/agenda">▣ Consulter l’agenda complet</a>
-        </section>
-      </div>
+    <div class="grid g2" style="margin-bottom:1rem">
+      <a class="block" href="#/animateurs"><span class="kicker">Préparer</span><h2 class="serif">Boîte à outils des animateurs</h2><p>Retrouver les fiches pédagogiques et remplir la fiche d’activité DEJJ.</p><span class="btn btn-small">Ouvrir les outils</span></a>
+      <a class="block" href="#/agenda"><span class="kicker">Organiser</span><h2 class="serif">Agenda de l’équipe</h2><p>Consulter les prochaines activités et leurs informations pratiques.</p><span class="btn btn-small">Voir l’agenda</span></a>
+      <a class="block" href="#/chabbat"><span class="kicker">Repères</span><h2 class="serif">Chabbat & vie juive</h2><p>Horaires par ville et paracha de la semaine.</p><span class="btn btn-small">Voir les horaires</span></a>
+      ${can('responsable') ? '<a class="block" href="#/admin"><span class="kicker">Administrer</span><h2 class="serif">Gestion de l’application</h2><p>Événements, contenus, inscriptions et rôles selon ton niveau d’accès.</p><span class="btn btn-small">Ouvrir la gestion</span></a>' : ''}
     </div>
-
-    <section class="desktop-panel desktop-history">
-      <div class="desktop-history-heading">
-        <h2>Mémoire · Depuis 1949 — L’histoire du DEJJ</h2>
-      </div>
-      <div class="desktop-history-cards">
-        <article><h3>1949 · Fondation au Maroc</h3><p>Création du Département Éducatif de la Jeunesse Juive (DEJJ) au Maroc. Éducation informelle, formation des cadres et premiers camps d’été pour la jeunesse.</p></article>
-        <article class="history-france"><p class="dejj-history-title-clean">1962 · L’arrivée en France</p><p>Accueil et encadrement des familles juives d’Afrique du Nord à Marseille, Lyon et Paris. Rikki Serfaty, figures historiques et essor des activités éducatives.</p></article>
-        <article><h3>ALEH DEJJ — Un réseau pour la vie</h3><p>Transmission intergénérationnelle, archives vivantes, réunions des anciens et engagement continu au service des jeunes générations.</p></article>
-      </div>
-      <a class="desktop-text-link" href="#/saga">Découvrir toute l’histoire et les archives</a>
-    </section>
-
-    <section class="desktop-news">
-      <h2>Actualités du moment — Les nouvelles de la communauté</h2>
-      <div>${activeNews().length ? activeNews().slice(0, 6).map(newsItem).join('') : '<p>Aucune actualité en cours. <span class="desktop-tag">Info communauté</span></p>'}</div>
-    </section>
-  </div>`;
+    <div class="grid g2">
+      <section class="block"><span class="kicker">Calendrier</span><h2 class="serif">Prochaines activités</h2>
+        ${events.length ? `<div class="events">${events.map(eventRow).join('')}</div>` : '<p class="muted">Aucune activité à venir.</p>'}
+        <a class="btn btn-small alt" href="#/agenda">Consulter l’agenda</a>
+      </section>
+      <section class="block"><span class="kicker">Informations</span><h2 class="serif">Actualités de l’équipe</h2>
+        ${news.length ? news.map(newsItem).join('') : '<p class="muted">Aucune actualité publiée.</p>'}
+      </section>
+    </div>`;
 }
+
 function activeNews() {
   const now = Date.now();
   return (S.news || []).filter((n) => {
@@ -1309,64 +1207,60 @@ function photoField(v = '', name = 'image') {
 }
 
 function pageAccount() {
+  if (S.user && !can('animateur')) {
+    const pending = myRole() === 'pending';
+    return `<div class="auth block tape"><span class="kicker">Espace réservé à l’équipe</span>${cut(pending ? 'Demande en attente' : 'Accès non autorisé', 'mid')}
+      <p>${pending ? 'Ta demande a été enregistrée. Un responsable doit valider ton rôle avant que tu puisses accéder aux outils.' : 'Ce compte n’a pas de rôle animateur, responsable ou administrateur. Contacte un responsable pour demander un accès équipe.'}</p>
+      <p class="muted">${esc(S.user.email || '')} · rôle actuel : ${esc(ROLES[myRole()]?.label || myRole())}</p>
+      <button class="btn navy" type="button" data-act="logout">Se déconnecter</button>
+    </div>`;
+  }
   if (!S.user) {
     const reg = S.authMode === 'register';
     const cities = shabbatCities().map((c) => c.name);
-    return `<div class="auth block tape"><span class="kicker">${reg ? 'Rejoindre' : 'Bon retour'}</span>${cut(reg ? 'Inscription' : 'Connexion', 'mid')}
+    return `<div class="auth block tape"><span class="kicker">Application de l’équipe DEJJ</span>${cut(reg ? 'Demander un accès' : 'Connexion équipe', 'mid')}
+      <p class="muted">Réservée aux animateurs, responsables et administrateurs. Les demandes d’accès sont vérifiées par l’équipe avant l’activation du compte.</p>
       ${!CONFIGURED && !DEMO ? '<p class="err">Firebase n’est pas encore configuré (firebase-config.js).</p>' : ''}
-      ${DEMO ? `<div class="demo-box"><b>Mode démo</b><p>Choisis un compte de test (aucune donnée réelle) :</p>
-        <div class="row"><button class="btn btn-small" type="button" data-act="demosignin" data-v="member">Membre</button><button class="btn btn-small navy" type="button" data-act="demosignin" data-v="admin">Administrateur</button></div></div>` : ''}
-      <form data-form="auth">
-        ${reg ? `<label class="f" for="a-name">Prénom ou pseudo</label><input id="a-name" name="name" required maxlength="60" autocomplete="nickname">
-        <label class="f" for="a-del">Délégation</label><select id="a-del" name="delegation">${cities.map((d) => `<option>${d}</option>`).join('')}</select>` : ''}
+      ${DEMO ? `<div class="demo-box"><b>Mode démo</b><p>Choisis un compte d’équipe de test (aucune donnée réelle) :</p>
+        <div class="row"><button class="btn btn-small" type="button" data-act="demosignin" data-v="animateur">Animateur</button><button class="btn btn-small navy" type="button" data-act="demosignin" data-v="admin">Administrateur</button></div></div>` : `<form data-form="auth">
+        ${reg ? `<label class="f" for="a-name">Nom ou prénom</label><input id="a-name" name="name" required maxlength="60" autocomplete="name">
+        <label class="f" for="a-del">Délégation</label><select id="a-del" name="delegation">${cities.map((d) => `<option>${esc(d)}</option>`).join('')}</select>` : ''}
         <label class="f" for="a-mail">E-mail</label><input id="a-mail" name="email" type="email" required autocomplete="email">
         <label class="f" for="a-pw">Mot de passe</label><input id="a-pw" name="password" type="password" required minlength="6" autocomplete="${reg ? 'new-password' : 'current-password'}">
-        <p class="muted" style="font-size:.82rem">En créant un compte, tu acceptes que ton nom, ton e-mail et tes inscriptions soient enregistrés pour le fonctionnement de l’application. Ton e-mail est réservé aux administrateurs ; les animateurs et responsables voient uniquement ton nom et ta délégation.</p>
+        ${reg ? '<p class="muted" style="font-size:.82rem">Après la création du compte, ton accès restera bloqué jusqu’à l’approbation d’un administrateur. Ton nom, ton e-mail et ta délégation seront visibles uniquement par l’administration.</p>' : ''}
         <p class="err" id="auth-err" hidden></p>
-        <div class="form-actions"><button class="btn" type="submit">${reg ? 'Créer mon compte' : 'Me connecter'}</button>
-          <button class="btn ghost" type="button" data-act="authmode">${reg ? 'J’ai déjà un compte' : 'Créer un compte'}</button></div>
+        <div class="form-actions"><button class="btn" type="submit">${reg ? 'Envoyer ma demande' : 'Me connecter'}</button>
+          <button class="btn ghost" type="button" data-act="authmode">${reg ? 'J’ai déjà un compte' : 'Demander un accès équipe'}</button></div>
         ${!reg ? '<p><button class="btn ghost btn-small" type="button" data-act="resetpw" style="box-shadow:none;padding-left:0">Mot de passe oublié</button></p>' : ''}
-      </form></div>`;
+      </form>`}</div>`;
   }
   const p = S.profile || {};
-  const cards = visibleCards();
-  const owned = cards.filter((c) => S.collection.has(c.id));
-  const dups = [...S.collection.values()].reduce((s, c) => s + Math.max(0, (Number(c.count) || 1) - 1), 0);
-  const pct = cards.length ? Math.round((owned.length / cards.length) * 100) : 0;
-  const myEvents = S.events.filter((e) => evStats(e).myStatus === 'yes' || evStats(e).myStatus === 'wait');
-  return `<span class="kicker">Mon espace</span>${cut('Mon compte', 'big')}
-  <div class="grid g2" style="margin-top:1rem">
-    <section class="block">
-      <h3 class="serif" style="font-size:1.5rem">${esc(p.name || S.user.email)}</h3>
-      <p class="type">${esc(S.user.email)}</p>
-      <p><span class="chip ${isAdmin() ? 'o' : ''}">${esc(ROLES[myRole()]?.label || 'Membre')}</span> <span class="chip y">${esc(p.delegation || S.del)}</span>${p.photoURL ? '' : ''}</p>
-      <form data-form="profile">
-        <label class="f" for="pf-name">Prénom ou pseudo</label><input id="pf-name" name="name" value="${esc(p.name || '')}" required maxlength="60">
-        <label class="f" for="pf-del">Délégation</label><select id="pf-del" name="delegation">${shabbatCities().map((c) => `<option ${(p.delegation || S.del) === c.name ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
-        ${photoField(p.photoURL || '', 'photoURL')}
-        <h4 class="type" style="margin:1rem 0 .3rem">Préférences d’alertes</h4>
-        <label class="chk"><input type="checkbox" name="notifyEvents" ${p.notifyEvents !== false ? 'checked' : ''}> Rappels d’événements (J-7, J-3, jour J)</label>
-        <label class="chk"><input type="checkbox" name="notifyCards" ${p.notifyCards !== false ? 'checked' : ''}> Nouvelle carte et carte du jour</label>
-        <label class="chk"><input type="checkbox" name="notifyContent" ${p.notifyContent !== false ? 'checked' : ''}> Nouveaux contenus (anecdotes et quiz)</label>
-        <div class="form-actions"><button class="btn" type="submit">Enregistrer</button><button class="btn navy" type="button" data-act="logout">Se déconnecter</button></div>
-      </form>
-    </section>
-    <section class="block alt">
-      <h3 class="serif">Mes statistiques</h3>
-      <div class="stats"><div><b>${owned.length}</b><small>cartes découvertes</small></div><div><b>${pct} %</b><small>album complété</small></div><div><b>${dups}</b><small>doublons</small></div><div><b>${myEvents.length}</b><small>événements</small></div></div>
-      <h3 class="serif" style="margin-top:1.2rem">Mes inscriptions</h3>
-      ${myEvents.length ? myEvents.map((e) => { const st = evStats(e); return `<div class="admin-item"><span><b>${esc(e.title)}</b><br><small class="muted">${esc(fmtDay(toDate(e.date)))} · ${esc(st.myStatus === 'wait' ? `liste d’attente (n°${st.waitRank})` : 'confirmé')}</small></span><button class="btn btn-small navy" data-act="rsvp" data-id="${esc(e.id)}" data-ans="no">Me désister</button></div>`; }).join('') : '<p class="muted">Aucune inscription pour le moment.</p>'}
-      <h3 class="serif" style="margin-top:1.2rem">Alertes et installation</h3>
-      <p>Les alertes de l’application (rappels, nouveautés) s’affichent dans la cloche. Pour recevoir les alertes sur l’appareil, active-les ici.</p>
-      <button class="btn btn-small" data-act="askperm">Activer les alertes locales</button>
-      <p class="muted" style="font-size:.85rem">Les notifications push quand l’application est fermée demandent Firebase Cloud Messaging et un serveur d’envoi (gratuit dans l’offre Spark pour un volume normal, voir Admin Règles &amp; limites).</p>
-      <p class="muted">Installer sur téléphone : menu du navigateur « Ajouter à l’écran d’accueil ».</p>
-      <a class="btn btn-small alt" href="#/album">Mon album</a>
-    </section>
-  </div>`;
+  return `<span class="kicker">Mon espace équipe</span>${cut('Mon compte', 'big')}
+    <div class="grid g2" style="margin-top:1rem">
+      <section class="block">
+        <h3 class="serif" style="font-size:1.5rem">${esc(p.name || S.user.email)}</h3>
+        <p class="type">${esc(S.user.email)}</p>
+        <p><span class="chip ${isAdmin() ? 'o' : ''}">${esc(ROLES[myRole()]?.label || myRole())}</span> <span class="chip y">${esc(p.delegation || S.del)}</span></p>
+        <form data-form="profile">
+          <label class="f" for="pf-name">Nom affiché</label><input id="pf-name" name="name" value="${esc(p.name || '')}" required maxlength="60">
+          <label class="f" for="pf-del">Délégation</label><select id="pf-del" name="delegation">${shabbatCities().map((c) => `<option ${(p.delegation || S.del) === c.name ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
+          ${photoField(p.photoURL || '', 'photoURL')}
+          <h4 class="type" style="margin:1rem 0 .3rem">Alertes de l’équipe</h4>
+          <label class="chk"><input type="checkbox" name="notifyEvents" ${p.notifyEvents !== false ? 'checked' : ''}> Rappels d’événements</label>
+          <label class="chk"><input type="checkbox" name="notifyContent" ${p.notifyContent !== false ? 'checked' : ''}> Nouvelles informations</label>
+          <div class="form-actions"><button class="btn" type="submit">Enregistrer</button><button class="btn navy" type="button" data-act="logout">Se déconnecter</button></div>
+        </form>
+      </section>
+      <section class="block alt">
+        <span class="kicker">Outils accessibles</span><h3 class="serif">Espace équipe DEJJ</h3>
+        <p>Les fonctions affichées dépendent du rôle attribué à ton compte.</p>
+        <p><a class="btn btn-small" href="#/agenda">Agenda</a> <a class="btn btn-small" href="#/animateurs">Fiches animateurs</a> <a class="btn btn-small" href="#/chabbat">Chabbat</a></p>
+        <a class="btn btn-small alt" href="#/admin">Gestion et informations</a>
+        <p class="muted" style="margin-top:1rem">Installer sur téléphone : menu du navigateur « Ajouter à l’écran d’accueil ».</p>
+      </section>
+    </div>`;
 }
 
-/* ============================== Notifications ============================== */
 function notifications() {
   const list = [];
   if (!S.user) return list;
@@ -2145,7 +2039,10 @@ document.addEventListener('click', async (e) => {
       break;
     }
     case 'authmode': S.authMode = S.authMode === 'login' ? 'register' : 'login'; render(); break;
-    case 'logout': if (auth) await signOut(auth); go('#/'); break;
+    case 'logout':
+      if (DEMO) { D.user = null; demoPersist(); S.user = null; S.profile = null; }
+      else if (auth) await signOut(auth);
+      go('#/compte'); break;
     case 'resetpw': {
       const mail = $('#a-mail')?.value;
       if (!mail) return showAuthErr('Saisis ton e-mail puis clique sur « Mot de passe oublié ».');
@@ -2355,7 +2252,7 @@ document.addEventListener('submit', async (e) => {
         S.pendingProfile = { name, delegation };
         const cred = await createUserWithEmailAndPassword(auth, email, pw);
         await updateProfile(cred.user, { displayName: name }).catch(() => {});
-        toast('Bienvenue au DEJJ ! Ton compte est créé (rôle membre).');
+        toast('Demande envoyée. Ton accès sera activé après validation par un responsable.');
       } else await signInWithEmailAndPassword(auth, email, pw);
       go('#/');
     } catch (er) { showAuthErr(authMsg(er)); }
@@ -2493,7 +2390,7 @@ async function ensureProfile(user) {
   const p = S.pendingProfile || {};
   const profile = {
     name: p.name || user.displayName || (user.email || '').split('@')[0], email: user.email || '',
-    delegation: p.delegation || S.del, role: 'member', photoURL: '',
+    delegation: p.delegation || S.del, role: 'pending', photoURL: '',
     notifyEvents: true, notifyCards: true, notifyContent: true,
     createdAt: serverTimestamp(), lastBoosterDay: 0
   };
@@ -2541,17 +2438,26 @@ if (DEMO) {
   demoLoad(); startDemoData();
 }
 if (CONFIGURED && !DEMO) {
-  startPublic(); loadDaily();
   onAuthStateChanged(auth, async (user) => {
     S.user = user;
+    S.profile = null;
+    userUnsubs.forEach((u) => u()); userUnsubs = [];
+    eventStatsUnsubs.forEach((u) => u()); eventStatsUnsubs = [];
+    unsubs.forEach((u) => u()); unsubs.length = 0;
+    refresh(true);
     if (user) {
-      try { await ensureProfile(user); } catch (e) { console.error(e); toast('Profil indisponible : vérifie les règles Firestore.'); }
-      startUser(user.uid);
-      if (!localStorage.getItem('dejj-seen-events')) localStorage.setItem('dejj-seen-events', String(Date.now()));
+      try {
+        await ensureProfile(user);
+        if (can('animateur')) {
+          startPublic(); loadDaily(); startUser(user.uid);
+          if (!localStorage.getItem('dejj-seen-events')) localStorage.setItem('dejj-seen-events', String(Date.now()));
+        }
+      } catch (e) { console.error(e); toast('Profil indisponible : vérifie les règles Firestore.'); }
     } else {
-      userUnsubs.forEach((u) => u()); userUnsubs = [];
-      eventStatsUnsubs.forEach((u) => u()); eventStatsUnsubs = [];
-      S.profile = null; S.rsvpNames = {}; S.myRsvps = []; S.rsvpCounts = {}; S.collection = new Map(); S.boosterLog = null;
+      S.profile = null; S.rsvpNames = {}; S.myRsvps = []; S.rsvpCounts = {};
+      S.collection = new Map(); S.boosterLog = null;
+      S.events = []; S.news = []; S.cards = []; S.anecdotes = []; S.quiz = [];
+      S.words = []; S.dailies = []; S.parashot = [];
     }
     if (route().startsWith('#/admin') && can('animateur')) loadAdmin(); else refresh(true);
   });
