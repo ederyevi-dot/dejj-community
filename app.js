@@ -809,7 +809,7 @@ function pageBoosters() {
   return `<span class="kicker">${isAdmin() ? 'Ouvertures illimitées pour l’administrateur' : 'Un booster gratuit par jour'}</span>${cut('Boosters', 'big')}
   <div class="block" style="margin-top:1.2rem;text-align:center">
     <div class="pack-preview"><div class="booster-rotation-stage">${packHTML("booster-preview")}</div></div>
-    <p class="booster-rotation-hint">Le sachet tourne sur 360°. Fais-le glisser avec le doigt ou la souris pour voir le recto et le verso.</p>
+    <p class="booster-rotation-hint">Le sachet tourne sur 360°. Fais-le glisser avec le doigt ou la souris pour voir le recto et le verso. Format : 6,5 × 12 × 0,4 cm.</p>
     <button class="btn ghost btn-small booster-spin-toggle" type="button" data-act="toggle-pack-spin" data-pack="booster-preview" aria-pressed="false">Pause rotation</button>
     <p class="serif" style="font-size:1.2rem">${cfg.packSize} cartes par booster${cfg.minRareLast ? ', la dernière au moins rare' : ''}.</p>
     ${!S.user ? '<a class="btn" href="#/compte">Se connecter pour ouvrir</a>'
