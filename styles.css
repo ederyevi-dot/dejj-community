@@ -2066,11 +2066,8 @@ button,input,select,textarea{font-size:1.05rem;}
 }
 
 /* Dimensions du booster DEJJ : proportion exacte 6,5 × 12 cm. */
-.pk.dejj-packet {
+.pack-preview .pk.dejj-packet {
   aspect-ratio:6.5 / 12!important;
   height:auto!important;
   min-height:0!important;
-}
-@media(max-width:600px) {
-  .pk.dejj-packet { min-height:0!important; }
 }
