@@ -1,14 +1,17 @@
 # DEJJ Community
 
-Application communautaire du DEJJ — un mouvement pour tous.
-Événements et inscriptions, cartes à collectionner (format vertical, esprit Pokémon TCG), boosters quotidiens,
-album personnel, horaires de Chabbat et paracha, contenus quotidiens, mémoire de l'association (La Saga)
-et administration sécurisée par rôles.
+Application interne du DEJJ destinée aux animateurs, responsables et administrateurs.
+Agenda d’équipe, fiches de préparation, horaires de Chabbat et paracha, contenus de référence,
+mémoire de l’association (La Saga) et administration sécurisée par rôles.
 
 - **En ligne** : https://dejj-community.netlify.app/
 - **Test sans risque** : ajouter `?demo=1` à l'adresse (données locales, comptes de démonstration).
 - **Hébergement** : Netlify + Firebase (Authentication, Firestore, Rules) + Hebcal — **0 € / mois** dans l'offre gratuite.
 - **Guide de mise en ligne, de validation et de coûts** : [`GUIDE-MISE-EN-LIGNE.md`](GUIDE-MISE-EN-LIGNE.md)
+
+## Accès à l’application
+
+L’espace est réservé aux comptes d’équipe (`animateur`, `responsable`, `admin`). Une nouvelle demande est créée avec le rôle `pending` et ne peut consulter aucune rubrique tant qu’un administrateur ne l’a pas approuvée depuis la gestion des membres. Les anciens comptes `member` restent bloqués jusqu’à attribution d’un rôle d’équipe. Les règles correspondantes sont dans `firestore.rules` et doivent être publiées dans Firebase.
 
 ## Fichiers
 
