@@ -560,11 +560,18 @@ function anecdoteOfDay() {
   if (scheduled) return scheduled;
   return list[dayNumber() % list.length];
 }
+function sagaUrlFor(an) {
+  const seed = SAGA_TESTIMONIALS.find((item) =>
+    String(item.id) === String(an?.id) || (an?.title && norm(item.title) === norm(an.title))
+  );
+  return seed?.url || an?.url || '#/saga';
+}
 
 function pageHome() {
   const evs = upcomingEvents().slice(0, 3);
   const dc = S.dayCard || dailyCard();
   const an = anecdoteOfDay();
+  const sagaUrl = an ? sagaUrlFor(an) : '#/saga';
   const all = visibleCards();
   const ownedCards = all.filter((c) => S.collection?.has(c.id)).slice(0, 3);
   const memberName = S.profile?.name || S.user?.displayName || S.user?.email?.split('@')[0] || 'Bienvenue';
@@ -642,7 +649,7 @@ function pageHome() {
       ${an.year ? `<p class="mobile-saga-year">${esc(an.year)}</p>` : ''}
       <h3>${esc(an.title || 'Une anecdote de la Saga')}</h3>
       <p>${esc(an.body || an.summary || '')}</p>
-      <a class="mobile-saga-link" href="${esc(an.url || '#/saga')}" ${an.url ? 'target="_blank" rel="noopener noreferrer"' : ''}>Lire dans DEJJ La Saga</a>
+      <a class="mobile-saga-link" href="${esc(sagaUrl)}" ${sagaUrl.startsWith('http') ? 'target="_blank" rel="noopener noreferrer"' : ''}>Lire dans DEJJ La Saga</a>
     </section>` : ''}
     ${news.length ? `<section class="mobile-home-section">
       <div class="mobile-section-head"><h2>Actualités</h2><button data-act="notifs">Notifications</button></div>
@@ -673,7 +680,7 @@ function pageHome() {
           <h3>${esc(an.year || '')} · ${esc(an.title)}</h3>
           ${an.image || an.photo || an.imageUrl ? `<img class="desktop-saga-image" src="${esc(an.image || an.photo || an.imageUrl)}" alt="" loading="lazy">` : ''}
           <p>${esc(an.body || an.summary || '')}</p>
-          ${an.url ? `<a class="desktop-text-link" href="${esc(an.url)}" target="_blank" rel="noopener noreferrer">Lire dans DEJJ La Saga</a>` : `<a class="desktop-text-link" href="#/saga">Découvrir DEJJ La Saga</a>`}
+          ${sagaUrl.startsWith('http') ? `<a class="desktop-text-link" href="${esc(sagaUrl)}" target="_blank" rel="noopener noreferrer">Lire dans DEJJ La Saga</a>` : `<a class="desktop-text-link" href="#/saga">Découvrir DEJJ La Saga</a>`}
           ${an.category ? `<span class="desktop-tag desktop-saga-tag">${esc(an.category)} · Archives DEJJ</span>` : ''}
         ` : '<p class="muted">Une anecdote de la Saga sera publiée ici chaque jour.</p>'}
       </section>
