@@ -2072,3 +2072,24 @@ button,input,select,textarea{font-size:1.05rem;}
   height:auto!important;
   min-height:0!important;
 }
+
+/* Bords latéraux symétriques et soudures affleurantes. */
+.pk.dejj-packet .pk-seal {
+  left:2%!important;
+  right:2%!important;
+  width:auto!important;
+}
+.pk.dejj-packet .pk-side-left {
+  left:0!important;
+  right:auto!important;
+  width:2%!important;
+  border-radius:1px 0 0 1px!important;
+  transform:skewY(1deg) translateZ(-1px)!important;
+}
+.pk.dejj-packet .pk-side-right {
+  left:auto!important;
+  right:0!important;
+  width:2%!important;
+  border-radius:0 1px 1px 0!important;
+  transform:skewY(-1deg) translateZ(-1px)!important;
+}
