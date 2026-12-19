@@ -1,7 +1,7 @@
 {
   "name": "DEJJ Community",
   "short_name": "DEJJ",
-  "description": "L’application de la communauté DEJJ : événements, inscriptions, cartes à collectionner, Chabbat, paracha et mémoire de l’association. Un mouvement pour tous.",
+  "description": "Espace DEJJ réservé aux animateurs, responsables et administrateurs : agenda, préparation d’activités et ressources de l’équipe.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",
@@ -37,12 +37,12 @@
   ],
   "shortcuts": [
     {
-      "name": "Mon booster du jour",
-      "url": "./#/boosters"
+      "name": "Agenda de l’équipe",
+      "url": "./#/agenda"
     },
     {
-      "name": "Agenda",
-      "url": "./#/agenda"
+      "name": "Outils animateurs",
+      "url": "./#/animateurs"
     },
     {
       "name": "Horaires de Chabbat",
