@@ -11,7 +11,7 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function userPath() { return /databases/$(database)/documents/users/$(request.auth.uid); }
     function profile() { return get(userPath()).data; }
-    function role() { return signedIn() && exists(userPath()) ? profile().get('role', 'member') : 'none'; }
+    function role() { return signedIn() && exists(userPath()) ? profile().get('role', 'pending') : 'none'; }
     function isAdmin()       { return role() == 'admin'; }
     function isResponsable() { return role() in ['admin', 'responsable']; }
     function isAnimateur()   { return role() in ['admin', 'responsable', 'animateur']; }
@@ -30,6 +30,7 @@ service cloud.firestore {
       // Création : une demande d’accès en attente, sans privilège d’équipe.
       allow create: if signedIn() && request.auth.uid == uid
         && request.resource.data.role == 'pending'
+        && request.resource.data.email == request.auth.token.email
         && request.resource.data.lastBoosterDay == 0
         && request.resource.data.keys().hasOnly([
              'name', 'email', 'delegation', 'role', 'photoURL', 'createdAt', 'lastBoosterDay',
@@ -85,7 +86,7 @@ service cloud.firestore {
           && request.resource.data.eventId == eventId
           && request.resource.data.answer in ['yes', 'no', 'wait']
           && request.resource.data.createdAt is timestamp;
-        allow delete: if signedIn() && request.auth.uid == uid;
+        allow delete: if isAnimateur() && request.auth.uid == uid;
       }
 
       // Jetons de notification push (facultatif)
@@ -97,7 +98,7 @@ service cloud.firestore {
           && request.resource.data.at is timestamp
           && request.resource.data.ua is string
           && request.resource.data.ua.size() <= 120;
-        allow delete: if signedIn() && request.auth.uid == uid;
+        allow delete: if isAnimateur() && request.auth.uid == uid;
       }
     }
 
@@ -168,7 +169,7 @@ service cloud.firestore {
         && request.resource.data.eventId == eventId
         && request.resource.data.answer in ['yes', 'no', 'wait']
         && request.resource.data.createdAt is timestamp;
-      allow delete: if signedIn() && (request.auth.uid == uid || isResponsable());
+      allow delete: if isAnimateur() && (request.auth.uid == uid || isResponsable());
     }
 
     // Noms des participants : lisibles SEULEMENT par les animateurs et au-dessus
