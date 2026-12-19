@@ -104,7 +104,7 @@ const ROLES = {
   member: { label: 'Membre', rank: 1, desc: 'Participer aux événements, ouvrir le booster du jour, remplir son album.' }
 };
 const DELS = { Marseille: 2995469, Paris: 2988507, Nice: 2990440, Lyon: 2996944 };
-const CATS = { personne: 'Personnalité', animateur: 'Animateur', objet: 'Objet', lieu: 'Lieu', evenement: 'Événement' };
+const CATS = { personne: 'Personnalité', animateur: 'Animateur', objet: 'Objet', lieu: 'Lieu', evenement: 'Événement', rituel: 'Rituel' };
 const DEFAULT_BOOSTER = {
   packSize: 3, mode: 'card', // 'card' = probabilités appliquées à chaque carte · 'pack' = un tirage par booster
   perCard: { commune: 60, rare: 28, epique: 9, legendaire: 3 },
