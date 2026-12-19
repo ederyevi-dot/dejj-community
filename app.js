@@ -781,7 +781,7 @@ function renderModal() {
           <p>Aperçu : « ${esc((c.anecdote || c.quote || '').slice(0, 120))}${(c.anecdote || '').length > 120 ? '…' : ''} »</p>
           <p class="muted">Ouvre des boosters pour compléter ton album : le parcours complet et l’ancienneté se révèlent quand tu obtiens la carte.</p>
           <a class="btn" href="#/boosters" data-act="close">Ouvrir le booster du jour</a></div>`;
-      m.innerHTML = `<div class="modal-in">${inner}</div>`; return;
+      m.innerHTML = `<div class="modal-in${m.type === 'notifs' ? ' notification-modal' : ''}">${inner}</div>`; return;
     }
     inner = `<button class="x" data-act="close" aria-label="Fermer">✕</button><div style="padding-top:1.2rem;width:min(310px,100%);margin:0 auto">${cardHTML(c, { full: true, count: S.collection.get(c.id)?.count || 0, num: all.indexOf(c) + 1, total: all.length })}</div>${cardDetails(c)}`;
   } else if (S.modal.type === 'notifs') {
