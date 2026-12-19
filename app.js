@@ -293,6 +293,7 @@ function render() {
   else if (r.startsWith('#/admin')) html = pageAdmin();
   else html = pageHome();
   v.innerHTML = html;
+  v.querySelectorAll('.pack-preview .pk.dejj-packet').forEach(enablePackRotation);
   hydrate();
 }
 
@@ -923,11 +924,13 @@ async function openBooster() {
 /* ---------- Paquet et ouverture façon Pokémon TCG ---------- */
 function packHTML(id = '') {
   const cfg = boosterCfg();
-  return `<div class="pk tilt dejj-packet" ${id ? `id="${id}"` : ''} aria-label="Booster DEJJ Community scellé à ouvrir">
+  return `<div class="pk tilt dejj-packet" ${id ? `id="${id}"` : ''} role="group" tabindex="0" aria-label="Booster DEJJ Community. Fais glisser pour le tourner.">
     <div class="pk-light"></div>
     <div class="pk-seal pk-seal-top"></div>
     <div class="pk-tear-strip"></div>
+    <div class="pk-reverse" aria-hidden="true"><div class="pk-reverse-frame"><b>DEJJ COMMUNITY</b><i></i><small>COLLECTION · 2026</small><span>UN MOUVEMENT POUR TOUS</span></div></div>
     <div class="pk-body">
+      <div class="pk-mouth" aria-hidden="true"></div>
       <div class="dejj-pack-art">
         <span class="dejj-pack-star dejj-star-one">✦</span>
         <span class="dejj-pack-star dejj-star-two">✦</span>
@@ -942,12 +945,60 @@ function packHTML(id = '') {
       <i class="pk-sheen"></i>
       <i class="pk-crease pk-crease-a"></i><i class="pk-crease pk-crease-b"></i>
     </div>
+    <div class="pk-flap pk-flap-left"></div><div class="pk-flap pk-flap-right"></div>
     <div class="pk-seal pk-seal-bottom"></div>
-    <div class="pk-side"></div>
+    <div class="pk-side pk-side-left" aria-hidden="true"></div><div class="pk-side pk-side-right" aria-hidden="true"></div>
   </div>`;
 }
 const backHTML = () => '<div class="cback" aria-label="Dos de carte"><div class="cb-in"><div class="cb-ornament cb-top"></div><div class="cb-center"><div class="cb-tagline">UN MOUVEMENT POUR TOUS</div><div class="cb-rule"></div><div class="cb-edition">COMMUNITY · COLLECTION</div></div><div class="cb-ornament cb-bottom"></div><span class="cb-corner cb-c1"></span><span class="cb-corner cb-c2"></span><span class="cb-corner cb-c3"></span><span class="cb-corner cb-c4"></span></div></div>';
 const FX_COL = { commune: '#ffffff', rare: '#ffc934', epique: '#c36bff', legendaire: '#ffd23c' };
+
+function enablePackRotation(pack) {
+  if (!pack || pack.dataset.rotationReady) return;
+  pack.dataset.rotationReady = '1';
+  let pointerId = null, startX = 0, startY = 0, baseX = 0, baseY = 0, moved = false;
+  const readAngle = (name) => Number.parseFloat(pack.style.getPropertyValue(name)) || 0;
+  const setAngle = (x, y) => {
+    pack.style.setProperty('--rx', `${Math.max(-28, Math.min(28, x))}deg`);
+    pack.style.setProperty('--ry', `${y}deg`);
+    const yaw = ((y % 360) + 360) % 360;
+    pack.classList.toggle('show-reverse', yaw > 90 && yaw < 270);
+  };
+  pack.addEventListener('pointerdown', (event) => {
+    if (pointerId !== null || pack.classList.contains('charge') || pack.classList.contains('tear') || pack.classList.contains('out')) return;
+    if (event.button !== undefined && event.button !== 0) return;
+    pointerId = event.pointerId; moved = false;
+    startX = event.clientX; startY = event.clientY; baseX = readAngle('--rx'); baseY = readAngle('--ry');
+    pack.classList.add('is-dragging');
+    try { pack.setPointerCapture(event.pointerId); } catch {}
+    event.preventDefault();
+  });
+  pack.addEventListener('pointermove', (event) => {
+    if (pointerId !== event.pointerId) return;
+    const dx = event.clientX - startX, dy = event.clientY - startY;
+    if (Math.hypot(dx, dy) > 4) moved = true;
+    setAngle(baseX - dy * .42, baseY + dx * .72);
+  });
+  const finish = (event) => {
+    if (pointerId !== event.pointerId) return;
+    try { if (pack.hasPointerCapture(event.pointerId)) pack.releasePointerCapture(event.pointerId); } catch {}
+    pack.classList.remove('is-dragging');
+    if (moved) pack.dataset.draggedUntil = String(Date.now() + 450);
+    pointerId = null;
+  };
+  pack.addEventListener('pointerup', finish);
+  pack.addEventListener('pointercancel', finish);
+  pack.addEventListener('click', (event) => {
+    if (Date.now() < Number(pack.dataset.draggedUntil || 0)) { event.preventDefault(); event.stopImmediatePropagation(); }
+  }, true);
+  pack.addEventListener('keydown', (event) => {
+    const x = readAngle('--rx'), y = readAngle('--ry');
+    if (event.key === 'ArrowLeft') { setAngle(x, y - 18); event.preventDefault(); }
+    else if (event.key === 'ArrowRight') { setAngle(x, y + 18); event.preventDefault(); }
+    else if (event.key === 'ArrowUp') { setAngle(x - 10, y); event.preventDefault(); }
+    else if (event.key === 'ArrowDown') { setAngle(x + 10, y); event.preventDefault(); }
+  });
+}
 
 function showStage(pack, wasNew) {
   const seen = new Set();
@@ -984,19 +1035,22 @@ function showStage(pack, wasNew) {
     flash(); sparks(80, col, 1.6); sparks(34, '#ffffff', 1.2); ring(col); shake('shake2'); $('#rays')?.classList.add('on');
   };
   const showPack = () => {
-    body.innerHTML = `<div class="st-center pack-opening-scene"><div class="pk-cards-under" aria-hidden="true"><i></i><i></i><i></i></div>${packHTML('pack')}<p class="hint">Fais glisser ou touche le sachet pour l’ouvrir</p><button class="btn" id="tear">Ouvrir le booster</button></div>`;
+    body.innerHTML = `<div class="st-center pack-opening-scene"><div class="pk-cards-under" aria-hidden="true"><i></i><i></i><i></i></div>${packHTML('pack')}<p class="hint">Fais glisser pour le tourner, puis ouvre-le</p><button class="btn" id="tear">Ouvrir le booster</button></div>`;
     let started = false;
     const start = async () => {
       if (started) return; started = true;
       const pk = $('#pack'); const tb = $('#tear'); if (tb) tb.disabled = true;
       const h = $('.hint', body); if (h) h.textContent = '';
-      pk.classList.add('charge'); await sleep(650);
-      pk.classList.add('tear'); body.querySelector('.pk-cards-under')?.classList.add('emerge');
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      pk.classList.add('charge'); await sleep(reduceMotion ? 0 : 650);
+      pk.classList.remove('charge'); pk.classList.add('tear'); body.querySelector('.pk-cards-under')?.classList.add('emerge');
       sparks(18, '#ffdca0', .75); await sleep(900);
       pk.classList.add('out'); await sleep(500);
       showDeck();
     };
-    $('#pack').onclick = start; $('#tear').onclick = start;
+    enablePackRotation($('#pack'));
+    $('#pack').onclick = () => { if (Date.now() < Number($('#pack').dataset.draggedUntil || 0)) return; start(); };
+    $('#tear').onclick = start;
   };
   const showDeck = () => {
     body.innerHTML = `<div class="st-center"><div class="banner" id="banner"></div><div class="deck" id="deck"></div><p class="hint" id="hint"></p><div class="dots" id="dots"></div><button class="btn ghost light" id="skip">Tout révéler</button></div>`;
