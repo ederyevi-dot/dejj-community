@@ -2457,8 +2457,9 @@ button,input,select,textarea{font-size:1.05rem;}
   .saga-chapter-content{grid-column:1/-1}
   .saga-source{grid-template-columns:1fr;padding:1rem}
   .saga-source-mark{width:60px;height:60px}
-  .saga-toc-periods{scrollbar-width:none}
+  .saga-toc-periods{flex-wrap:wrap;overflow:visible;scrollbar-width:none}
   .saga-toc-periods::-webkit-scrollbar{display:none}
+  .saga-toc-periods button{flex:0 1 auto;max-width:100%;white-space:normal;line-height:1.15;text-align:center}
 }
 @media(prefers-reduced-motion:reduce){.mobile-nav a{transition:none!important}.mobile-nav a:hover{transform:none}}
 
