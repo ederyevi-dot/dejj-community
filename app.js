@@ -293,7 +293,7 @@ function render() {
   else if (r.startsWith('#/admin')) html = pageAdmin();
   else html = pageHome();
   v.innerHTML = html;
-  $('.pack-preview .pk.dejj-packet', v).forEach(enablePackRotation);
+  v.querySelectorAll('.pack-preview .pk.dejj-packet').forEach(enablePackRotation);
   hydrate();
 }
 
