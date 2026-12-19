@@ -961,6 +961,8 @@ function enablePackRotation(pack) {
   const setAngle = (x, y) => {
     pack.style.setProperty('--rx', `${Math.max(-28, Math.min(28, x))}deg`);
     pack.style.setProperty('--ry', `${y}deg`);
+    const yaw = ((y % 360) + 360) % 360;
+    pack.classList.toggle('show-reverse', yaw > 90 && yaw < 270);
   };
   pack.addEventListener('pointerdown', (event) => {
     if (pointerId !== null || pack.classList.contains('charge') || pack.classList.contains('tear') || pack.classList.contains('out')) return;
