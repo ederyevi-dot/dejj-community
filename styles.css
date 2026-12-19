@@ -2058,3 +2058,9 @@ button,input,select,textarea{font-size:1.05rem;}
   visibility:visible!important;
   z-index:2!important;
 }
+
+/* Garder la face arrière peinte pendant la rotation 3D du sachet. */
+.pk.dejj-packet .pk-reverse {
+  backface-visibility:visible!important;
+  -webkit-backface-visibility:visible!important;
+}
