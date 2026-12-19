@@ -1135,13 +1135,13 @@ function ficheCard(f) {
   const acts = (f.activites || []).map(a => `<div class="fiche-activity"><h4>${esc(a.type || 'Activité')} · ${esc(a.niveau || '')}</h4><p>${esc(a.desc || '')}</p>${a.duree ? `<p class="muted type">Durée : ${esc(a.duree)}</p>` : ''}${a.materiel ? `<p><span class="fiche-label">Matériel :</span> ${esc(a.materiel)}</p>` : ''}</div>`).join('');
   const note = f.note_animateur || {};
   const history = (f.histoire?.paragraphes || []).map(x => `<p>${esc(x)}</p>`).join('');
-  return `<article class="block fiche-card"><div class="fiche-meta"><span class="chip">Thème ${f.theme_num} · ${esc(f.theme_name)}</span><span class="muted type">Fiche ${f.page_num}/${f.pages_total}</span></div><h3 class="serif">${esc(f.titre)}</h3>${f.sous_titre ? `<p class="muted">${esc(f.sous_titre)}</p>` : ''}<details><summary>Ouvrir la fiche pédagogique</summary>
+  return `<article class="block fiche-card"><div class="fiche-meta"><span class="chip">Thème ${f.theme_num} · ${esc(f.theme_name)}</span><span class="muted type">Page ${f.page_num}/${f.pages_total}</span></div><h3 class="serif">${esc(f.titre)}</h3>${f.sous_titre ? `<p class="muted">${esc(f.sous_titre)}</p>` : ''}<details><summary>Ouvrir la page de contenu</summary>
     ${note.points_cles?.length ? `<div class="fiche-section"><h4>Repères pour l’animateur</h4><ul>${note.points_cles.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${note.morale ? `<p><span class="fiche-label">À retenir :</span> ${esc(note.morale)}</p>` : ''}</div>` : ''}
     ${history ? `<div class="fiche-section"><h4>Histoire et mise en contexte</h4>${history}${f.histoire?.question_pivot ? `<p class="fiche-question"><span class="fiche-label">Question pivot :</span> ${esc(f.histoire.question_pivot)}</p>` : ''}</div>` : ''}
     <div class="fiche-section"><h4>Contenu · ${AGE_LABELS[animatorState.age]}</h4>${(level.questions || []).length ? `<h5>Questions pour lancer l’échange</h5><ol>${level.questions.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>` : ''}${(level.sections || []).map(ficheContentBlock).join('')}</div>
-    ${acts ? `<div class="fiche-section"><h4>Propositions d’animation</h4>${acts}</div>` : ''}
+    ${acts ? `<div class="fiche-section"><h4>Pistes de transmission associées</h4>${acts}</div>` : ''}
     ${f.citation?.texte ? `<blockquote class="fiche-quote">« ${esc(f.citation.texte)} »<cite>${esc(f.citation.source || '')}</cite></blockquote>` : ''}
-    </details><button class="btn btn-small fiche-use" type="button" data-act="prepare-fiche" data-title="${esc(f.titre)}" data-theme="${esc(f.theme_name)}" data-level="${esc(AGE_LABELS[animatorState.age])}">Préparer une activité avec cette fiche</button></article>`;
+    </details><button class="btn btn-small fiche-use" type="button" data-act="prepare-fiche" data-title="${esc(f.titre)}" data-theme="${esc(f.theme_name)}" data-level="${esc(AGE_LABELS[animatorState.age])}">Préparer une activité à partir de cette page</button></article>`;
 }
 const ACTIVITY_SHEET_LAYOUT = {
   title: { left: '5.6%', top: '17.3%', width: '37.5%', height: '2.5%' },
@@ -1176,10 +1176,10 @@ function pageAnimateurs() {
   const items = FICHES_JUIVES.filter(f => (selectedTheme === 'tous' || String(f.theme_num) === selectedTheme) && (!q || norm([f.titre,f.sous_titre,f.theme_name,...(f.note_animateur?.points_cles||[]),...(f[animatorState.age]?.questions||[])].join(' ')).includes(q)));
   const themes = ficheThemes();
   return `<span class="kicker">Espace équipe · bibliothèque pédagogique</span><h2 class="cut big animator-page-title" aria-label="Boîte à outils des animateurs">${['Boîte','à','outils','des','animateurs'].map(w=>'<span class="cut-word">'+[...w].map(ch=>'<span>'+esc(ch)+'</span>').join('')+'</span>').join(' ')}</h2>
-    <p class="serif" style="font-size:1.08rem;max-width:52rem">Une bibliothèque de 319 fiches pour préparer des activités, des veillées, des jeux et des temps de transmission autour de la culture et de la vie juives.</p>
+    <p class="serif" style="font-size:1.08rem;max-width:52rem">Les 319 pages ci-dessous sont des ressources de contenu juif : thèmes, repères, contexte et questions pour nourrir la transmission. Ce ne sont pas des idées d’activités.</p>
     <section class="block animator-downloads activity-prep-print" style="margin:1rem 0">
-      <h2 class="serif">Fiche d’activité DEJJ</h2>
-      <p>Remplis les rubriques de la fiche. Tes réponses sont conservées sur cet appareil. « Imprimer / Créer le PDF » reprend le modèle DEJJ fourni.</p>
+      <h2 class="serif">Préparer une activité · fiche officielle DEJJ</h2>
+      <p>Ce modèle sert à concevoir une activité concrète : objectifs, matériel, déroulement et évaluation. Il reprend la fiche DEJJ fournie.</p>
       <form id="activity-prep-form" class="activity-prep-form">
         <div class="activity-sheet" role="group" aria-label="Fiche d’activité DEJJ">
           <img class="activity-sheet-art" src="/fiche-activite-dejj.jpg" alt="">
@@ -1204,11 +1204,11 @@ function pageAnimateurs() {
       </form>
     </section>
 
-    <section class="block animator-intro" style="margin:1rem 0"><h2 class="serif">Trouver une idée et préparer son animation</h2><p>Recherche par mot-clé ou par thème, puis choisis le niveau adapté : Redef, Pionniers ou JAC. Les fiches comprennent des repères pour l’animateur, des questions, des contenus et des propositions d’activités lorsqu’ils sont disponibles.</p></section>
-    <section class="block fiche-tools"><form id="fiche-search" class="fiche-search"><label for="fiche-q">Rechercher dans les fiches</label><div class="row"><input id="fiche-q" type="search" value="${esc(animatorState.query)}" placeholder="Ex. Chabbat, Israël, tsédaka…"><button class="btn" type="submit">Rechercher</button></div></form>
+    <section class="block animator-intro" style="margin:1rem 0"><h2 class="serif">Pages de contenu juif</h2><p>Ces pages apportent des connaissances et des supports de transmission sur les thèmes juifs. Elles peuvent aider à préparer une activité, mais ne constituent pas elles-mêmes des activités prêtes à animer. Choisis un thème, puis le public concerné : Redef, Pionniers ou JAC.</p></section>
+    <section class="block fiche-tools"><form id="fiche-search" class="fiche-search"><label for="fiche-q">Rechercher dans les pages de contenu</label><div class="row"><input id="fiche-q" type="search" value="${esc(animatorState.query)}" placeholder="Ex. Chabbat, Israël, tsédaka…"><button class="btn" type="submit">Rechercher</button></div></form>
     <div class="fiche-filters"><label for="fiche-theme">Thème</label><select id="fiche-theme"><option value="tous">Tous les thèmes</option>${themes.map(([n,t])=>`<option value="${n}" ${selectedTheme===String(n)?'selected':''}>${esc(t.replace(/_/g,' '))}</option>`).join('')}</select>
     <label for="fiche-age">Niveau</label><select id="fiche-age">${Object.entries(AGE_LABELS).map(([v,l])=>`<option value="${v}" ${animatorState.age===v?'selected':''}>${l}</option>`).join('')}</select></div></section>
-    <p class="type muted">${items.length} fiche${items.length>1?'s':''} affichée${items.length>1?'s':''} sur ${FICHES_JUIVES.length} · ${themes.length} thèmes</p>
+    <p class="type muted">${items.length} page${items.length>1?'s':''} affichée${items.length>1?'s':''} sur ${FICHES_JUIVES.length} · ${themes.length} thèmes</p>
     <div class="fiche-grid">${items.map(ficheCard).join('') || '<div class="empty">Aucune fiche ne correspond à cette recherche. Essaie un autre mot-clé ou un autre thème.</div>'}</div>`;
 }
 
