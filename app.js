@@ -586,9 +586,8 @@ function pageHome() {
     </section>
     <section class="mobile-brandline">
       <img src="logo-flame.png" alt="Logo DEJJ">
-      <div><strong>DEJJ COMMUNITY</strong><small>Le réseau de la jeunesse</small></div>
+      <div><strong>DEJJ COMMUNITY</strong><small>Le réseau de la jeunesse DEJJoise</small></div>
     </section>
-    <a class="mobile-search" href="#/agenda" aria-label="Rechercher dans les événements">${icon('calendar')}<span>Retrouver un événement ou une activité…</span>${icon('news')}</a>
 
     <section class="mobile-shabbat-panel">
       <div class="mobile-section-head"><span>Chabbat & vie juive</span><a href="#/chabbat">Tout voir</a></div>
