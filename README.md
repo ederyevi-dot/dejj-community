@@ -5,9 +5,9 @@ Application communautaire du DEJJ — un mouvement pour tous.
 album personnel, horaires de Chabbat et paracha, contenus quotidiens, mémoire de l'association (La Saga)
 et administration sécurisée par rôles.
 
-- **En ligne** : https://dejj-community.netlify.app/
+- **En ligne** : https://dejj-community.pages.dev/
 - **Test sans risque** : ajouter `?demo=1` à l'adresse (données locales, comptes de démonstration).
-- **Hébergement** : Netlify + Firebase (Authentication, Firestore, Rules) + Hebcal — **0 € / mois** dans l'offre gratuite.
+- **Hébergement** : Cloudflare Pages + Firebase (Authentication, Firestore, Rules) + Hebcal — **0 € / mois** dans l'offre gratuite.
 - **Guide de mise en ligne, de validation et de coûts** : [`GUIDE-MISE-EN-LIGNE.md`](GUIDE-MISE-EN-LIGNE.md)
 
 ## Fichiers
