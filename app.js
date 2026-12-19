@@ -1129,15 +1129,31 @@ function ficheCard(f) {
     ${f.citation?.texte ? `<blockquote class="fiche-quote">« ${esc(f.citation.texte)} »<cite>${esc(f.citation.source || '')}</cite></blockquote>` : ''}
     </details><button class="btn btn-small fiche-use" type="button" data-act="prepare-fiche" data-title="${esc(f.titre)}" data-theme="${esc(f.theme_name)}" data-level="${esc(AGE_LABELS[animatorState.age])}">Préparer une activité avec cette fiche</button></article>`;
 }
+const ACTIVITY_SHEET_LAYOUT = {
+  title: { left: '5.6%', top: '17.3%', width: '37.5%', height: '2.5%' },
+  age: { left: '46.8%', top: '17.3%', width: '19.1%', height: '2.5%' },
+  duration: { left: '70.1%', top: '17.3%', width: '17.9%', height: '2.5%' },
+  objectives: { left: '11.4%', top: '24.6%', width: '82.5%', height: '5.7%' },
+  theme: { left: '11.4%', top: '34.5%', width: '34.1%', height: '5.8%' },
+  place: { left: '53.4%', top: '34.5%', width: '40.5%', height: '5.8%' },
+  materials: { left: '7.5%', top: '48.1%', width: '37.2%', height: '20.2%' },
+  steps: { left: '51.2%', top: '47.6%', width: '42.9%', height: '20.5%' },
+  roles: { left: '11.4%', top: '73.9%', width: '82.5%', height: '5.4%' },
+  safety: { left: '11.4%', top: '83.6%', width: '36.1%', height: '8.5%' },
+  assessment: { left: '54.2%', top: '83.6%', width: '40.2%', height: '8.5%' }
+};
 function activityPrepDraft() {
   try { return JSON.parse(localStorage.getItem('dejj-activity-prep') || '{}') || {}; } catch { return {}; }
 }
 function activityPrepField(name, label, type = 'text', rows = 2) {
   const d = activityPrepDraft();
   const value = esc(d[name] || '');
-  return `<label class="f" for="prep-${name}">${label}</label>${type === 'textarea'
+  const p = ACTIVITY_SHEET_LAYOUT[name];
+  const style = `left:${p.left};top:${p.top};width:${p.width};height:${p.height};`;
+  const control = type === 'textarea'
     ? `<textarea id="prep-${name}" name="${name}" rows="${rows}" data-prep-field>${value}</textarea>`
-    : `<input id="prep-${name}" name="${name}" type="${type}" value="${value}" data-prep-field>`}`;
+    : `<input id="prep-${name}" name="${name}" type="${type}" value="${value}" data-prep-field>`;
+  return `<label class="activity-sheet-slot slot-${name}" style="${style}"><span class="activity-sheet-label">${label}</span>${control}</label>`;
 }
 function pageAnimateurs() {
   if (!can('animateur')) return `<span class="kicker">Espace réservé à l’équipe</span>${cut('Boîte à outils des animateurs','big')}<section class="block"><p>Cette bibliothèque est réservée aux animateurs, responsables et administrateurs. Connecte-toi avec un compte autorisé pour consulter les fiches.</p><a class="btn" href="#/compte">Connexion / Mon compte</a></section>`;
@@ -1148,23 +1164,23 @@ function pageAnimateurs() {
   return `<span class="kicker">Espace équipe · bibliothèque pédagogique</span><h2 class="cut big animator-page-title" aria-label="Boîte à outils des animateurs">${['Boîte','à','outils','des','animateurs'].map(w=>'<span class="cut-word">'+[...w].map(ch=>'<span>'+esc(ch)+'</span>').join('')+'</span>').join(' ')}</h2>
     <p class="serif" style="font-size:1.08rem;max-width:52rem">Une bibliothèque de 319 fiches pour préparer des activités, des veillées, des jeux et des temps de transmission autour de la culture et de la vie juives.</p>
     <section class="block animator-downloads activity-prep-print" style="margin:1rem 0">
-      <h2 class="serif">Préparer une activité</h2>
-      <p>Remplis directement cette fiche dans l’application. Tes saisies sont conservées sur cet appareil. Tu peux ensuite imprimer la fiche ou l’enregistrer en PDF depuis la fenêtre d’impression.</p>
+      <h2 class="serif">Fiche d’activité DEJJ</h2>
+      <p>Remplis les rubriques de la fiche. Tes réponses sont conservées sur cet appareil. « Imprimer / Créer le PDF » reprend le modèle DEJJ fourni.</p>
       <form id="activity-prep-form" class="activity-prep-form">
-        <div class="activity-prep-grid">
+        <div class="activity-sheet" role="group" aria-label="Fiche d’activité DEJJ">
+          <img class="activity-sheet-art" src="/fiche-activite-dejj.jpg" alt="">
           ${activityPrepField('title','Nom de l’activité')}
-          ${activityPrepField('animators','Animateur(s)')}
           ${activityPrepField('age','Tranche d’âge')}
-          ${activityPrepField('duration','Durée prévue','text')}
-          ${activityPrepField('theme','Thème / message')}
-          ${activityPrepField('place','Lieu')}
+          ${activityPrepField('duration','Durée','text')}
+          ${activityPrepField('objectives','Objectif(s)','textarea',3)}
+          ${activityPrepField('theme','Thème / message','textarea',3)}
+          ${activityPrepField('place','Lieu','textarea',3)}
+          ${activityPrepField('materials','Matériel / ressources nécessaires','textarea',9)}
+          ${activityPrepField('steps','Déroulement / étapes','textarea',5)}
+          ${activityPrepField('roles','Rôle de l’animateur','textarea',2)}
+          ${activityPrepField('safety','Points de vigilance / adaptations','textarea',3)}
+          ${activityPrepField('assessment','Évaluation / critères de réussite','textarea',3)}
         </div>
-        ${activityPrepField('objectives','Objectifs pédagogiques','textarea',3)}
-        ${activityPrepField('materials','Matériel et ressources nécessaires','textarea',3)}
-        ${activityPrepField('steps','Déroulement et étapes dans l’ordre','textarea',5)}
-        ${activityPrepField('roles','Rôle de chaque animateur','textarea',3)}
-        ${activityPrepField('safety','Points de vigilance et adaptations à prévoir','textarea',3)}
-        ${activityPrepField('assessment','Comment évaluer si l’activité a atteint son objectif ?','textarea',3)}
         <div class="form-actions prep-actions">
           <button class="btn" type="button" data-act="save-activity">Enregistrer la fiche</button>
           <button class="btn alt" type="button" data-act="print-activity">Imprimer / Créer le PDF</button>
@@ -1173,6 +1189,7 @@ function pageAnimateurs() {
         </div>
       </form>
     </section>
+
     <section class="block animator-intro" style="margin:1rem 0"><h2 class="serif">Trouver une idée et préparer son animation</h2><p>Recherche par mot-clé ou par thème, puis choisis le niveau adapté : Redef, Pionniers ou JAC. Les fiches comprennent des repères pour l’animateur, des questions, des contenus et des propositions d’activités lorsqu’ils sont disponibles.</p></section>
     <section class="block fiche-tools"><form id="fiche-search" class="fiche-search"><label for="fiche-q">Rechercher dans les fiches</label><div class="row"><input id="fiche-q" type="search" value="${esc(animatorState.query)}" placeholder="Ex. Chabbat, Israël, tsédaka…"><button class="btn" type="submit">Rechercher</button></div></form>
     <div class="fiche-filters"><label for="fiche-theme">Thème</label><select id="fiche-theme"><option value="tous">Tous les thèmes</option>${themes.map(([n,t])=>`<option value="${n}" ${selectedTheme===String(n)?'selected':''}>${esc(t.replace(/_/g,' '))}</option>`).join('')}</select>
@@ -2070,23 +2087,22 @@ document.addEventListener('click', async (e) => {
       if (!form) break;
       const data = Object.fromEntries([...form.querySelectorAll('[data-prep-field]')].map(el => [el.name, el.value]));
       try { localStorage.setItem('dejj-activity-prep', JSON.stringify(data)); } catch {}
-      const fields = [
-        ['title','Nom de l’activité'],['animators','Animateur(s)'],['age','Tranche d’âge'],
-        ['duration','Durée prévue'],['theme','Thème / message'],['place','Lieu'],
-        ['objectives','Objectifs pédagogiques'],['materials','Matériel et ressources nécessaires'],
-        ['steps','Déroulement et étapes dans l’ordre'],['roles','Rôle de chaque animateur'],
-        ['safety','Points de vigilance et adaptations'],['assessment','Évaluation de l’activité']
-      ];
       const safe = value => String(value || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-      const content = fields.map(([key,label]) => {
-        const value = safe(data[key]).replace(/\n/g,'<br>');
-        return '<section><h2>'+label+'</h2><p>'+(value || '&nbsp;')+'</p></section>';
+      const fields = ['title','age','duration','objectives','theme','place','materials','steps','roles','safety','assessment'];
+      const content = fields.map((key) => {
+        const p = ACTIVITY_SHEET_LAYOUT[key];
+        const value = safe(data[key]).replace(/\r?\n/g, '<br>');
+        return '<div class="sheet-field field-' + key + '" style="left:' + p.left + ';top:' + p.top + ';width:' + p.width + ';height:' + p.height + ';">' + value + '</div>';
       }).join('');
       const printWindow = window.open('', '_blank');
       if (!printWindow) { toast('Autorise les fenêtres pop-up pour imprimer la fiche.'); break; }
+      const imageUrl = new URL('/fiche-activite-dejj.jpg', location.origin).href;
       printWindow.document.open();
-      printWindow.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Fiche de préparation DEJJ</title><style>@page{size:A4;margin:15mm}*{box-sizing:border-box}body{font:11pt/1.45 Arial,sans-serif;color:#172b49;margin:0}h1{font-size:21pt;margin:0 0 8mm;border-bottom:3px solid #172b49;padding-bottom:4mm}section{break-inside:avoid;margin:0 0 4mm}h2{font-size:10pt;text-transform:uppercase;margin:0 0 1mm;color:#334d70}p{min-height:7mm;margin:0;padding:1.5mm 2mm;border:1px solid #cbd2dc;border-radius:2mm;overflow-wrap:anywhere;white-space:normal}section:nth-of-type(n+7) p{min-height:17mm}footer{margin-top:8mm;color:#667085;font-size:8pt}@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style></head><body><h1>Fiche de préparation d’activité — DEJJ</h1>'+content+'<footer>DEJJ Community · Bibliothèque pédagogique des animateurs</footer><script>window.addEventListener("load",function(){setTimeout(function(){window.focus();window.print();},300);});<\/script></body></html>');
+      printWindow.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Fiche d’activité DEJJ</title><style>@page{size:A4 portrait;margin:0}*{box-sizing:border-box}html,body{margin:0;width:210mm;height:297mm;background:#fff}.sheet{position:relative;width:210mm;height:297mm;overflow:hidden}.sheet-image{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}.sheet-field{position:absolute;overflow:hidden;overflow-wrap:anywhere;white-space:normal;color:#102b58;font:600 8pt/1.2 Arial,sans-serif;padding:0 .5mm}.field-title,.field-age,.field-duration{font-size:9pt;white-space:nowrap}.field-objectives,.field-theme,.field-place{font-weight:500;line-height:1.25}.field-materials{font-size:7.4pt;line-height:6.6mm}.field-steps{font-size:7.4pt;line-height:12.1mm}.field-roles{font-size:7.7pt;line-height:7.1mm}.field-safety,.field-assessment{font-size:7.2pt;line-height:7.1mm}@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style></head><body><main class="sheet"><img class="sheet-image" src="' + safe(imageUrl) + '" alt="">' + content + '</main></body></html>');
       printWindow.document.close();
+      const image = printWindow.document.querySelector('.sheet-image');
+      const startPrint = () => printWindow.setTimeout(() => { printWindow.focus(); printWindow.print(); }, 250);
+      if (image.complete) startPrint(); else image.addEventListener('load', startPrint, { once: true });
       break;
     }
     case 'clear-activity': {
