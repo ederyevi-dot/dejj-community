@@ -218,7 +218,7 @@ const SOUVENIRS = [
 ];
 const commonsPhoto = (filename) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(filename)}?width=1200`;
 SEED_CARDS.push(...SOUVENIRS.map(([id, name, category, rarity, order, anecdote, filename, imageCredit, imageLicense]) => ({
-  id, name, nickname: '', role: 'Souvenir du DEJJ', category: category.toLowerCase() === 'objet' ? 'objet' : category.toLowerCase() === 'lieu' ? 'lieu' : 'evenement',
+  id, name, nickname: '', role: category.toLowerCase() === 'rituel' ? 'Rituel du DEJJ' : 'Souvenir du DEJJ', category: category.toLowerCase() === 'objet' ? 'objet' : category.toLowerCase() === 'lieu' ? 'lieu' : category.toLowerCase() === 'rituel' ? 'rituel' : 'evenement',
   collection: 'Souvenirs', rarity, order, anecdote, career: [], years: '', quote: '', image: commonsPhoto(filename), imageCredit, imageLicense,
   imageSource: `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(filename.replaceAll(' ', '_'))}`,
   sources: 'Photographie illustrative Wikimedia Commons ; ne représente pas nécessairement une archive du DEJJ', published: true, inPack: true
