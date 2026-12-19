@@ -1878,8 +1878,9 @@ button,input,select,textarea{font-size:1.05rem;}
   transform-origin:center;
   transition:transform .18s cubic-bezier(.2,.7,.25,1),filter .18s ease;
 }
-.pack-preview .pk.dejj-packet:not(.charge):not(.tear):not(.out) {
-  transform:perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry))!important;
+.pack-preview .pk.dejj-packet:not(.charge):not(.tear):not(.out),
+.pack-opening-scene .pk.dejj-packet:not(.charge):not(.tear):not(.out) {
+  transform:perspective(720px) rotateX(calc(var(--rx) + 8deg)) rotateY(var(--ry))!important;
 }
 .pack-preview .pk.dejj-packet,
 .pack-opening-scene .pk.dejj-packet {
