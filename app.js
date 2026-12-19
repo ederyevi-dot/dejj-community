@@ -1655,11 +1655,13 @@ function adminMembers() {
   const q = norm(S.adm.q);
   const users = (S.adm.docs || []).filter((u) => !q || norm(`${u.name} ${isAdmin() ? u.email : ''} ${u.delegation}`).includes(q));
   const count = (r) => (S.adm.docs || []).filter((u) => (u.role || 'member') === r).length;
+  const tenureLabel = { 'not-yet': 'Pas encore animateur', 'under-1': 'Moins d’un an', '1-3': '1 à 3 ans', 'over-3': 'Plus de 3 ans' };
+  const trainingLabel = { none: 'Aucune formation prévue', bafa: 'BAFA prévu', maayan: 'Maayan prévu', both: 'BAFA et Maayan prévus' };
   return `<div class="block"><h3 class="serif">Rôles et autorisations</h3>
     <p class="muted">Les rôles sont appliqués par les règles Firestore, pas seulement par l’interface : masquer un bouton ne suffit pas.</p>
     <div class="grid g2" style="margin-top:.6rem">${Object.entries(ROLES).map(([k, v]) => `<div class="role-card"><b>${esc(v.label)}</b> <span class="chip">${count(k)}</span><p>${esc(v.desc)}</p></div>`).join('')}</div></div>
     <div class="admin-tools"><input id="adm-q" placeholder="Rechercher un membre…" value="${esc(S.adm.q)}"><span class="muted">${users.length} membre${users.length > 1 ? 's' : ''}</span></div>
-    <div class="admin-list">${users.map((u) => `<div class="admin-item"><span><b>${esc(u.name || '(sans nom)')}</b> · ${isAdmin() ? `${esc(u.email || '')} · ` : ''}${esc(u.delegation || '')} ${u.lastBoosterDay ? `<small class="muted">· dernier booster : ${esc(String(u.lastBoosterDay))}</small>` : ''}</span>
+    <div class="admin-list">${users.map((u) => `<div class="admin-item"><span><b>${esc(u.name || '(sans nom)')}</b> · ${isAdmin() ? `${esc(u.email || '')} · ` : ''}${esc(u.delegation || '')}<br><small class="muted">${esc(tenureLabel[u.animatorSince] || 'Ancienneté non renseignée')} · ${esc(trainingLabel[u.trainingPlan] || 'Formation non renseignée')}</small> ${u.lastBoosterDay ? `<small class="muted">· dernier booster : ${esc(String(u.lastBoosterDay))}</small>` : ''}</span>
       <span class="row"><select data-act="setrole" data-id="${esc(u.id)}" ${u.id === S.user?.uid ? 'disabled' : ''} aria-label="Rôle de ${esc(u.name || u.id)}">
         ${Object.entries(ROLES).map(([k, v]) => `<option value="${k}" ${(u.role || 'member') === k ? 'selected' : ''}>${esc(v.label)}</option>`).join('')}
       </select></span></div>`).join('') || '<div class="empty">Aucun membre.</div>'}</div>`;
