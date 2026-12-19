@@ -2106,8 +2106,8 @@ button,input,select,textarea{font-size:1.05rem;}
 .activity-sheet-slot textarea::-webkit-scrollbar{display:none}
 .activity-sheet-slot input:focus,.activity-sheet-slot textarea:focus{border-color:rgba(31,71,131,.58);background:rgba(255,255,255,.84);box-shadow:0 0 0 2px rgba(31,71,131,.12)}
 .slot-objectives textarea,.slot-theme textarea,.slot-place textarea{font-size:clamp(10px,1.15cqw,13px);line-height:1.28}
-.slot-materials textarea{font-size:clamp(10px,1.08cqw,12px);line-height:3.35cqw}
-.slot-steps textarea{font-size:clamp(10px,1.08cqw,12px);line-height:6.2cqw}
+.slot-materials textarea{font-size:clamp(10px,1.08cqw,12px);line-height:3.15cqw}
+.slot-steps textarea{font-size:clamp(10px,1.08cqw,12px);line-height:5.7cqw}
 .slot-roles textarea{font-size:clamp(10px,1.08cqw,12px);line-height:3.35cqw}
 .slot-safety textarea,.slot-assessment textarea{font-size:clamp(10px,1.08cqw,12px);line-height:3.35cqw}
 @media(max-width:640px){
