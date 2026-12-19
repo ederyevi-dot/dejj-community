@@ -20,14 +20,28 @@ const DEMO = /[?&]demo=1/.test(location.search) || localStorage.getItem('dejj-de
 if (CONFIGURED && !DEMO) {
   try {
     const base = 'https://www.gstatic.com/firebasejs/10.14.1/';
-    const [mApp, mAuth, mStore] = await Promise.all([
-      import(base + 'firebase-app.js'), import(base + 'firebase-auth.js'), import(base + 'firebase-firestore.js')
+    const [mApp, mAuth, mStore, mAppCheck] = await Promise.all([
+      import(base + 'firebase-app.js'),
+      import(base + 'firebase-auth.js'),
+      import(base + 'firebase-firestore.js'),
+      import(base + 'firebase-app-check.js')
     ]);
     ({ initializeApp } = mApp);
     ({ getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } = mAuth);
     ({ getFirestore, collection, collectionGroup, doc, getDoc, getDocs, setDoc, deleteDoc, updateDoc, onSnapshot,
        writeBatch, runTransaction, increment, serverTimestamp, Timestamp, query, where, orderBy, limit } = mStore);
     app = initializeApp(firebaseConfig);
+    // App Check avec reCAPTCHA Enterprise : initialisé avant Auth et Firestore.
+    // La clé de site est publique ; l'enforcement sera activé après les tests.
+    try {
+      const appCheck = mAppCheck.initializeAppCheck(app, {
+        provider: new mAppCheck.ReCaptchaEnterpriseProvider('6LcIA0wuAAAAAG8KT7ylSn2BPWVLTNBuKSl78oZ9'),
+        isTokenAutoRefreshEnabled: true
+      });
+      console.info('Firebase App Check initialisé', !!appCheck);
+    } catch (appCheckError) {
+      console.warn('Firebase App Check non initialisé ; les services Firebase restent disponibles tant que l’enforcement n’est pas activé.', appCheckError);
+    }
     auth = getAuth(app);
     db = getFirestore(app);
   } catch (e) {
