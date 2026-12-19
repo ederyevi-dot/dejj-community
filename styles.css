@@ -2221,3 +2221,56 @@ button,input,select,textarea{font-size:1.05rem;}
   content:none!important;
   display:none!important;
 }
+
+
+/* Panneau de notifications : lignes sobres, sans pictogrammes ni surcharge. */
+.notification-modal .cut.mid {
+  gap:0;
+  margin:0;
+  font-size:clamp(1.7rem,5vw,2.2rem);
+}
+.notification-modal .cut.mid span {
+  padding:0!important;
+  color:var(--navy)!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  clip-path:none!important;
+  transform:none!important;
+  letter-spacing:.025em;
+}
+.notification-list {
+  display:grid;
+  gap:.65rem;
+  margin-top:1rem;
+}
+.notification-item {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:1rem;
+  padding:.8rem .9rem;
+  border:1px solid #d5dce6;
+  border-radius:12px;
+  background:#fff;
+  color:#23334a;
+  box-shadow:0 2px 5px rgba(15,42,92,.06);
+}
+.notification-text { flex:1; min-width:0; line-height:1.45; }
+.notification-item .btn {
+  flex:none;
+  min-width:64px;
+  text-align:center;
+  border:0;
+  border-radius:9px;
+  box-shadow:none;
+  background:var(--navy);
+  color:#fff;
+}
+.notification-actions { margin-top:1rem; }
+.notification-actions .btn { border-radius:9px; box-shadow:none; }
+@media(max-width:480px) {
+  .notification-modal { padding:1rem; }
+  .notification-item { gap:.6rem; padding:.7rem; }
+  .notification-text { font-size:.95rem; }
+}
