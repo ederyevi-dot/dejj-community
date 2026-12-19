@@ -849,11 +849,20 @@ function pageAlbum() {
     <div class="album-stats">${byRar.map(({ r, all, got }) => `<span class="chip ${r === 'legendaire' ? 'o' : r === 'rare' ? 'y' : ''}">${RAR[r].label} ${got}/${all}</span>`).join('')}<span class="chip">${plural(dups, 'doublon')}</span></div>
   </div>
   <div class="tabs"><button class="${a.filter === 'toutes' ? 'on' : ''}" data-act="albumfilter" data-v="toutes">Toutes</button>${cols.map((c) => `<button class="${a.filter === c ? 'on' : ''}" data-act="albumfilter" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>
-  <div class="tabs">${['rarete', 'nom', 'doublons'].map((s) => `<button class="${a.sort === s ? 'on' : ''}" data-act="albumsort" data-v="${s}">${s === 'rarete' ? 'Tri : rareté' : s === 'nom' ? 'Tri : nom' : 'Tri : doublons'}</button>`).join('')}
-    ${isAdmin() ? ['toutes', 'possedees', 'manquantes'].map((s) => `<button class="${a.owned === s ? 'on' : ''}" data-act="albumowned" data-v="${s}">${s === 'toutes' ? 'Tout' : s === 'possedees' ? 'Possédées' : 'Manquantes'}</button>`).join('') : ''}
+  <div class="album-toolbar">
+    <select aria-label="Catégorie" data-album-control="cat"><option value="toutes">Toutes catégories</option>${cats.map((cat) => `<option value="${esc(cat)}" ${a.cat === cat ? 'selected' : ''}>${esc(CATS[cat] || cat)}</option>`).join('')}</select>
+    <select aria-label="Trier les cartes" data-album-control="sort">
+      <option value="rarete" ${a.sort === 'rarete' ? 'selected' : ''}>Tri : rareté</option>
+      <option value="nom" ${a.sort === 'nom' ? 'selected' : ''}>Tri : nom</option>
+      <option value="doublons" ${a.sort === 'doublons' ? 'selected' : ''}>Tri : doublons</option>
+    </select>
+    ${isAdmin() ? `<select aria-label="État des cartes" data-album-control="owned">
+      <option value="toutes" ${a.owned === 'toutes' ? 'selected' : ''}>Toutes les cartes</option>
+      <option value="possedees" ${a.owned === 'possedees' ? 'selected' : ''}>Possédées</option>
+      <option value="manquantes" ${a.owned === 'manquantes' ? 'selected' : ''}>Manquantes</option>
+    </select>` : ''}
+    <input id="album-q" placeholder="Rechercher une carte…" value="${esc(a.q)}" aria-label="Rechercher une carte">
   </div>
-  ${cats.length ? `<div class="tabs">${['toutes', ...cats].map((c) => `<button class="${a.cat === c ? 'on' : ''}" data-act="albumcat" data-v="${esc(c)}">${c === 'toutes' ? 'Toutes catégories' : esc(CATS[c] || c)}</button>`).join('')}</div>` : ''}
-  <p><input id="album-q" placeholder="Rechercher une carte…" value="${esc(a.q)}" style="max-width:320px" aria-label="Rechercher une carte"></p>
   <div class="cards">${shown.map((c) => { const q = S.collection.get(c.id); return `<div data-act="card" data-id="${esc(c.id)}">${cardHTML(c, { count: q?.count || 0, lock: !q, tilt: !!q })}</div>`; }).join('') || '<div class="empty">Aucune carte avec ces filtres.</div>'}</div>`;
 }
 
@@ -2058,6 +2067,14 @@ document.addEventListener('input', (e) => {
   const status = $('#prep-saved'); if (status) status.textContent = 'Modifications enregistrées sur cet appareil';
 });
 document.addEventListener('change', (e) => {
+  const albumControl = e.target.closest('[data-album-control]');
+  if (albumControl) {
+    const key = albumControl.dataset.albumControl;
+    if (key === 'cat') S.album.cat = albumControl.value;
+    if (key === 'sort') S.album.sort = albumControl.value;
+    if (key === 'owned') S.album.owned = albumControl.value;
+    render();
+  }
   if (e.target.id === 'fiche-theme') { animatorState.theme = e.target.value; render(); }
   if (e.target.id === 'fiche-age') { animatorState.age = e.target.value; render(); }
 });
