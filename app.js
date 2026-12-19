@@ -1224,7 +1224,7 @@ function pageAnimateurs() {
           <button class="btn" type="button" data-act="save-activity">Enregistrer la fiche</button>
           <button class="btn alt" type="button" data-act="print-activity">Imprimer la fiche</button>
           <button class="btn ghost" type="button" data-act="clear-activity">Effacer la fiche</button>
-          <span class="muted prep-saved" id="prep-saved" aria-live="polite">Enregistrement automatique sur cet appareil</span>
+          <span class="prep-saved" id="prep-saved" role="status" aria-live="polite">Enregistrement automatique sur cet appareil</span>
         </div>
       </form>
     </details>
