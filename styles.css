@@ -2433,8 +2433,9 @@ button,input,select,textarea{font-size:1.05rem;}
 .saga-hero>p{position:relative;z-index:1;max-width:700px;margin:.8rem 0 1.3rem;color:#f2eee4;font-size:clamp(1rem,2vw,1.2rem);line-height:1.6}
 .saga-hero-tags{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:.5rem}
 .saga-hero-tags span{padding:.35rem .7rem;border:1px solid rgba(240,213,147,.42);border-radius:999px;background:rgba(255,255,255,.07);font-size:.86rem;color:#fffaf0}
-.saga-toc{display:flex;align-items:center;gap:.45rem;margin:0 0 1.25rem;padding:.7rem;overflow-x:auto;border:1px solid #e4dcc8;border-radius:16px;background:#fffdf7;scrollbar-width:thin}
-.saga-toc>span{flex:none;padding:0 .45rem;color:var(--navy);font-weight:750;font-size:.85rem}
+.saga-toc{margin:0 0 1.25rem;padding:.7rem;border:1px solid #e4dcc8;border-radius:16px;background:#fffdf7}
+.saga-toc-label{display:block;margin:0 0 .45rem;padding:0 .35rem;color:var(--navy);font-weight:750;font-size:.85rem}
+.saga-toc-periods{display:flex;align-items:center;gap:.45rem;overflow-x:auto;padding:.1rem .25rem .4rem;scrollbar-width:thin}
 .saga-toc button{flex:none;padding:.45rem .7rem;border:1px solid #d5c695;border-radius:999px;background:#fff;color:var(--navy);font:600 .8rem var(--f-body);cursor:pointer}
 .saga-toc button:hover{background:#f2e4b7}
 .saga-timeline{gap:1rem}
@@ -2456,8 +2457,8 @@ button,input,select,textarea{font-size:1.05rem;}
   .saga-chapter-content{grid-column:1/-1}
   .saga-source{grid-template-columns:1fr;padding:1rem}
   .saga-source-mark{width:60px;height:60px}
-  .saga-toc{align-items:flex-start;flex-wrap:nowrap}
-  .saga-toc>span{position:sticky;left:0;padding:.45rem .4rem;background:#fffdf7}
+  .saga-toc-periods{scrollbar-width:none}
+  .saga-toc-periods::-webkit-scrollbar{display:none}
 }
 @media(prefers-reduced-motion:reduce){.mobile-nav a{transition:none!important}.mobile-nav a:hover{transform:none}}
 
