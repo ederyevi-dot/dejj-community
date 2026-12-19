@@ -237,6 +237,11 @@ const NAV = [
   ['#/agenda', 'Agenda', 'calendar'], ['#/boosters', 'Booster', 'cards'], ['#/album', 'Album', 'album'],
   ['#/', 'Accueil', 'home'], ['#/animateurs', 'Animateurs', 'user'], ['#/chabbat', 'Chabbat', 'candle']
 ];
+const MOBILE_NAV = [
+  ['#/agenda', 'Agenda', 'calendar'], ['#/animateurs', 'Animateurs', 'user'], ['#/chabbat', 'Chabbat', 'candle'],
+  ['#/', 'Accueil', 'home', 'nav-home'], ['#/boosters', 'Ouvrir', 'cards', 'nav-open-booster'],
+  ['#/album', 'Cartes', 'album'], ['#/compte', 'Profil', 'user']
+];
 const route = () => location.hash || '#/';
 
 function renderNav() {
@@ -248,17 +253,11 @@ function renderNav() {
   $('#nav').innerHTML = markup;
   const mobile = $('#mobile-nav');
   if (mobile) {
-    const mobileItems = [
-      ['#/', 'Accueil', 'home'],
-      ['#/agenda', 'Agenda', 'calendar'],
-      ['#/animateurs', 'Animateurs', 'user'],
-      ['#/album', 'Cartes', 'album'],
-      ['#/chabbat', 'Chabbat', 'candle'],
-      ['#/compte', 'Profil', 'user']
-    ];
-    mobile.innerHTML = mobileItems.map(([h, l, ic]) => {
+    const mobileItems = MOBILE_NAV.slice();
+    if (isAdmin()) mobileItems.push(['#/admin', 'Admin', 'gear']);
+    mobile.innerHTML = mobileItems.map(([h, l, ic, cls = '']) => {
       const active = h === '#/' ? r === '#/' : r.startsWith(h);
-      return `<a href="${h}" class="${active ? 'on' : ''}" aria-label="${l}">${icon(ic)}<span>${l}</span></a>`;
+      return `<a href="${h}" class="${active ? 'on ' : ''}${cls}" aria-label="${h === '#/boosters' ? 'Ouvrir un booster' : l}">${icon(ic)}<span>${l}</span></a>`;
     }).join('');
   }
   const acc = $('#head-account');
@@ -289,8 +288,9 @@ function render() {
   if (r === '#/agenda') html = pageAgenda();
   else if (r === '#/boosters') html = pageBoosters();
   else if (r === '#/album') html = pageAlbum();
+  else if (r === '#/saga') html = pageSaga();
   else if (r === '#/animateurs') html = pageAnimateurs();
-  else if (r === '#/saga' || r === '#/infos') { location.replace('#/'); html = pageHome(); }
+  else if (r === '#/infos') { location.replace('#/'); html = pageHome(); }
   else if (r === '#/chabbat') html = pageChabbat();
   else if (r === '#/compte') html = pageAccount();
   else if (r.startsWith('#/admin')) html = pageAdmin();
@@ -717,6 +717,47 @@ ${evs.length ? `<section class="desktop-panel desktop-events">
     </section>
   </div>`;
 }
+function pageSaga() {
+  const chapters = [
+    { date: '1949–1960', title: 'Les débuts au Maroc', paragraphs: [
+      'Le Département Éducatif de la Jeunesse Juive naît au Maroc en 1949, autour d’Edgar Guedj, connu dans le mouvement sous le totem « Lynclair ». Des cadres issus notamment des Éclaireurs Israélites de France s’engagent avec des institutions et des éducateurs locaux pour organiser une action de jeunesse à grande échelle.',
+      'Le projet associe éducation populaire, vie juive, activités collectives et formation de responsables. Selon le récit historique de DEJJ La Saga, le mouvement rassemble bientôt plus de 750 responsables et encadre environ 4 000 enfants. Des unités de jeunesse, des foyers socio-éducatifs et des centres de vacances complètent le réseau.',
+      'Après l’indépendance du Maroc en 1956, le contexte change et oblige les équipes à adapter leur action. Elles poursuivent leur travail éducatif et communautaire dans une période de transformations profondes pour les communautés juives du pays.'
+    ]},
+    { date: '1961–1963', title: 'Une nouvelle mission en France', paragraphs: [
+      'Au début des années 1960, les bouleversements en Afrique du Nord et la fin de la guerre d’Algérie entraînent l’arrivée en France de nombreuses familles juives. L’accueil des enfants et des adolescents devient un besoin immédiat.',
+      'En 1962, le Fonds Social Juif Unifié demande au DEJJ de mettre son expérience éducative au service de cette jeunesse. Edgar Guedj présente un plan d’action qui est adopté par le FSJU. Des cadres du Maroc rejoignent la France et organisent des haltes d’enfants, des centres aérés et des séjours de vacances.',
+      'En 1963, le mouvement inaugure un premier Centre communautaire à Paris, qui accueille aussi les équipes nationale et régionale. Des délégations se développent ensuite à Marseille, Lyon, Nice, Toulouse et dans d’autres territoires.'
+    ]},
+    { date: 'Années 1960', title: 'Grandir, former et transmettre', paragraphs: [
+      'Le DEJJ adapte ses propositions aux âges et aux besoins : unités communautaires, REDEF, Pionniers et Jeune Action Communautaire (JAC). Les activités, les séjours et les rencontres donnent aux jeunes des occasions de prendre des responsabilités et de construire une vie collective.',
+      'La formation des animateurs et des cadres occupe une place essentielle. Des stages et rassemblements, notamment à Boltigen, Gwatt et Messery, contribuent à transmettre des méthodes éducatives et une culture de l’engagement. Les séjours à Levens, La Tour de Mare, La Mure ou Ashkelon marquent la mémoire de nombreuses générations.',
+      'Le mouvement réunit des jeunes aux histoires diverses. Il cherche à bâtir une communauté ouverte sur la société française, attachée à la transmission juive et solidaire d’Israël.'
+    ]},
+    { date: '1965–1967', title: 'Un engagement communautaire affirmé', paragraphs: [
+      'Le Congrès Aleph de 1965 contribue à formuler l’idée d’un sionisme communautaire : un engagement à la fois enraciné dans la société française et tourné vers Israël. La JAC adopte également des orientations qui structurent l’engagement de ses jeunes militants.',
+      'Après la guerre des Six Jours en 1967, la solidarité avec Israël et l’implication communautaire prennent une place renouvelée dans les discussions et les actions du mouvement.'
+    ]},
+    { date: '1972–fin des années 1970', title: 'ALEH DEJJ : une aventure collective en Israël', paragraphs: [
+      'L’idée d’ALEH DEJJ prend forme lors du rassemblement Nitsavim de Pessah 1972, où des cadres rencontrent des responsables et intellectuels en Israël. Le projet veut former des professionnels de l’éducation et du travail social, capables de prolonger les méthodes et les valeurs du DEJJ.',
+      'À partir de 1973, plusieurs promotions s’engagent dans des quartiers de Jérusalem, notamment à Shmuel Hanavi, à travers des foyers éducatifs, des ludothèques, des fêtes populaires et des camps. À la fin des années 1970, des membres s’installent aussi à Safed et poursuivent leur engagement dans l’éducation, le social et la culture.'
+    ]},
+    { date: '1995', title: 'Nitsavim 2 et le retour aux origines', paragraphs: [
+      'En 1995, des anciens du DEJJ du Maroc et de France se retrouvent en Israël lors d’un second rassemblement Nitsavim. La même année, des responsables et anciens cadres retournent au Maroc, notamment à Fès, Meknès, Rabat et Casablanca, sur les lieux où le mouvement s’est développé.',
+      'Ces rencontres font vivre la mémoire des équipes et des centres de vacances, et renouent des liens entre générations.'
+    ]},
+    { date: 'Aujourd’hui', title: 'Une histoire qui se poursuit', paragraphs: [
+      'L’histoire du DEJJ se lit aussi dans les parcours de ses anciens, les témoignages, les photos et les souvenirs des délégations. Les équipes d’aujourd’hui en prolongent l’esprit par leurs activités, leurs formations et leur engagement auprès des jeunes.',
+      'Les dates et les récits présentés ici synthétisent les archives de DEJJ La Saga. Les témoignages peuvent refléter des souvenirs personnels et des points de vue différents ; la mémoire collective continue de s’enrichir.'
+    ]}
+  ];
+  return `<span class="kicker">Mémoire · Maroc, France et Israël</span>${cut('Toute l’histoire du DEJJ', 'big')}
+    <p class="serif saga-lead">Depuis 1949, le DEJJ fait vivre une aventure éducative et humaine portée par des générations de jeunes, d’animateurs et de responsables.</p>
+    <div class="saga-timeline">${chapters.map(c => `<section class="block saga-chapter"><div class="saga-date">${esc(c.date)}</div><div><h2 class="serif">${esc(c.title)}</h2>${c.paragraphs.map(p => `<p>${esc(p)}</p>`).join('')}</div></section>`).join('')}</div>
+    <section class="block saga-source"><h2 class="serif">Archives et témoignages</h2><p>Cette présentation est une synthèse. Pour consulter les récits, les fondateurs, les témoignages et les archives photographiques :</p><a class="btn" href="https://www.dejjlasaga.com/fr/story.php" target="_blank" rel="noopener noreferrer">Explorer l’histoire sur DEJJ La Saga ↗</a></section>
+    <p><a class="btn alt" href="#/">← Retour à l’accueil</a></p>`;
+}
+
 function activeNews() {
   const now = Date.now();
   return (S.news || []).filter((n) => {
@@ -1147,7 +1188,7 @@ function dailyCard() {
 }
 
 /* ============================== Bibliothèque pédagogique des animateurs ============================== */
-const animatorState = { query: '', theme: 'tous', age: 'redef', kind: 'tous' };
+const animatorState = { query: '', theme: 'tous', age: 'redef' };
 const AGE_LABELS = { redef: 'Redef', pionniers: 'Pionniers', jac: 'JAC' };
 const ficheThemes = () => [...new Map(FICHES_JUIVES.map(f => [f.theme_num, f.theme_name])).entries()].sort((a,b)=>a[0]-b[0]);
 function ficheContentBlock(block) {
@@ -1158,16 +1199,14 @@ function ficheContentBlock(block) {
 }
 function ficheCard(f) {
   const level = f[animatorState.age] || f.redef || {};
-  const acts = (f.activites || []).map(a => `<div class="fiche-activity"><h4>${esc(a.type || 'Activité')} · ${esc(a.niveau || '')}</h4><p>${esc(a.desc || '')}</p>${a.duree ? `<p class="muted type">Durée : ${esc(a.duree)}</p>` : ''}${a.materiel ? `<p><span class="fiche-label">Matériel :</span> ${esc(a.materiel)}</p>` : ''}</div>`).join('');
   const note = f.note_animateur || {};
   const history = (f.histoire?.paragraphes || []).map(x => `<p>${esc(x)}</p>`).join('');
-  return `<article class="block fiche-card"><div class="fiche-meta"><span class="chip">Thème ${f.theme_num} · ${esc(f.theme_name)}</span><span class="muted type">Page ${f.page_num}/${f.pages_total}</span></div><h3 class="serif">${esc(f.titre)}</h3>${f.sous_titre ? `<p class="muted">${esc(f.sous_titre)}</p>` : ''}<details><summary>Ouvrir la page de contenu</summary>
+  return `<article class="block fiche-card" id="fiche-page-${f.theme_num}-${f.page_num}"><div class="fiche-meta"><span class="chip">Thème ${f.theme_num} · ${esc(f.theme_name)}</span><span class="muted type">Page ${f.page_num}/${f.pages_total}</span></div><h3 class="serif">${esc(f.titre)}</h3>${f.sous_titre ? `<p class="muted">${esc(f.sous_titre)}</p>` : ''}<details><summary>Ouvrir la page de contenu</summary>
     ${note.points_cles?.length ? `<div class="fiche-section"><h4>Repères pour l’animateur</h4><ul>${note.points_cles.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${note.morale ? `<p><span class="fiche-label">À retenir :</span> ${esc(note.morale)}</p>` : ''}</div>` : ''}
     ${history ? `<div class="fiche-section"><h4>Histoire et mise en contexte</h4>${history}${f.histoire?.question_pivot ? `<p class="fiche-question"><span class="fiche-label">Question pivot :</span> ${esc(f.histoire.question_pivot)}</p>` : ''}</div>` : ''}
     <div class="fiche-section"><h4>Contenu · ${AGE_LABELS[animatorState.age]}</h4>${(level.questions || []).length ? `<h5>Questions pour lancer l’échange</h5><ol>${level.questions.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>` : ''}${(level.sections || []).map(ficheContentBlock).join('')}</div>
-    ${acts ? `<div class="fiche-section"><h4>Pistes de transmission associées</h4>${acts}</div>` : ''}
     ${f.citation?.texte ? `<blockquote class="fiche-quote">« ${esc(f.citation.texte)} »<cite>${esc(f.citation.source || '')}</cite></blockquote>` : ''}
-    </details><button class="btn btn-small fiche-use" type="button" data-act="prepare-fiche" data-title="${esc(f.titre)}" data-theme="${esc(f.theme_name)}" data-level="${esc(AGE_LABELS[animatorState.age])}">Préparer une activité à partir de cette page</button></article>`;
+    </details></article>`;
 }
 const ACTIVITY_SHEET_LAYOUT = {
   title: { left: '5.6%', top: '17.3%', width: '37.5%', height: '2.5%' },
@@ -1199,11 +1238,12 @@ function pageAnimateurs() {
   if (!can('animateur')) return `<span class="kicker">Espace réservé à l’équipe</span>${cut('Boîte à outils des animateurs','big')}<section class="block"><p>Cette bibliothèque est réservée aux animateurs, responsables et administrateurs. Connecte-toi avec un compte autorisé pour consulter les fiches.</p><a class="btn" href="#/compte">Connexion / Mon compte</a></section>`;
   const q = norm(animatorState.query);
   const selectedTheme = animatorState.theme;
-  const items = FICHES_JUIVES.filter(f => (selectedTheme === 'tous' || String(f.theme_num) === selectedTheme) && (animatorState.kind === 'tous' || (animatorState.kind === 'histoire' ? !!f.histoire : (f.activites || []).length > 0)) && (!q || norm([f.titre,f.sous_titre,f.theme_name,...(f.note_animateur?.points_cles||[]),...(f[animatorState.age]?.questions||[])].join(' ')).includes(q)));
+  const items = FICHES_JUIVES.filter(f => (selectedTheme === 'tous' || String(f.theme_num) === selectedTheme) && (!q || norm([f.titre,f.sous_titre,f.theme_name,...(f.note_animateur?.points_cles||[]),...(f[animatorState.age]?.questions||[])].join(' ')).includes(q)));
   const themes = ficheThemes();
   return `<span class="kicker">Espace équipe · bibliothèque pédagogique</span><h2 class="cut big animator-page-title" aria-label="Boîte à outils des animateurs">${['Boîte','à','outils','des','animateurs'].map(w=>'<span class="cut-word">'+[...w].map(ch=>'<span>'+esc(ch)+'</span>').join('')+'</span>').join(' ')}</h2>
-    <p class="serif" style="font-size:1.08rem;max-width:52rem">Les 319 pages ci-dessous sont des ressources de contenu juif : thèmes, repères, contexte et questions pour nourrir la transmission. Ce ne sont pas des idées d’activités.</p>
-    <details class="block animator-downloads activity-prep-print" style="margin:1rem 0"><summary class="activity-prep-summary"><strong>Fiche officielle DEJJ</strong><span>Ouvrir pour préparer ou imprimer</span></summary>
+    <p class="serif" style="font-size:1.08rem;max-width:52rem">La boîte à outils distingue les activités à préparer des pages de contenu juif. Ces pages sont proposées le matin aux enfants qui ne souhaitent pas participer à la tephila.</p>
+    <section class="block animator-activities"><span class="kicker">Priorité · activités</span><h2 class="serif">Préparer une activité</h2><p>La fiche d’activité sert à concevoir une activité à part entière. Elle reste indépendante des pages de contenu juif : on ne transforme pas une page en activité et une activité n’est pas une page de contenu.</p></section>
+    <details class="block animator-downloads activity-prep-print" style="margin:1rem 0"><summary class="activity-prep-summary"><strong>Fiche officielle DEJJ</strong><span>Ouvrir pour préparer ou imprimer une activité</span></summary>
       <p>Renseigne la fiche puis télécharge-la remplie en PDF sur le modèle officiel. Le brouillon reste aussi enregistré sur cet appareil.</p><a class="btn ghost activity-pdf-link" href="/fiche-activite-dejj.pdf" download="fiche-activite-dejj.pdf">Télécharger le PDF vierge</a>
       <form id="activity-prep-form" class="activity-prep-form">
         <div class="activity-sheet" role="group" aria-label="Fiche d’activité DEJJ">
@@ -1229,11 +1269,11 @@ function pageAnimateurs() {
       </form>
     </details>
 
-    <section class="block animator-intro" style="margin:1rem 0"><h2 class="serif">Pages de contenu juif</h2><p>Ces pages apportent des connaissances et des supports de transmission sur les thèmes juifs. Elles peuvent aider à préparer une activité, mais ne constituent pas elles-mêmes des activités prêtes à animer. Choisis un thème, puis le public concerné : Redef, Pionniers ou JAC.</p></section>
-    <section class="block fiche-examples"><h3 class="serif">Exemples de pages</h3><div class="fiche-example-list">${FICHES_JUIVES.slice(0,3).map(f => `<button class="btn ghost" type="button" data-act="prepare-fiche" data-title="${esc(f.titre)}" data-theme="${esc(f.theme_name)}" data-level="${esc(AGE_LABELS[animatorState.age])}">${esc(f.titre)} · ${esc(f.theme_name)}</button>`).join("")}</div></section>
+    <section class="block jewish-pages-intro" style="margin:2rem 0 1rem"><span class="kicker">Ressources distinctes · pas des activités</span><h2 class="serif">Pages de contenu juif</h2><p>Le matin, tu peux proposer une de ces pages aux enfants qui ne souhaitent pas participer à la tephila. Elles apportent un contenu à lire ou à découvrir avec l’animateur ; elles ne sont pas des activités et ne servent pas à remplir la fiche d’activité.</p><p>Choisis un thème et un niveau (Redef, Pionniers ou JAC), puis ouvre une page pour consulter son contenu et les repères destinés à l’animateur.</p></section>
+    <section class="block fiche-examples"><h3 class="serif">Exemples de pages à proposer</h3><div class="fiche-example-list">${FICHES_JUIVES.slice(0,3).map(f => `<button class="btn ghost" type="button" data-act="open-jewish-page" data-target="fiche-page-${f.theme_num}-${f.page_num}">${esc(f.titre)} · ${esc(f.theme_name)}</button>`).join("")}</div></section>
     <section class="block fiche-tools"><form id="fiche-search" class="fiche-search"><label for="fiche-q">Rechercher dans les pages de contenu</label><div class="row"><input id="fiche-q" type="search" value="${esc(animatorState.query)}" placeholder="Ex. Chabbat, Israël, tsédaka…"><button class="btn" type="submit">Rechercher</button></div></form>
     <div class="fiche-filters"><label for="fiche-theme">Thème</label><select id="fiche-theme"><option value="tous">Tous les thèmes</option>${themes.map(([n,t])=>`<option value="${n}" ${selectedTheme===String(n)?'selected':''}>${esc(t.replace(/_/g,' '))}</option>`).join('')}</select>
-    <label for="fiche-age">Niveau</label><select id="fiche-age">${Object.entries(AGE_LABELS).map(([v,l])=>`<option value="${v}" ${animatorState.age===v?'selected':''}>${l}</option>`).join('')}</select><label for="fiche-kind">Type de contenu</label><select id="fiche-kind"><option value="tous">Tout</option><option value="histoire" ${animatorState.kind==="histoire"?"selected":""}>Avec histoire</option><option value="activite" ${animatorState.kind==="activite"?"selected":""}>Avec piste d’activité</option></select></div></section>
+    <label for="fiche-age">Niveau</label><select id="fiche-age">${Object.entries(AGE_LABELS).map(([v,l])=>`<option value="${v}" ${animatorState.age===v?'selected':''}>${l}</option>`).join('')}</select></div></section>
     <p class="type muted">${items.length} page${items.length>1?'s':''} affichée${items.length>1?'s':''} sur ${FICHES_JUIVES.length} · ${themes.length} thèmes</p>
     <div class="fiche-grid">${items.map(ficheCard).join('') || '<div class="empty">Aucune fiche ne correspond à cette recherche. Essaie un autre mot-clé ou un autre thème.</div>'}</div>`;
 }
@@ -2105,7 +2145,6 @@ document.addEventListener('change', (e) => {
   }
   if (e.target.id === 'fiche-theme') { animatorState.theme = e.target.value; render(); }
   if (e.target.id === 'fiche-age') { animatorState.age = e.target.value; render(); }
-  if (e.target.id === 'fiche-kind') { animatorState.kind = e.target.value; render(); }
 });
 
 /* ============================== Actions (clics, saisies) ============================== */
@@ -2114,18 +2153,11 @@ document.addEventListener('click', async (e) => {
   if (!t) { if (e.target.id === 'modal') closeModal(); return; }
   const a = t.dataset.act, id = t.dataset.id;
   switch (a) {
-    case 'prepare-fiche': {
-      const form = $('#activity-prep-form');
-      if (!form) break;
-      const set = (name, value) => { const el = form.elements.namedItem(name); if (el) el.value = value || ''; };
-      set('title', t.dataset.title || '');
-      set('theme', t.dataset.theme || '');
-      set('age', t.dataset.level || '');
-      try { localStorage.setItem('dejj-selected-content', JSON.stringify({title:t.dataset.title||'',theme:t.dataset.theme||'',level:t.dataset.level||''})); } catch {}
-      const data = Object.fromEntries([...form.querySelectorAll('[data-prep-field]')].map(el => [el.name, el.value]));
-      try { localStorage.setItem('dejj-activity-prep', JSON.stringify(data)); } catch {}
-      form.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      toast('Fiche préremplie avec le thème, le titre et le niveau sélectionnés.');
+    case 'open-jewish-page': {
+      const card = document.getElementById(t.dataset.target);
+      const details = card?.querySelector('details');
+      if (details) details.open = true;
+      card?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       break;
     }
     case 'save-activity': {

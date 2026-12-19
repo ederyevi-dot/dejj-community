@@ -2384,3 +2384,27 @@ button,input,select,textarea{font-size:1.05rem;}
   border-color:#102b58!important;
   box-shadow:0 0 0 2px rgba(16,43,88,.16)!important;
 }
+
+/* Navigation mobile : accès booster visible et accueil au centre */
+@media(max-width:859px){
+  .mobile-nav a{font:600 .58rem/1.05 var(--f-type);white-space:normal;text-align:center;overflow-wrap:anywhere;gap:3px;padding:4px 1px}
+  .mobile-nav a .ic{width:19px;height:19px;flex:none}
+  .mobile-nav a.nav-home .ic{width:21px;height:21px}
+  .mobile-nav a.nav-open-booster{background:#d9ad3e;color:#102b58;font-weight:800;box-shadow:0 2px 0 #b88d2b}
+  .mobile-nav a.nav-open-booster.on{background:#173b70;color:#fff}
+  .fiche-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.animator-activities{border:3px solid var(--navy);box-shadow:0 5px 0 var(--yellow);padding:1.1rem;background:#fffdf7}
+.animator-activities .kicker{display:inline-block}
+.animator-activities h2{margin:.25rem 0 .55rem;color:var(--navy)}
+.jewish-pages-intro{padding:1.1rem 1.2rem;background:#f8f2e4;border-left:5px solid var(--yellow)}
+.jewish-pages-intro h2{margin:.2rem 0 .55rem;color:var(--navy)}
+.jewish-pages-intro p{max-width:60rem;line-height:1.6}
+.saga-lead{max-width:58rem;font-size:1.18rem;line-height:1.65;margin:1rem 0 1.5rem}
+.saga-timeline{display:grid;gap:1rem}
+.saga-chapter{display:grid;grid-template-columns:minmax(125px,175px) 1fr;gap:1.2rem;padding:1.2rem;border-left:5px solid var(--yellow)}
+.saga-date{font:700 1rem var(--f-title);color:var(--navy);letter-spacing:.03em}
+.saga-chapter h2{margin:0 0 .65rem;color:var(--navy)}
+.saga-chapter p{line-height:1.7;margin:.65rem 0}
+.saga-source{margin:1.5rem 0;background:#f8f2e4}
+@media(max-width:600px){.saga-chapter{grid-template-columns:1fr;gap:.45rem;padding:1rem}.saga-date{font-size:.92rem}}
