@@ -2153,7 +2153,7 @@ document.addEventListener('click', async (e) => {
         if (!page) throw new Error('La fiche officielle ne contient aucune page.');
         const { width: pageWidth, height: pageHeight } = page.getSize();
         const font = await pdf.embedFont(StandardFonts.Helvetica);
-        const fieldSizes = { title: 9, age: 9, duration: 9, objectives: 8, theme: 8, place: 8, materials: 7.4, steps: 7.4, roles: 7.7, safety: 7.2, assessment: 7.2 };
+        const fieldSizes = { title: 10.5, age: 10.5, duration: 10.5, objectives: 9.5, theme: 9.5, place: 9.5, materials: 8.8, steps: 8.8, roles: 9.2, safety: 8.6, assessment: 8.6 };
         for (const [key, box] of Object.entries(ACTIVITY_SHEET_LAYOUT)) {
           const raw = String(data[key] || '').replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/…/g, '...');
           if (!raw.trim()) continue;
