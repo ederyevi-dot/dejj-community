@@ -2540,3 +2540,43 @@ button,input,select,textarea{font-size:1.05rem;}
 .pk.dejj-packet .dejj-pack-frame::before {
   border-color:rgba(198,160,76,.38)!important;
 }
+
+
+/* DEJJ booster — retrait radical des traits clairs collés aux bords */
+.pk.dejj-packet .dejj-pack-frame,
+.pk.dejj-packet .dejj-pack-frame::before {
+  display:none!important;
+  content:none!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+.pk.dejj-packet .pk-body {
+  border:0!important;
+  outline:0!important;
+  box-shadow:inset 0 0 12px rgba(0,0,0,.26)!important;
+}
+.pk.dejj-packet .pk-side,
+.pk.dejj-packet .pk-side-left,
+.pk.dejj-packet .pk-side-right {
+  display:none!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  background:none!important;
+}
+.pk.dejj-packet .pk-body::before,
+.pk.dejj-packet .pk-body::after,
+.pk.dejj-packet .dejj-pack-art::before,
+.pk.dejj-packet .dejj-pack-art::after {
+  display:none!important;
+  content:none!important;
+  background:none!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+.pk.dejj-packet .pk-reverse {
+  border:0!important;
+  outline:0!important;
+  box-shadow:inset 0 0 12px rgba(0,0,0,.3)!important;
+}
