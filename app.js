@@ -564,7 +564,7 @@ function sagaUrlFor(an) {
   const seed = SAGA_TESTIMONIALS.find((item) =>
     String(item.id) === String(an?.id) || (an?.title && norm(item.title) === norm(an.title))
   );
-  return seed?.url || an?.url || '#/saga';
+  return seed?.url || 'https://www.dejjlasaga.com/fr/temoignages.php';
 }
 
 function pageHome() {
