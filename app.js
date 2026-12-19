@@ -1337,7 +1337,8 @@ function pageAccount() {
       ${DEMO ? `<div class="demo-box"><b>Mode démo</b><p>Choisis un compte de test (aucune donnée réelle) :</p>
         <div class="row"><button class="btn btn-small" type="button" data-act="demosignin" data-v="member">Membre</button><button class="btn btn-small navy" type="button" data-act="demosignin" data-v="admin">Administrateur</button></div></div>` : ''}
       <form data-form="auth">
-        ${reg ? `<label class="f" for="a-name">Prénom ou pseudo</label><input id="a-name" name="name" required maxlength="60" autocomplete="nickname">
+        ${reg ? `<label class="f" for="a-first-name">Prénom</label><input id="a-first-name" name="firstName" required maxlength="60" autocomplete="given-name">
+        <label class="f" for="a-last-name">Nom de famille</label><input id="a-last-name" name="lastName" required maxlength="80" autocomplete="family-name">
         <label class="f" for="a-del">Délégation</label><select id="a-del" name="delegation" required><option value="" selected disabled>Choisir une délégation</option>${cities.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join('')}</select>
         <label class="f" for="a-animator-since">Depuis combien de temps es-tu animateur ?</label><select id="a-animator-since" name="animatorSince" required>
           <option value="" selected disabled>Choisir une réponse</option><option value="not-yet">Je ne suis pas encore animateur</option><option value="under-1">Moins d’un an</option><option value="1-3">Entre 1 et 3 ans</option><option value="over-3">Plus de 3 ans</option>
@@ -2396,11 +2397,13 @@ document.addEventListener('submit', async (e) => {
     const email = String(fd.get('email')).trim(), pw = String(fd.get('password'));
     try {
       if (S.authMode === 'register') {
-        const name = String(fd.get('name')).trim();
+        const firstName = String(fd.get('firstName')).trim();
+        const lastName = String(fd.get('lastName')).trim();
+        const name = `${firstName} ${lastName}`;
         const delegation = String(fd.get('delegation'));
         const animatorSince = String(fd.get('animatorSince'));
         const trainingPlan = String(fd.get('trainingPlan'));
-        S.pendingProfile = { name, delegation, animatorSince, trainingPlan };
+        S.pendingProfile = { name, firstName, lastName, delegation, animatorSince, trainingPlan };
         const cred = await createUserWithEmailAndPassword(auth, email, pw);
         await updateProfile(cred.user, { displayName: name }).catch(() => {});
         toast('Bienvenue au DEJJ ! Ton compte est créé (rôle membre).');
@@ -2541,6 +2544,7 @@ async function ensureProfile(user) {
   const p = S.pendingProfile || {};
   const profile = {
     name: p.name || user.displayName || (user.email || '').split('@')[0], email: user.email || '',
+    firstName: p.firstName || '', lastName: p.lastName || '',
     delegation: p.delegation || S.del, role: 'member', photoURL: '',
     animatorSince: p.animatorSince || '', trainingPlan: p.trainingPlan || 'none',
     notifyEvents: true, notifyCards: true, notifyContent: true,
