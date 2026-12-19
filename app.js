@@ -716,8 +716,7 @@ function pageAgenda() {
   const past = S.events
     .filter((e) => e.published !== false && isMarseilleEvent(e) && !evs.includes(e) && toDate(e.date))
     .sort((a, b) => toDate(b.date) - toDate(a.date)).slice(0, 6);
-  let html = `<span class="kicker">Calendrier · Marseille</span>${cut('Agenda', 'big')}
-    <p class="muted" style="font-size:.85rem">Ici figurent uniquement les activités organisées par le DEJJ Marseille. Les séjours nationaux et les formations (Maayan, BAFA, etc.) ne sont pas affichés dans cet agenda.</p>`;
+  let html = `<span class="kicker">Calendrier · Marseille</span>${cut('Agenda', 'big')}`;
   if (!S.user) html += `<div class="block" style="margin-top:1rem"><p>Connecte-toi pour t’inscrire aux événements et voir les places restantes.</p><a class="btn" href="#/compte">Connexion</a></div>`;
   if (!evs.length) html += '<div class="empty" style="margin-top:1rem">Aucun événement à venir.</div>';
   let lastMonth = '';
