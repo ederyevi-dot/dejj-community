@@ -2,7 +2,7 @@
 
 > Application communautaire du DEJJ : événements et inscriptions, cartes à collectionner (format Pokémon TCG),
 > boosters quotidiens, album, Chabbat et paracha, contenus quotidiens, La Saga, administration par rôles.
-> **0 € d'abonnement mensuel** : Netlify + offre gratuite Firebase (Spark) + Hebcal. Les limites payantes sont signalées.
+> Hébergement du site : Cloudflare Pages (déploiement automatique depuis la branche `main`) + Firebase + Hebcal. Les coûts et quotas dépendent des offres et de leur configuration.
 
 ---
 
@@ -47,14 +47,14 @@ Détail par fonction :
 
 ## 2. Mise en ligne et validation
 
-1. **Prévisualisation** : la branche de livraison est `deadline-lundi-dejj` et la PR est `#2`. Vérifie d'abord l'aperçu Netlify : https://deploy-preview-2--dejj-community.netlify.app/
-2. **Contrôles automatiques** : le workflow GitHub Actions « Validate DEJJ Community » doit être au vert. Il vérifie la syntaxe JavaScript des modules et le manifeste PWA.
-3. **Fusion** : fusionner la PR vers `main` uniquement après vérification de l'aperçu. Ne pas remplacer `firebase-config.js`.
-4. **Déploiement Netlify** : après fusion, vérifier dans Netlify → Deploys que le dernier déploiement de production est bien « Published/Ready ». Si aucun déploiement de production ne démarre automatiquement, le déclencher depuis Netlify avec la source de déploiement configurée.
-5. **Règles Firestore (obligatoire)** : Firebase Console → Firestore Database → Règles → publier le contenu de `firestore.rules`. Sans cette étape, les inscriptions, compteurs et boosters peuvent être refusés.
+1. **Branche de production** : `main`. Les commits poussés sur `main` déclenchent le déploiement Cloudflare Pages du projet `dejj-community`.
+2. **Contrôle du déploiement** : vérifier dans Cloudflare Pages que le dernier déploiement de production est terminé avec succès, puis ouvrir `https://dejj-community.pages.dev/`.
+3. **Contrôles automatiques** : vérifier que le workflow GitHub Actions « Validate DEJJ Community » est au vert. Il ne remplace pas les tests fonctionnels.
+4. **Configuration Firebase** : ne pas remplacer `firebase-config.js`. Vérifier les domaines autorisés dans Firebase Authentication et la configuration App Check dans la console Firebase.
+5. **Règles Firestore (obligatoire)** : Firebase Console → Firestore Database → Règles → publier le contenu de `firestore.rules`. Le fichier présent dans GitHub n'est pas publié automatiquement dans Firebase.
 6. **Administrateur** : vérifier qu'un compte administrateur existe déjà. Ne pas modifier le rôle d'un membre sans validation.
-7. **Cache** : après publication, recharger avec Ctrl+Maj+R. Le service worker utilise désormais `dejj-v50-navy-rsvp-fix`.
-8. **Tests fonctionnels** : créer un compte de test, ouvrir un booster (3 cartes), vérifier les doublons, tester deux inscriptions simultanées à un événement limité, se désister, puis contrôler la vue animateur et l'album.
+7. **Cache** : après publication, recharger avec Ctrl+Maj+R. Vérifier la version réellement servie du service worker.
+8. **Tests fonctionnels obligatoires** : avec des comptes de test distincts, vérifier les droits membre/animateur/responsable/admin, l'accès aux profils, les inscriptions, la capacité, le désistement, les boosters et les exports. Ces tests n'ont pas encore été certifiés.
 
 ## 3. Mode démo (pour tester sans toucher aux données réelles)
 
@@ -103,7 +103,7 @@ les initiales tant qu'aucune photo autorisée n'est fournie.
 
 | Élément | Coût | Remarque |
 |---|---|---|
-| Netlify | **0 €** | hébergement du site |
+| Cloudflare Pages | Selon l'offre et l'usage | hébergement du site ; vérifier les limites du compte |
 | Firebase Authentication + Cloud Firestore + Security Rules | **0 €** dans l'offre Spark | quotas quotidiens (≈50 000 lectures/jour, 20 000 écritures/jour) : largement suffisant pour une communauté |
 | Hebcal (horaires, paracha) | **0 €** | API libre, sans clé |
 | Firebase Storage (upload des photos depuis l'admin) | gratuit dans le quota Spark, puis **plan Blaze payant** | désactivé par défaut ; alternative 0 € : déposer les photos dans le dépôt |
@@ -204,3 +204,17 @@ Avant publication : tester avec un compte membre et un compte animateur/responsa
 - Les membres conservent la limite d’un booster quotidien. Le compte administrateur peut ouvrir autant de boosters qu’il le souhaite.
 - Pour activer cette dernière règle, il faut également publier le fichier `firestore.rules` dans Firebase (Firestore Database → Règles → Publier).
 - Aucune image générée par IA n’est ajoutée. Les cartes sans photo d’archive identifiée restent signalées « Photo à ajouter » jusqu’à réception/intégration d’une vraie photo.
+
+
+## 11. État de préparation — vérifications restantes
+
+Ce guide ne constitue pas une certification de sécurité. Avant d'ouvrir le service à tous les membres :
+- confirmer que les règles Firestore du dépôt sont bien publiées dans le projet Firebase actif ;
+- exécuter des tests de permissions avec des comptes de chaque rôle et des scénarios d'inscription simultanée ;
+- vérifier l'activation effective d'App Check et son enforcement dans Firebase Console ;
+- contrôler les paramètres anti-abus, les quotas, les domaines autorisés et la politique de mot de passe dans Firebase ;
+- auditer les données personnelles réellement collectées, les durées de conservation, les sous-traitants et les transferts ;
+- faire valider les mentions légales et la politique de confidentialité par le responsable juridique compétent ;
+- confirmer les autorisations de diffusion des photos, témoignages et contenus historiques.
+
+À la date de cette mise à jour, ces contrôles externes et tests de bout en bout ne sont pas déclarés comme réalisés.
