@@ -2155,15 +2155,28 @@ document.addEventListener('click', async (e) => {
         const value = safe(data[key]).replace(/\r?\n/g, '<br>');
         return '<div class="sheet-field field-' + key + '" style="left:' + p.left + ';top:' + p.top + ';width:' + p.width + ';height:' + p.height + ';">' + value + '</div>';
       }).join('');
-      const printWindow = window.open('', '_blank');
-      if (!printWindow) { toast('Autorise les fenêtres pop-up pour imprimer la fiche.'); break; }
+      let printWindow = window.open('', '_blank');
+      let printFrame = null;
+      if (!printWindow) {
+        printFrame = document.createElement('iframe');
+        printFrame.title = 'Impression de la fiche DEJJ';
+        printFrame.style.cssText = 'position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none';
+        document.body.appendChild(printFrame);
+        printWindow = printFrame.contentWindow;
+      }
       const imageUrl = new URL('/fiche-activite-dejj.jpg', location.origin).href;
       printWindow.document.open();
       printWindow.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Fiche d’activité DEJJ</title><style>@page{size:A4 portrait;margin:0}*{box-sizing:border-box}html,body{margin:0;width:210mm;height:297mm;background:#fff}.sheet{position:relative;width:210mm;height:297mm;overflow:hidden}.sheet-image{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}.sheet-field{position:absolute;overflow:hidden;overflow-wrap:anywhere;white-space:normal;color:#102b58;font:600 8pt/1.2 Arial,sans-serif;padding:0 .5mm}.field-title,.field-age,.field-duration{font-size:9pt;white-space:nowrap}.field-objectives,.field-theme,.field-place{font-weight:500;line-height:1.25}.field-materials{font-size:7.4pt;line-height:6.6mm}.field-steps{font-size:7.4pt;line-height:12.1mm}.field-roles{font-size:7.7pt;line-height:7.1mm}.field-safety,.field-assessment{font-size:7.2pt;line-height:7.1mm}@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style></head><body><main class="sheet"><img class="sheet-image" src="' + safe(imageUrl) + '" alt="">' + content + '</main></body></html>');
       printWindow.document.close();
       const image = printWindow.document.querySelector('.sheet-image');
-      const startPrint = () => printWindow.setTimeout(() => { printWindow.focus(); printWindow.print(); }, 250);
+      const cleanupPrintFrame = () => { if (printFrame) printFrame.remove(); };
+      const startPrint = () => printWindow.setTimeout(() => {
+        printWindow.focus();
+        printWindow.print();
+        if (printFrame) printWindow.addEventListener('afterprint', cleanupPrintFrame, { once: true });
+      }, 250);
       if (image.complete) startPrint(); else image.addEventListener('load', startPrint, { once: true });
+      if (printFrame) printWindow.addEventListener('error', cleanupPrintFrame, { once: true });
       break;
     }
     case 'clear-activity': {
