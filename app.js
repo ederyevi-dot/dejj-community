@@ -2146,13 +2146,12 @@ document.addEventListener('click', async (e) => {
           document.head.appendChild(script);
         });
         const { PDFDocument, StandardFonts, rgb } = window.PDFLib;
-        const pdf = await PDFDocument.create();
-        const pageWidth = 595.28, pageHeight = 841.89;
-        const page = pdf.addPage([pageWidth, pageHeight]);
-        const imageResponse = await fetch('/fiche-activite-dejj.jpg');
-        if (!imageResponse.ok) throw new Error('La fiche DEJJ est introuvable.');
-        const jpg = await pdf.embedJpg(new Uint8Array(await imageResponse.arrayBuffer()));
-        page.drawImage(jpg, { x: 0, y: 0, width: pageWidth, height: pageHeight });
+        const templateResponse = await fetch('/fiche-activite-dejj.pdf');
+        if (!templateResponse.ok) throw new Error('Le PDF vierge DEJJ est introuvable.');
+        const pdf = await PDFDocument.load(new Uint8Array(await templateResponse.arrayBuffer()));
+        const page = pdf.getPages()[0];
+        if (!page) throw new Error('La fiche officielle ne contient aucune page.');
+        const { width: pageWidth, height: pageHeight } = page.getSize();
         const font = await pdf.embedFont(StandardFonts.Helvetica);
         const fieldSizes = { title: 9, age: 9, duration: 9, objectives: 8, theme: 8, place: 8, materials: 7.4, steps: 7.4, roles: 7.7, safety: 7.2, assessment: 7.2 };
         for (const [key, box] of Object.entries(ACTIVITY_SHEET_LAYOUT)) {
