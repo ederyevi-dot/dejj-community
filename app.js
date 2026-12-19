@@ -1221,7 +1221,7 @@ function pageAnimateurs() {
           ${activityPrepField('assessment','Évaluation / critères de réussite','textarea',3)}
         </div>
         <div class="form-actions prep-actions">
-          <button class="btn" type="button" data-act="save-activity">Enregistrer la fiche</button>
+          <button class="btn" type="button" data-act="save-activity">Télécharger la fiche remplie</button>
           <button class="btn alt" type="button" data-act="print-activity">Imprimer la fiche</button>
           <button class="btn ghost" type="button" data-act="clear-activity">Effacer la fiche</button>
           <span class="prep-saved" id="prep-saved" role="status" aria-live="polite">Enregistrement automatique sur cet appareil</span>
@@ -2132,14 +2132,31 @@ document.addEventListener('click', async (e) => {
       const form = $('#activity-prep-form');
       if (!form) break;
       const data = Object.fromEntries([...form.querySelectorAll('[data-prep-field]')].map(el => [el.name, el.value]));
-      try {
-        localStorage.setItem('dejj-activity-prep', JSON.stringify(data));
-        toast('Fiche enregistrée sur cet appareil.');
-        const status = $('#prep-saved'); if (status) { status.textContent = 'Fiche enregistrée ✓'; status.classList.add('is-saved'); }
-      } catch {
-        const status = $('#prep-saved'); if (status) { status.textContent = 'Échec de l’enregistrement sur cet appareil'; status.classList.remove('is-saved'); }
-        toast('Enregistrement impossible : espace de stockage indisponible.');
+      const safe = value => String(value || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+      let localSaved = false;
+      try { localStorage.setItem('dejj-activity-prep', JSON.stringify(data)); localSaved = true; } catch {}
+      const rows = Object.keys(ACTIVITY_SHEET_LAYOUT).map(key => {
+        const p = ACTIVITY_SHEET_LAYOUT[key];
+        const value = safe(data[key]).replace(/\r?\n/g, '<br>');
+        return '<div class="sheet-field field-' + key + '" style="left:' + p.left + ';top:' + p.top + ';width:' + p.width + ';height:' + p.height + ';">' + value + '</div>';
+      }).join('');
+      const exportHtml = '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fiche d’activité DEJJ</title><style>@page{size:A4 portrait;margin:0}*{box-sizing:border-box}html,body{margin:0;width:210mm;height:297mm;background:#fff}.sheet{position:relative;width:210mm;height:297mm;overflow:hidden}.sheet img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}.sheet-field{position:absolute;overflow:hidden;overflow-wrap:anywhere;white-space:normal;color:#102b58;font:600 8pt/1.2 Arial,sans-serif;padding:0 .5mm}.field-title,.field-age,.field-duration{font-size:9pt;white-space:nowrap}.field-objectives,.field-theme,.field-place{font-weight:500;line-height:1.25}.field-materials{font-size:7.4pt;line-height:6.6mm}.field-steps{font-size:7.4pt;line-height:12.1mm}.field-roles{font-size:7.7pt;line-height:7.1mm}.field-safety,.field-assessment{font-size:7.2pt;line-height:7.1mm}@media screen{body{width:210mm;margin:12px auto;box-shadow:0 2px 18px #888}}@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><main class="sheet"><img src="' + safe(new URL('/fiche-activite-dejj.jpg', location.origin).href) + '" alt="">' + rows + '</main></body></html>';
+      const blob = new Blob([exportHtml], { type: 'text/html;charset=utf-8' });
+      const link = document.createElement('a');
+      const slug = String(data.title || 'fiche-activite').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'fiche-activite';
+      link.href = URL.createObjectURL(blob);
+      link.download = slug + '-dejj.html';
+      link.hidden = true;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+      const status = $('#prep-saved');
+      if (status) {
+        status.textContent = localSaved ? 'Copie téléchargée · brouillon conservé sur cet appareil ✓' : 'Copie téléchargée · stockage local indisponible';
+        status.classList.toggle('is-saved', localSaved);
       }
+      toast('La fiche remplie a été téléchargée. Ouvre le fichier puis choisis Imprimer pour créer un PDF.');
       break;
     }
     case 'print-activity': {
