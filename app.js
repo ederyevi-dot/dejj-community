@@ -186,6 +186,8 @@ const allCards = () => {
       merged.imageLicense = base.imageLicense;
       merged.imageSource = base.imageSource;
     }
+    // Remplacement complet du badge historique : les champs Firestore hérités ne doivent pas le rétablir.
+    if (base.id === 'badge') Object.assign(merged, base);
     return merged;
   }).concat(S.cards.filter((c) => !SEED_CARDS.some((b) => b.id === c.id)));
 };
