@@ -27,9 +27,9 @@ service cloud.firestore {
       // Un profil complet contient notamment l'e-mail : seul son propriétaire et les administrateurs peuvent le lire.
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
 
-      // Création : rôle « member » obligatoire, quota de booster à zéro.
+      // Création : une demande d’accès en attente, sans privilège d’équipe.
       allow create: if signedIn() && request.auth.uid == uid
-        && request.resource.data.role == 'member'
+        && request.resource.data.role == 'pending'
         && request.resource.data.lastBoosterDay == 0
         && request.resource.data.keys().hasOnly([
              'name', 'email', 'delegation', 'role', 'photoURL', 'createdAt', 'lastBoosterDay',
@@ -52,10 +52,10 @@ service cloud.firestore {
 
       // --- Collection personnelle (album) ---
       match /collection/{cardId} {
-        allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+        allow read: if isAnimateur() && (request.auth.uid == uid || isAdmin());
 
         // Les membres sont limités à un booster/jour ; l'administrateur peut ouvrir sans limite.
-        allow create: if signedIn() && request.auth.uid == uid
+        allow create: if isAnimateur() && request.auth.uid == uid
           && request.resource.data.cardId == cardId
           && request.resource.data.count is int
           && request.resource.data.count >= 1 && request.resource.data.count <= 20
@@ -64,7 +64,7 @@ service cloud.firestore {
             && get(ownerUser(uid)).data.get('lastBoosterDay', 0) < today()
           ));
 
-        allow update: if signedIn() && request.auth.uid == uid
+        allow update: if isAnimateur() && request.auth.uid == uid
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count', 'lastAt'])
           && request.resource.data.count > resource.data.count
           && request.resource.data.count <= resource.data.count + 20
@@ -78,9 +78,9 @@ service cloud.firestore {
 
       // Copie privée des inscriptions du membre (évite les index composites et les lectures croisées).
       match /rsvps/{eventId} {
-        allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+        allow read: if isAnimateur() && (request.auth.uid == uid || isAdmin());
         // Une copie d'inscription ne contient que les champs strictement nécessaires.
-        allow create, update: if signedIn() && request.auth.uid == uid
+        allow create, update: if isAnimateur() && request.auth.uid == uid
           && request.resource.data.keys().hasOnly(['eventId', 'answer', 'createdAt'])
           && request.resource.data.eventId == eventId
           && request.resource.data.answer in ['yes', 'no', 'wait']
@@ -90,8 +90,8 @@ service cloud.firestore {
 
       // Jetons de notification push (facultatif)
       match /pushTokens/{tokenId} {
-        allow read: if signedIn() && request.auth.uid == uid;
-        allow create, update: if signedIn() && request.auth.uid == uid
+        allow read: if isAnimateur() && request.auth.uid == uid;
+        allow create, update: if isAnimateur() && request.auth.uid == uid
           && request.resource.data.keys().hasOnly(['token', 'at', 'ua'])
           && request.resource.data.token is string
           && request.resource.data.at is timestamp
@@ -105,8 +105,8 @@ service cloud.firestore {
     // Un document par membre et par jour : empêche une seconde ouverture, même depuis un autre appareil.
     match /boosters/{logId} {
       function isMine() { return signedIn() && logId.split('_')[0] == request.auth.uid; }
-      allow read: if isMine() || isAdmin();
-      allow create: if isMine()
+      allow read: if isAnimateur() && (isMine() || isAdmin());
+      allow create: if isAnimateur() && isMine()
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.day == today()
         && !exists(/databases/$(database)/documents/boosters/$(logId))
@@ -115,54 +115,54 @@ service cloud.firestore {
     }
 
     // ---------------------- Contenus publics ----------------------
-    // Lecture publique des contenus publiés (published != false). Écriture par rôle.
+    // Lecture réservée à l'équipe. Écriture selon le rôle.
     match /events/{id} {
-      allow read: if resource.data.get('published', true) != false || isAnimateur();
+      allow read: if isAnimateur();
       allow create, update: if isResponsable();
       allow delete: if isResponsable();
     }
     match /news/{id} {
-      allow read: if resource.data.get('published', true) != false || isAnimateur();
+      allow read: if isAnimateur();
       allow write: if isResponsable();
     }
     match /anecdotes/{id} {
-      allow read: if resource.data.get('published', true) != false || isAnimateur();
+      allow read: if isAnimateur();
       allow write: if isResponsable();
     }
     match /quiz/{id} {
-      allow read: if resource.data.get('published', true) != false || isAnimateur();
+      allow read: if isAnimateur();
       allow write: if isResponsable();
     }
     match /words/{id} {
-      allow read: if true;              // pas de données personnelles
+      allow read: if isAnimateur();              // pas de données personnelles
       allow write: if isResponsable();
     }
     match /daily/{id} {
-      allow read: if true;
+      allow read: if isAnimateur();
       allow write: if isResponsable();
     }
     match /parashot/{id} {
-      allow read: if resource.data.get('published', true) != false || isAnimateur();
+      allow read: if isAnimateur();
       allow write: if isResponsable();
     }
-    // Cartes : la collection complète est publique (comme un album qu'on feuillette),
+    // Cartes : le catalogue est accessible uniquement à l'équipe,
     // l'écriture est réservée à l'administrateur (photos, anecdotes, raretés).
     match /cards/{id} {
-      allow read: if true;
+      allow read: if isAnimateur();
       allow write: if isAdmin();
     }
-    // Réglages : lecture publique (probabilités, villes de Chabbat), écriture admin.
+    // Réglages : lecture par l'équipe, écriture admin.
     match /config/{id} {
-      allow read: if true;
+      allow read: if isAnimateur();
       allow write: if isAdmin();
     }
 
     // ---------------------- Inscriptions aux événements ----------------------
     // events/{eventId}/rsvps/{uid} : une seule inscription par membre (l'ID du document = son uid).
     match /events/{eventId}/rsvps/{uid} {
-      allow read: if signedIn() && (request.auth.uid == uid || isAnimateur());
+      allow read: if isAnimateur();
       // Aucun champ libre (notamment e-mail ou téléphone) dans les inscriptions consultables par l'équipe.
-      allow create, update: if signedIn() && request.auth.uid == uid
+      allow create, update: if isAnimateur() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['uid', 'eventId', 'answer', 'createdAt'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.eventId == eventId
@@ -176,18 +176,18 @@ service cloud.firestore {
     match /events/{eventId}/names/{uid} {
       allow read: if isAnimateur();
       // Le nom ne peut être écrit que dans le même lot qu'une inscription correspondante.
-      allow create, update: if signedIn() && request.auth.uid == uid
+      allow create, update: if isAnimateur() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['name', 'delegation', 'answer', 'createdAt'])
         && request.resource.data.name == profile().get('name', '')
         && request.resource.data.delegation == profile().get('delegation', '')
         && request.resource.data.answer in ['yes', 'no', 'wait']
         && getAfter(/databases/$(database)/documents/events/$(eventId)/rsvps/$(uid)).data.answer == request.resource.data.answer;
       // Suppression autorisée uniquement si le document d'inscription est supprimé dans le même lot.
-      allow delete: if signedIn() && request.auth.uid == uid
+      allow delete: if isAnimateur() && request.auth.uid == uid
         && !existsAfter(/databases/$(database)/documents/events/$(eventId)/rsvps/$(uid));
     }
 
-    // Compteurs agrégés : seules les variations correspondant à l'inscription du membre courant sont autorisées.
+    // Compteurs agrégés : seules les variations correspondant à l'inscription du compte courant sont autorisées.
     function rsvpBeforeAnswer(eventId) {
       let p = /databases/$(database)/documents/events/$(eventId)/rsvps/$(request.auth.uid);
       return exists(p) ? get(p).data.get('answer', '') : '';
@@ -221,9 +221,9 @@ service cloud.firestore {
     }
 
     match /events/{eventId}/stats/{docId} {
-      allow read: if docId == 'public';
-      allow create: if signedIn() && docId == 'public' && validPublicStatsCreate(eventId);
-      allow update: if signedIn() && docId == 'public'
+      allow read: if isAnimateur() && docId == 'public';
+      allow create: if isAnimateur() && docId == 'public' && validPublicStatsCreate(eventId);
+      allow update: if isAnimateur() && docId == 'public'
         && validPublicStatsUpdate(eventId)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['yes', 'no', 'wait']);
       allow delete: if isResponsable();
@@ -231,7 +231,7 @@ service cloud.firestore {
 
     // Compteurs publics lus en une seule requête par l'application : collection rsvps/{eventId} → stats.
     match /rsvps/{eventId} {
-      allow read: if signedIn() || resource.data.get('public', true) == true;
+      allow read: if isAnimateur();
       allow write: if false; // écriture uniquement via events/{id}/stats/public
     }
 
@@ -241,10 +241,10 @@ service cloud.firestore {
       allow read: if isAnimateur();
     }
     match /{path=**}/stats/{id} {
-      allow read: if id == 'public';
+      allow read: if isAnimateur() && id == 'public';
     }
     match /{path=**}/rsvps/{id} {
-      allow read: if isAnimateur() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow read: if isAnimateur();
     }
   }
 }
