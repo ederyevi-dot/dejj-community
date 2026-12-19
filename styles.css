@@ -2093,3 +2093,6 @@ button,input,select,textarea{font-size:1.05rem;}
   border-radius:0 1px 1px 0!important;
   transform:skewY(-1deg) translateZ(-1px)!important;
 }
+
+/* Ne pas afficher la boîte de notification quand elle ne contient aucun texte. */
+#toast:empty { display:none!important; }
