@@ -751,11 +751,11 @@ function pageSaga() {
       'Les dates et les récits présentés ici synthétisent les archives de DEJJ La Saga. Les témoignages peuvent refléter des souvenirs personnels et des points de vue différents ; la mémoire collective continue de s’enrichir.'
     ]}
   ];
-  return `<span class="kicker">Mémoire · Maroc, France et Israël</span>${cut('Toute l’histoire du DEJJ', 'big')}
-    <p class="serif saga-lead">Depuis 1949, le DEJJ fait vivre une aventure éducative et humaine portée par des générations de jeunes, d’animateurs et de responsables.</p>
-    <div class="saga-timeline">${chapters.map(c => `<section class="block saga-chapter"><div class="saga-date">${esc(c.date)}</div><div><h2 class="serif">${esc(c.title)}</h2>${c.paragraphs.map(p => `<p>${esc(p)}</p>`).join('')}</div></section>`).join('')}</div>
-    <section class="block saga-source"><h2 class="serif">Archives et témoignages</h2><p>Cette présentation est une synthèse. Pour consulter les récits, les fondateurs, les témoignages et les archives photographiques :</p><a class="btn" href="https://www.dejjlasaga.com/fr/story.php" target="_blank" rel="noopener noreferrer">Explorer l’histoire sur DEJJ La Saga ↗</a></section>
-    <p><a class="btn alt" href="#/">← Retour à l’accueil</a></p>`;
+  return `<section class="saga-hero"><span class="saga-eyebrow">DEJJ COMMUNITY · MÉMOIRE VIVANTE</span><h1>Toute l’histoire du DEJJ</h1><p>Du Maroc à la France, jusqu’en Israël : une aventure éducative et humaine transmise de génération en génération.</p><div class="saga-hero-tags"><span>Maroc</span><span>France</span><span>Israël</span><span>Depuis 1949</span></div></section>
+    <nav class="saga-toc" aria-label="Parcourir les périodes de l’histoire"><span>Parcourir l’histoire</span>${chapters.map((c,i)=>`<button type="button" data-act="jump-saga" data-target="saga-chapter-${i}">${esc(c.date)}</button>`).join('')}</nav>
+    <div class="saga-timeline">${chapters.map((c,i) => `<section class="block saga-chapter" id="saga-chapter-${i}"><div class="saga-chapter-index">CHAPITRE ${String(i+1).padStart(2,'0')}</div><div class="saga-date">${esc(c.date)}</div><div class="saga-chapter-content"><h2 class="serif">${esc(c.title)}</h2>${c.paragraphs.map(p => `<p>${esc(p)}</p>`).join('')}</div></section>`).join('')}</div>
+    <section class="saga-source"><div class="saga-source-mark">DEJJ</div><div><span class="saga-eyebrow">POUR ALLER PLUS LOIN</span><h2>Les archives et les voix de celles et ceux qui l’ont vécu</h2><p>Cette page propose une synthèse chronologique. Les témoignages, portraits et archives photographiques de DEJJ La Saga complètent cette mémoire.</p><a class="btn" href="https://www.dejjlasaga.com/fr/story.php" target="_blank" rel="noopener noreferrer">Explorer les archives DEJJ ↗</a></div></section>
+    <p class="saga-back"><a class="btn alt" href="#/">← Retour à l’accueil</a></p>`;
 }
 
 function activeNews() {
@@ -867,7 +867,6 @@ function pageBoosters() {
   return `<span class="kicker">${isAdmin() ? 'Ouvertures illimitées pour l’administrateur' : 'Un booster gratuit par jour'}</span>${cut('Boosters', 'big')}
   <div class="block" style="margin-top:1.2rem;text-align:center">
     <div class="pack-preview"><div class="booster-rotation-stage">${packHTML("booster-preview")}</div></div>
-    <p class="booster-rotation-hint">Le sachet tourne sur 360°. Fais-le glisser avec le doigt ou la souris pour voir le recto et le verso. Format : 6,5 × 12 × 0,4 cm.</p>
     <button class="btn ghost btn-small booster-spin-toggle" type="button" data-act="toggle-pack-spin" data-pack="booster-preview" aria-pressed="false">Pause rotation</button>
     <p class="serif" style="font-size:1.2rem">${cfg.packSize} cartes par booster${cfg.minRareLast ? ', la dernière au moins rare' : ''}.</p>
     ${!S.user ? '<a class="btn" href="#/compte">Se connecter pour ouvrir</a>'
@@ -2153,6 +2152,10 @@ document.addEventListener('click', async (e) => {
   if (!t) { if (e.target.id === 'modal') closeModal(); return; }
   const a = t.dataset.act, id = t.dataset.id;
   switch (a) {
+    case 'jump-saga': {
+      document.getElementById(t.dataset.target)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      break;
+    }
     case 'open-jewish-page': {
       const card = document.getElementById(t.dataset.target);
       const details = card?.querySelector('details');
@@ -2806,3 +2809,4 @@ setInterval(() => {
 
 // Pré-chauffe des horaires de Chabbat (mise en cache 6 h)
 if (CONFIGURED && db) fetchShabbat(S.del).then(() => { const el = $('#js-shabbat'); if (el) refresh(true); }).catch(() => {});
+
