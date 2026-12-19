@@ -2185,7 +2185,7 @@ button,input,select,textarea{font-size:1.05rem;}
 }
 
 
-/* Flancs visibles de face : plis latéraux métallisés du sachet. */
+/* Flancs latéraux discrets : relief doré sans liseré blanc. */
 .pk.dejj-packet .dejj-pack-art::before,
 .pk.dejj-packet .dejj-pack-art::after {
   content:"";
@@ -2195,12 +2195,11 @@ button,input,select,textarea{font-size:1.05rem;}
   bottom:4%;
   width:5.8%;
   pointer-events:none;
-  border-left:1px solid rgba(255,239,188,.92);
-  border-right:1px solid rgba(128,91,31,.82);
+  border:0!important;
   background:
-    linear-gradient(90deg,rgba(5,20,42,.92) 0%,rgba(195,155,72,.72) 18%,rgba(255,236,176,.88) 43%,rgba(164,121,44,.74) 64%,rgba(9,27,52,.9) 100%);
-  box-shadow:inset 0 0 5px rgba(0,0,0,.4),0 0 4px rgba(235,204,125,.36);
-  opacity:.92;
+    linear-gradient(90deg,rgba(5,20,42,.9) 0%,rgba(126,91,35,.76) 24%,rgba(190,151,72,.72) 48%,rgba(119,85,32,.78) 74%,rgba(9,27,52,.9) 100%);
+  box-shadow:inset 0 0 4px rgba(0,0,0,.4);
+  opacity:.88;
 }
 .pk.dejj-packet .dejj-pack-art::before { left:-6.3%; }
 .pk.dejj-packet .dejj-pack-art::after { right:-6.3%; }
