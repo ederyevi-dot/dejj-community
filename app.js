@@ -2159,10 +2159,20 @@ document.addEventListener('click', async (e) => {
           if (!raw.trim()) continue;
           const x = pageWidth * parseFloat(box.left) / 100;
           const top = pageHeight * parseFloat(box.top) / 100;
-          const maxWidth = pageWidth * parseFloat(box.width) / 100;
+          const boxWidth = pageWidth * parseFloat(box.width) / 100;
           const maxHeight = pageHeight * parseFloat(box.height) / 100;
+          const inset = 4;
+          const maxWidth = Math.max(8, boxWidth - inset * 2);
           const fontSize = fieldSizes[key] || 8;
           const lineHeight = fontSize * 1.25;
+          page.drawRectangle({
+            x: x - inset,
+            y: pageHeight - top - maxHeight,
+            width: boxWidth,
+            height: maxHeight,
+            borderColor: rgb(0.10, 0.24, 0.43),
+            borderWidth: 0.9
+          });
           const maxLines = Math.max(1, Math.floor(maxHeight / lineHeight));
           const wrapped = [];
           for (const paragraph of raw.split(/\r?\n/)) {
@@ -2175,7 +2185,7 @@ document.addEventListener('click', async (e) => {
             if (line) wrapped.push(line);
           }
           wrapped.slice(0, maxLines).forEach((line, index) => {
-            page.drawText(line, { x, y: pageHeight - top - fontSize - index * lineHeight, size: fontSize, font, color: rgb(0.06, 0.17, 0.35), maxWidth });
+            page.drawText(line, { x: x + inset, y: pageHeight - top - fontSize - index * lineHeight - inset, size: fontSize, font, color: rgb(0.06, 0.17, 0.35), maxWidth });
           });
         }
         const bytes = await pdf.save();
