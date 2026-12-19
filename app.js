@@ -947,7 +947,7 @@ function packHTML(id = '') {
     </div>
     <div class="pk-flap pk-flap-left"></div><div class="pk-flap pk-flap-right"></div>
     <div class="pk-seal pk-seal-bottom"></div>
-    <div class="pk-side"></div>
+    <div class="pk-side pk-side-left" aria-hidden="true"></div><div class="pk-side pk-side-right" aria-hidden="true"></div>
   </div>`;
 }
 const backHTML = () => '<div class="cback" aria-label="Dos de carte"><div class="cb-in"><div class="cb-ornament cb-top"></div><div class="cb-center"><div class="cb-tagline">UN MOUVEMENT POUR TOUS</div><div class="cb-rule"></div><div class="cb-edition">COMMUNITY · COLLECTION</div></div><div class="cb-ornament cb-bottom"></div><span class="cb-corner cb-c1"></span><span class="cb-corner cb-c2"></span><span class="cb-corner cb-c3"></span><span class="cb-corner cb-c4"></span></div></div>';
