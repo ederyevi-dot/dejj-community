@@ -212,9 +212,9 @@ const SOUVENIRS = [
   ['valise-oubliee', 'La Valise oubliée', 'Objet', 'epique', 309, 'Elle a fait trois fois le tour du camp avant de retrouver son propriétaire.', 'Suitcase.jpg', 'William Wesen / Appraiser', 'Domaine public'],
   ['tableau-des-equipes', 'Le Tableau des équipes', 'Objet', 'rare', 310, 'Les rivalités commencent ici, les amitiés aussi.', 'Scoreboard.jpg', 'WikiManOne', 'CC BY-SA 3.0'],
   ['lanterne', 'La Lanterne', 'Objet', 'rare', 311, 'Elle éclaire la veillée, et surtout les visages qui écoutent.', 'Old lantern (31928330301).jpg', 'Dmitriy Protsenko', 'CC BY-SA 2.0'],
-  ['grand-jeu', 'Le Grand Jeu', 'Événement', 'epique', 312, 'Un souvenir que tout le monde raconte autrement, avec à chaque fois une nouvelle règle.', '20190724-FS-Jamboree-GN-001 (48941851673).jpg', 'Gary Nebeker / US Forest Service', 'Licence indiquée sur Wikimedia Commons'],
+  ['grand-jeu', 'Le Grand Jeu', 'Événement', 'epique', 312, 'Un souvenir que tout le monde raconte autrement, avec à chaque fois une nouvelle règle.', 'Warren Wilson Challenge Ropes Course.JPG', 'Honinbou', 'CC0 1.0 (dédicace au domaine public)'],
   ['veillee', 'La Veillée', 'Événement', 'epique', 313, 'Quand tout le monde se tait pour écouter, on sait que la journée est réussie.', 'Danse et Chants autour du Feu.jpg', 'Sid Mbog', 'Licence indiquée sur Wikimedia Commons'],
-  ['chaine-humaine', 'La Chaîne humaine', 'Événement', 'rare', 314, 'Une main, puis dix, puis toute la salle : le moment où le groupe devient un groupe.', 'Climat social - Climate Justice for Peace (23032236469).jpg', 'Jeanne Menjoulet', 'CC BY-SA (voir page Commons)']
+  ['chaine-humaine', 'La Chaîne humaine', 'Événement', 'rare', 314, 'Une main, puis dix, puis toute la salle : le moment où le groupe devient un groupe.', 'Teambuilding exercises (33714119923).jpg', 'Bureau of Land Management - Utah', 'Domaine public marqué sur Commons (œuvre fédérale américaine)']
 ];
 const commonsPhoto = (filename) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(filename)}?width=1200`;
 SEED_CARDS.push(...SOUVENIRS.map(([id, name, category, rarity, order, anecdote, filename, imageCredit, imageLicense]) => ({
