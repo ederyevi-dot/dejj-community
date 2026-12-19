@@ -2421,7 +2421,7 @@ button,input,select,textarea{font-size:1.05rem;}
   }
   .mobile-nav a{min-height:50px;border-radius:17px;transition:transform .18s ease,background-color .18s ease,box-shadow .18s ease}
   .mobile-nav a.nav-home.on{box-shadow:inset 0 0 0 1px rgba(23,59,112,.12)}
-  .mobile-nav a.nav-open-booster{border-radius:16px;background:rgba(23,59,112,.07);color:#173b70;box-shadow:inset 0 0 0 1px rgba(23,59,112,.16)}
+  .mobile-nav a.nav-open-booster{border-radius:16px;background:transparent;color:#6b6248;box-shadow:none}
   .mobile-nav a:hover{transform:translateY(-3px)}
 }
 
