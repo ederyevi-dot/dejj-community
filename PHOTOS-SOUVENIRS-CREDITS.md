@@ -9,7 +9,7 @@ Les photographies ci-dessous sont des illustrations génériques provenant de Wi
 | La Guitare | [Acoustic guitar.jpg](https://commons.wikimedia.org/wiki/File:Acoustic_guitar.jpg) | Massimo Giuliani | Domaine public (dédicace de l’auteur) |
 | Le Sifflet | [Whistle (FindID 872041).jpg](https://commons.wikimedia.org/wiki/File:Whistle_(FindID_872041).jpg) | Royal Institution of Cornwall / Anna Tyacke | Licence indiquée sur Wikimedia Commons |
 | Le Carnet de chants | [Notebooks and journals.jpg](https://commons.wikimedia.org/wiki/File:Notebooks_and_journals.jpg) | Dvortygirl | CC BY-SA 3.0 |
-| Le Badge | [Scout badge.jpg](https://commons.wikimedia.org/wiki/File:Scout_badge.jpg) | Zani pambukian | CC BY-SA (voir page Commons) |
+| La Birkat | [Page de prière](https://commons.wikimedia.org/wiki/File:The_National_Library_of_Israel_-_The_Daily_Prayers_translated_from_Hebrew_to_Marathi_1388864_2340601-10-0376_WEB.jpg) | National Library of Israel ; Joseph Ezekiel Rajpurkar (1834–1905) | Domaine public (PD-scan) |
 | Le Mégaphone | [HandlingMegaphone.jpg](https://commons.wikimedia.org/wiki/File:HandlingMegaphone.jpg) | NekoJaNekoJa | CC BY-SA / GFDL (voir page Commons) |
 | La Gourde | [WaterBottle.jpg](https://commons.wikimedia.org/wiki/File:WaterBottle.jpg) | Lady Orthodoxy | CC BY-SA 4.0 |
 | Le Bus du départ | [Coach bus, 07.06.19.jpg](https://commons.wikimedia.org/wiki/File:Coach_bus,_07.06.19.jpg) | VKras | Licence indiquée sur Wikimedia Commons |

@@ -205,7 +205,7 @@ const SOUVENIRS = [
   ['guitare', 'La Guitare', 'Objet', 'rare', 302, 'Trois accords et toute la bande suit. Elle a traversé plus de veillées que n’importe quel animateur.', 'Acoustic guitar.jpg', 'Massimo Giuliani', 'Domaine public (dédicace de l’auteur)'],
   ['sifflet', 'Le Sifflet', 'Objet', 'commune', 303, 'Un coup : rassemblement. Deux coups : on ne sait jamais, mais tout le monde accourt.', 'Whistle (FindID 872041).jpg', 'Royal Institution of Cornwall / Anna Tyacke', 'Licence indiquée sur Wikimedia Commons'],
   ['carnet-de-chants', 'Le Carnet de chants', 'Objet', 'rare', 304, 'Les pages sont écornées, les refrains connus par cœur, et la couverture a vu passer des générations.', 'Notebooks and journals.jpg', 'Dvortygirl', 'CC BY-SA 3.0'],
-  ['badge', 'Le Badge', 'Objet', 'commune', 305, 'Petit objet, grande fierté : on le coud, on le perd, on le réclame.', 'Scout badge.jpg', 'Zani pambukian', 'CC BY-SA (voir page Commons)'],
+  ['badge', 'La Birkat', 'Rituel', 'rare', 305, 'Après un repas avec du pain, on récite la Birkat Hamazon, une bénédiction de remerciement.', 'The National Library of Israel - The Daily Prayers translated from Hebrew to Marathi 1388864 2340601-10-0376 WEB.jpg', 'National Library of Israel ; Joseph Ezekiel Rajpurkar (1834–1905)', 'Domaine public (PD-scan)'],
   ['megaphone', 'Le Mégaphone', 'Objet', 'commune', 306, 'Pour les annonces, les départs de bus et les fous rires imprévus.', 'HandlingMegaphone.jpg', 'NekoJaNekoJa', 'CC BY-SA / GFDL (voir page Commons)'],
   ['gourde', 'La Gourde', 'Objet', 'commune', 307, 'Plus personne ne sait à qui elle est, mais elle est toujours remplie.', 'WaterBottle.jpg', 'Lady Orthodoxy', 'CC BY-SA 4.0'],
   ['bus-du-depart', 'Le Bus du départ', 'Événement', 'rare', 308, 'Tout le monde est là, sauf un. Le départ est retardé de dix minutes, comme chaque année.', 'Coach bus, 07.06.19.jpg', 'VKras', 'Licence indiquée sur Wikimedia Commons'],
@@ -218,7 +218,7 @@ const SOUVENIRS = [
 ];
 const commonsPhoto = (filename) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(filename)}?width=1200`;
 SEED_CARDS.push(...SOUVENIRS.map(([id, name, category, rarity, order, anecdote, filename, imageCredit, imageLicense]) => ({
-  id, name, nickname: '', role: 'Souvenir du DEJJ', category: category.toLowerCase() === 'objet' ? 'objet' : category.toLowerCase() === 'lieu' ? 'lieu' : 'evenement',
+  id, name, nickname: '', role: category.toLowerCase() === 'rituel' ? 'Rituel du DEJJ' : 'Souvenir du DEJJ', category: category.toLowerCase() === 'objet' ? 'objet' : category.toLowerCase() === 'lieu' ? 'lieu' : category.toLowerCase() === 'rituel' ? 'rituel' : 'evenement',
   collection: 'Souvenirs', rarity, order, anecdote, career: [], years: '', quote: '', image: commonsPhoto(filename), imageCredit, imageLicense,
   imageSource: `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(filename.replaceAll(' ', '_'))}`,
   sources: 'Photographie illustrative Wikimedia Commons ; ne représente pas nécessairement une archive du DEJJ', published: true, inPack: true
