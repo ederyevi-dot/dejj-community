@@ -2156,7 +2156,6 @@ document.addEventListener('click', async (e) => {
         const fieldSizes = { title: 10.5, age: 10.5, duration: 10.5, objectives: 9.5, theme: 9.5, place: 9.5, materials: 8.8, steps: 8.8, roles: 9.2, safety: 8.6, assessment: 8.6 };
         for (const [key, box] of Object.entries(ACTIVITY_SHEET_LAYOUT)) {
           const raw = String(data[key] || '').replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/…/g, '...');
-          if (!raw.trim()) continue;
           const x = pageWidth * parseFloat(box.left) / 100;
           const top = pageHeight * parseFloat(box.top) / 100;
           const boxWidth = pageWidth * parseFloat(box.width) / 100;
@@ -2166,13 +2165,14 @@ document.addEventListener('click', async (e) => {
           const fontSize = fieldSizes[key] || 8;
           const lineHeight = fontSize * 1.25;
           page.drawRectangle({
-            x: x - inset,
+            x,
             y: pageHeight - top - maxHeight,
             width: boxWidth,
             height: maxHeight,
             borderColor: rgb(0.10, 0.24, 0.43),
             borderWidth: 0.9
           });
+          if (!raw.trim()) continue;
           const maxLines = Math.max(1, Math.floor(maxHeight / lineHeight));
           const wrapped = [];
           for (const paragraph of raw.split(/\r?\n/)) {
