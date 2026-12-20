@@ -2627,3 +2627,8 @@ button,input,select,textarea{font-size:1.05rem;}
   filter:none!important;
 }
 
+
+
+/* Aligne les bandes dorées avec la face avancée du booster 3D */
+.pk.dejj-packet .pk-seal-top{transform:translateZ(12px)!important}
+.pk.dejj-packet .pk-seal-bottom{transform:rotate(180deg) translateZ(12px)!important}
