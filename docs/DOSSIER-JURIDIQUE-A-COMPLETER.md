@@ -3,10 +3,12 @@
 Statut : brouillon interne — ne pas considérer comme des mentions légales ou une politique de confidentialité publiables.
 
 ## Périmètre du service
-DEJJ Community est une application destinée à l'ensemble du réseau DEJJ. Le projet est associé au DEJJ Marseille. Le nom communiqué pour figurer dans les informations d'édition est Evi Edery. Sa qualité exacte (éditeur à titre personnel, représentant d'une association ou autre fonction) et la personne morale éventuellement éditrice restent à confirmer. Evi Edery n'est donc pas présenté ici comme représentant légal d'une structure sans justificatif.
+DEJJ Community est une application destinée à l'ensemble du réseau DEJJ. Le projet est associé au DEJJ Marseille. L'éditeur est déclaré comme une personne physique : Evi Edery. Coordonnées communiquées pour les informations d'édition : 07 59 58 71 00 ; ederyevi@gmail.com. Aucune personne morale n'est désignée comme éditrice dans cette déclaration.
 
 ## Informations à confirmer avant publication
-- Nom communiqué : Evi Edery. Confirmer s'il s'agit de l'éditeur à titre personnel ou du directeur/de la directrice de publication, et préciser la structure juridique éventuellement éditrice.
+- Éditeur déclaré à titre personnel (personne physique) : Evi Edery.
+- Téléphone : 07 59 58 71 00.
+- Courriel : ederyevi@gmail.com.
 - Forme juridique et, le cas échéant, numéro RNA / SIREN.
 - Adresse du siège ou adresse professionnelle de l'éditeur.
 - Coordonnées de contact de l'éditeur.
@@ -34,7 +36,7 @@ Ne pas afficher de noms, adresses, numéros d'identification ou fonctions invent
 ## Audit complémentaire — état au 20 décembre 2026
 
 ### Identité et responsabilité
-Le nom Evi Edery a été communiqué pour être ajouté aux informations d'édition. Sa fonction juridique exacte n'est pas encore confirmée. Aucune dénomination juridique complète de la structure éventuellement éditrice, adresse de siège, adresse de contact ou confirmation de la responsabilité de publication n'a été fournie ou vérifiée. Le projet est destiné à tout le réseau DEJJ et associé au DEJJ Marseille, mais cela ne suffit pas à identifier la personne morale éditrice. Les champs obligatoires ne doivent donc pas être inventés. Ce dossier reste interne et ne doit pas être publié comme mentions légales.
+L'éditeur est déclaré comme une personne physique : Evi Edery. Un numéro de téléphone (07 59 58 71 00) et une adresse électronique (ederyevi@gmail.com) ont été communiqués pour le contact. L'adresse postale de l'éditeur et la confirmation de la responsabilité de publication restent à fournir. Le projet est destiné à tout le réseau DEJJ et associé au DEJJ Marseille ; aucune personne morale n'est désignée comme éditrice dans cette déclaration. Ce dossier reste interne et ne doit pas être publié comme mentions légales tant que les informations obligatoires et les traitements réels n'ont pas été vérifiés.
 
 ### Données personnelles et RGPD — éléments techniques observés
 L'application utilise Firebase Authentication et Cloud Firestore. Les règles du dépôt prévoient notamment :
