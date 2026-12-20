@@ -7,6 +7,7 @@ DEJJ Community est une application destinée à l'ensemble du réseau DEJJ. Le p
 
 ## Informations à confirmer avant publication
 - Éditeur déclaré à titre personnel (personne physique) : Evi Edery.
+- Adresse communiquée : Marseille, 13008 (voie et numéro à compléter).
 - Téléphone : 07 59 58 71 00.
 - Courriel : ederyevi@gmail.com.
 - Forme juridique et, le cas échéant, numéro RNA / SIREN.
@@ -36,7 +37,7 @@ Ne pas afficher de noms, adresses, numéros d'identification ou fonctions invent
 ## Audit complémentaire — état au 20 décembre 2026
 
 ### Identité et responsabilité
-L'éditeur est déclaré comme une personne physique : Evi Edery. Un numéro de téléphone (07 59 58 71 00) et une adresse électronique (ederyevi@gmail.com) ont été communiqués pour le contact. L'adresse postale de l'éditeur et la confirmation de la responsabilité de publication restent à fournir. Le projet est destiné à tout le réseau DEJJ et associé au DEJJ Marseille ; aucune personne morale n'est désignée comme éditrice dans cette déclaration. Ce dossier reste interne et ne doit pas être publié comme mentions légales tant que les informations obligatoires et les traitements réels n'ont pas été vérifiés.
+L'éditeur est déclaré comme une personne physique : Evi Edery. Un numéro de téléphone (07 59 58 71 00) et une adresse électronique (ederyevi@gmail.com) ont été communiqués pour le contact. L'adresse postale n'est que partiellement renseignée : Marseille, 13008 ; la voie et le numéro restent à fournir. La confirmation de la responsabilité de publication reste à fournir. Le projet est destiné à tout le réseau DEJJ et associé au DEJJ Marseille ; aucune personne morale n'est désignée comme éditrice dans cette déclaration. Ce dossier reste interne et ne doit pas être publié comme mentions légales tant que les informations obligatoires et les traitements réels n'ont pas été vérifiés.
 
 ### Données personnelles et RGPD — éléments techniques observés
 L'application utilise Firebase Authentication et Cloud Firestore. Les règles du dépôt prévoient notamment :
