@@ -860,7 +860,7 @@ function renderModal() {
       <div class="row" style="margin:.8rem 0">${actions}</div>
       ${canSee && st.confirmedN ? `<h3 class="type">Participants (${st.confirmedN})</h3>${participantList(ev)}` : ''}
       ${canSee && st.waitN ? `<h3 class="type">Liste d’attente (${st.waitN})</h3><p class="muted">Les noms sont protégés : consulte la liste complète dans l’export CSV/Excel.</p>` : ''}
-      ${canManageEvents() ? `<div class="row" style="margin-top:1rem"><button class="btn btn-small alt" data-act="csv" data-id="${esc(ev.id)}">Exporter (CSV)</button><button class="btn btn-small alt" data-act="xls" data-id="${esc(ev.id)}">Exporter (Excel)</button></div>` : ''}`;
+      `;
   } else if (S.modal.type === 'card') {
     const c = cardById(S.modal.id); if (!c) { closeModal(); return; }
     const all = visibleCards();
