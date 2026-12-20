@@ -1033,9 +1033,63 @@ function packHTML(id = '') {
 const backHTML = () => '<div class="cback" aria-label="Dos de carte"><div class="cb-in"><div class="cb-ornament cb-top"></div><div class="cb-center"><div class="cb-tagline">UN MOUVEMENT POUR TOUS</div><div class="cb-rule"></div><div class="cb-edition">COMMUNITY · COLLECTION</div></div><div class="cb-ornament cb-bottom"></div><span class="cb-corner cb-c1"></span><span class="cb-corner cb-c2"></span><span class="cb-corner cb-c3"></span><span class="cb-corner cb-c4"></span></div></div>';
 const FX_COL = { commune: '#ffffff', rare: '#ffc934', epique: '#c36bff', legendaire: '#ffd23c' };
 
+// Film souple : relief calculé une fois, éclairage adapté à la rotation.
+let foilRelief;
+function foilLighting(pack) {
+  const w = 288, h = 408;
+  const canvas = document.createElement('canvas');
+  canvas.className = 'djReflection';
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return () => {};
+  const faces = pack.querySelectorAll('.djPrint');
+  const pixels = ctx.createImageData(w, h);
+  const rgba = new Uint32Array(pixels.data.buffer);
+  const light = new Uint32Array(512);
+  if (!foilRelief) {
+    foilRelief = new Uint16Array(w * h);
+    const {sin, cos, exp, abs} = Math;
+    // Les plis partent des soudures et s'atténuent au centre du sachet.
+    for (let j = 0; j < h; j++) {
+      const v = j / h, end = Math.min(v, 1-v);
+      for (let i = 0; i < w; i++) {
+        const u = i / w, edge = Math.min(u, 1-u);
+        const t = u + .014*sin(7*v+u*5) + .008*cos(13*v+u*11);
+        const pinch = exp(-end*14) * (sin(76*t+v*11)+.54*cos(163*t-v*15)+.36*sin(251*t));
+        const side = exp(-edge*24) * (sin(147*t+v*4)+.48*cos(283*t-v*8));
+        const crease = (v-.76+.13*u+.023*sin(5*u)) / (.004+.016*u);
+        const ridge = crease*exp(-crease*crease)*(1-u);
+        const slope = (u-.5)*.62 + .034*sin(18*t+v*4) + .015*sin(47*t)
+          + .21*pinch + .33*side + .48*ridge + (Math.random()-.5)*.014;
+        const shade = .5 + .31*pinch + .33*side - .54*ridge + .05*sin(25*t+v);
+        foilRelief[j*w+i] = Math.max(0,Math.min(255,Math.round(128+slope*130)))
+          + (shade < .38 ? 256 : 0);
+      }
+    }
+  }
+  let previous = -1;
+  return (yaw, pitch) => {
+    const back = Math.cos(yaw) < 0;
+    const angle = Math.round(100*Math.sin(yaw)*(back ? -1 : 1)+pitch*.55);
+    if (canvas.parentNode !== faces[+back]) faces[+back].append(canvas);
+    if (angle === previous) return;
+    previous = angle;
+    for (let i = 0; i < 256; i++) {
+      const x = i - 128 + angle;
+      const shine = 47*Math.exp(-(((x+24)/14)**2)) + 77*Math.exp(-(((x-37)/5)**2))
+        + 32*Math.exp(-(((x-50)/19)**2)) + 60*Math.exp(-(((x+76)/7)**2));
+      light[i] = (Math.round(shine) << 24) | 0xfff0d7;
+      light[i+256] = (Math.round(shine*.38+34) << 24) | (shine > 48 ? 0xffe6c6 : 0x170701);
+    }
+    for (let i = 0; i < rgba.length; i++) rgba[i] = light[foilRelief[i]];
+    ctx.putImageData(pixels, 0, 0);
+  };
+}
+
 function enablePackRotation(pack) {
   if (!pack || pack.dataset.rotationReady) return;
   pack.dataset.rotationReady = '1';
+  const illuminate = foilLighting(pack);
   let pointerId = null, startX = 0, startY = 0, baseX = 0, baseY = 0, moved = false, lastFrame = 0;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const readAngle = (name) => Number.parseFloat(pack.style.getPropertyValue(name)) || 0;
@@ -1043,6 +1097,7 @@ function enablePackRotation(pack) {
     pack.style.setProperty('--rx', `${Math.max(-35, Math.min(35, x))}deg`);
     pack.style.setProperty('--ry', `${y}deg`);
     const rad = y * Math.PI / 180;
+    illuminate(rad, x);
     pack.style.setProperty('--shine', (50 + 68*Math.sin(rad)) + '%');
     pack.style.setProperty('--rear', (50 - 68*Math.sin(rad)) + '%');
     pack.style.setProperty('--shadow', .32 + .68*Math.abs(Math.cos(rad)));
