@@ -516,10 +516,14 @@ function nextBoosterText() {
 
 /* ============================== Page : Accueil ============================== */
 function isMarseilleEvent(e) {
-  const where = [e.city, e.delegation, e.location, e.place, e.address, e.region].filter(Boolean).join(' ').toLowerCase();
-  // La délégation est facultative dans le formulaire : un événement sans localisation doit rester visible.
+  const selected = norm(S.del || 'Marseille');
+  const eventDelegation = norm(e.delegation || e.city || '');
+  if (eventDelegation) return eventDelegation === selected;
+  const where = [e.location, e.place, e.address, e.region].filter(Boolean).join(' ').toLowerCase();
   if (!where) return true;
-  return /marseille|bouches[- ]du[- ]rh[oô]ne|\\b13\\d{3}\\b|\\b13\\b/i.test(where);
+  return selected === 'marseille'
+    ? /marseille|bouches[- ]du[- ]rh[oô]ne|\b13\d{3}\b|\b13\b/i.test(where)
+    : where.includes(String(S.del || '').toLowerCase());
 }
 function upcomingEvents() {
   const now = Date.now() - 3 * 36e5;
