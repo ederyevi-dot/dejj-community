@@ -321,7 +321,7 @@ function render() {
   else if (r.startsWith('#/admin')) html = pageAdmin();
   else html = pageHome();
   v.innerHTML = html;
-  v.querySelectorAll('.pack-preview .pk.dejj-packet').forEach(enablePackRotation);
+  v.querySelectorAll('.pack-preview .djFoil').forEach(enablePackRotation);
   hydrate();
 }
 
@@ -1020,31 +1020,14 @@ async function openBooster() {
 
 /* ---------- Paquet et ouverture façon Pokémon TCG ---------- */
 function packHTML(id = '') {
-  const cfg = boosterCfg();
-  return `<div class="pk tilt dejj-packet" ${id ? `id="${id}"` : ''} role="group" tabindex="0" aria-label="Booster DEJJ Community. Fais glisser pour le tourner.">
-    <div class="pk-light"></div>
-    <div class="pk-seal pk-seal-top"></div>
-    <div class="pk-tear-strip"></div>
-    <div class="pk-reverse" aria-hidden="true"><div class="pk-reverse-frame"><b>DEJJ COMMUNITY</b><i></i><small>COLLECTION · 2026</small><span>UN MOUVEMENT POUR TOUS</span></div></div>
-    <div class="pk-body">
-      <div class="pk-mouth" aria-hidden="true"></div>
-      <div class="dejj-pack-art">
-        <span class="dejj-pack-star dejj-star-one">✦</span>
-        <span class="dejj-pack-star dejj-star-two">✦</span>
-        <span class="dejj-pack-star dejj-star-three">✧</span>
-        <div class="dejj-pack-frame"></div>
-        <div class="dejj-pack-logo"><img src="logo-flame.png" alt=""></div>
-        <b class="dejj-pack-word">DEJJ</b>
-        <b class="dejj-pack-community">COMMUNITY</b>
-        <div class="dejj-pack-label">BOOSTER DU JOUR</div>
-        <span class="dejj-pack-count">${cfg.packSize} CARTES</span>
-      </div>
-      <i class="pk-sheen"></i>
-      <i class="pk-crease pk-crease-a"></i><i class="pk-crease pk-crease-b"></i>
+  const logo = '<img src="logo-flame.png" alt="" draggable="false">';
+  const panel = (side, design) => `<div class="djPanel ${side}"><i class="djFold top"></i><div class="djPrint"><div class="djDesign">${design}</div></div><i class="djFold"></i></div>`;
+  return `<div class="djFoil" id="${id}" tabindex="0" role="group" aria-label="Booster DEJJ Community. Glisse ou utilise les flèches pour le tourner à 360 degrés.">
+    <div class="djRotor" aria-hidden="true">
+      ${panel('front', `${logo}<strong>DEJJ</strong><b>COMMUNITY</b><span class="djBand">BOOSTER DU JOUR</span><small>${boosterCfg().packSize} CARTES</small>`)}
+      ${panel('back', `<b>DEJJ<br>COMMUNITY</b>${logo}<small>COLLECTION · 2026</small><span>UN MOUVEMENT<br>POUR TOUS</span><i class="djBarcode"></i>`)}
+      <i class="djEdge"></i><i class="djEdge right"></i><i class="djCrimp"></i><i class="djCrimp end"></i>
     </div>
-    <div class="pk-flap pk-flap-left"></div><div class="pk-flap pk-flap-right"></div>
-    <div class="pk-seal pk-seal-bottom"></div>
-    <div class="pk-side pk-side-left" aria-hidden="true"></div><div class="pk-side pk-side-right" aria-hidden="true"></div>
   </div>`;
 }
 const backHTML = () => '<div class="cback" aria-label="Dos de carte"><div class="cb-in"><div class="cb-ornament cb-top"></div><div class="cb-center"><div class="cb-tagline">UN MOUVEMENT POUR TOUS</div><div class="cb-rule"></div><div class="cb-edition">COMMUNITY · COLLECTION</div></div><div class="cb-ornament cb-bottom"></div><span class="cb-corner cb-c1"></span><span class="cb-corner cb-c2"></span><span class="cb-corner cb-c3"></span><span class="cb-corner cb-c4"></span></div></div>';
@@ -1059,13 +1042,25 @@ function enablePackRotation(pack) {
   const setAngle = (x, y) => {
     pack.style.setProperty('--rx', `${Math.max(-35, Math.min(35, x))}deg`);
     pack.style.setProperty('--ry', `${y}deg`);
-    const yaw = ((y % 360) + 360) % 360;
-    pack.classList.toggle('show-reverse', yaw > 90 && yaw < 270);
+    const rad = y * Math.PI / 180;
+    pack.style.setProperty('--shine', (50 + 68*Math.sin(rad)) + '%');
+    pack.style.setProperty('--rear', (50 - 68*Math.sin(rad)) + '%');
+    pack.style.setProperty('--shadow', .32 + .68*Math.abs(Math.cos(rad)));
+    pack.style.setProperty('--home', Math.round(y / 360) * 360 + 'deg');
   };
+  let velocity = 0, lastX = 0, lastMove = 0;
+  setAngle(-5, -21);
+  if (reduceMotion) {
+    pack.dataset.spinPaused = '1';
+    const button = document.querySelector('[data-pack="' + pack.id + '"]');
+    if (button) { button.textContent = 'Lancer la rotation'; button.setAttribute('aria-pressed', 'true'); }
+  }
   const spinFrame = (now) => {
-    if (!pack.isConnected || pack.classList.contains('tear') || pack.classList.contains('out')) return;
-    if (lastFrame && !reduceMotion && pointerId === null && pack.dataset.spinPaused !== '1') {
-      setAngle(readAngle('--rx'), readAngle('--ry') + (now - lastFrame) * 0.03);
+    if (!pack.isConnected || pack.classList.contains('charge') || pack.classList.contains('tear') || pack.classList.contains('out')) return;
+    if (lastFrame && pointerId === null && pack.dataset.spinPaused !== '1') {
+      const dt = Math.min(50, now - lastFrame);
+      velocity *= Math.exp(-dt / 320);
+      setAngle(readAngle('--rx'), readAngle('--ry') + dt * (0.025 + velocity));
     }
     lastFrame = now;
     requestAnimationFrame(spinFrame);
@@ -1076,6 +1071,7 @@ function enablePackRotation(pack) {
     if (pointerId !== null || pack.classList.contains('charge') || pack.classList.contains('tear') || pack.classList.contains('out')) return;
     if (event.button !== undefined && event.button !== 0) return;
     pointerId = event.pointerId; moved = false;
+    lastX = event.clientX; lastMove = event.timeStamp; velocity = 0;
     startX = event.clientX; startY = event.clientY; baseX = readAngle('--rx'); baseY = readAngle('--ry');
     pack.classList.add('is-dragging');
     try { pack.setPointerCapture(event.pointerId); } catch {}
@@ -1085,17 +1081,23 @@ function enablePackRotation(pack) {
     if (pointerId !== event.pointerId) return;
     const dx = event.clientX - startX, dy = event.clientY - startY;
     if (Math.hypot(dx, dy) > 4) moved = true;
-    setAngle(baseX - dy * .58, baseY + dx * 1.15);
+    const speed = 300 / pack.offsetWidth;
+    const rate = (event.clientX - lastX) * speed / Math.max(8, event.timeStamp - lastMove);
+    velocity = reduceMotion || pack.dataset.spinPaused === '1' ? 0 : Math.max(-1, Math.min(1, velocity * .55 + rate * .45));
+    lastX = event.clientX; lastMove = event.timeStamp;
+    setAngle(baseX - dy * .31, baseY + dx * speed);
   });
   const finish = (event) => {
     if (pointerId !== event.pointerId) return;
     try { if (pack.hasPointerCapture(event.pointerId)) pack.releasePointerCapture(event.pointerId); } catch {}
+    if (event.timeStamp - lastMove > 85 || event.type !== 'pointerup') velocity = 0;
     pack.classList.remove('is-dragging');
     if (moved) pack.dataset.draggedUntil = String(Date.now() + 450);
     pointerId = null;
   };
   pack.addEventListener('pointerup', finish);
   pack.addEventListener('pointercancel', finish);
+  pack.addEventListener('lostpointercapture', finish);
   pack.addEventListener('click', (event) => {
     if (Date.now() < Number(pack.dataset.draggedUntil || 0)) { event.preventDefault(); event.stopImmediatePropagation(); }
   }, true);
@@ -1143,7 +1145,7 @@ function showStage(pack, wasNew) {
     flash(); sparks(80, col, 1.6); sparks(34, '#ffffff', 1.2); ring(col); shake('shake2'); $('#rays')?.classList.add('on');
   };
   const showPack = () => {
-    body.innerHTML = `<div class="st-center pack-opening-scene"><div class="pk-cards-under" aria-hidden="true"><i></i><i></i><i></i></div>${packHTML('pack')}<p class="hint">Tourne le sachet à 360°, puis déchire la bande du haut pour révéler les 3 cartes.</p><button class="btn ghost btn-small" type="button" data-act="toggle-pack-spin" data-pack="pack" aria-pressed="false">Pause rotation</button><button class="btn" id="tear">Déchirer et ouvrir</button></div>`;
+    body.innerHTML = `<div class="st-center pack-opening-scene"><div class="pk-cards-under" aria-hidden="true"><i></i><i></i><i></i></div>${packHTML('pack')}<p class="hint">Fais tourner le booster ou touche-le pour l’ouvrir.</p><button class="btn ghost btn-small" type="button" data-act="toggle-pack-spin" data-pack="pack" aria-pressed="false">Pause rotation</button><button class="btn" id="tear">Déchirer et ouvrir</button></div>`;
     let started = false;
     const start = async () => {
       if (started) return; started = true;
