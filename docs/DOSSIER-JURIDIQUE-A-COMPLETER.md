@@ -3,10 +3,10 @@
 Statut : brouillon interne — ne pas considérer comme des mentions légales ou une politique de confidentialité publiables.
 
 ## Périmètre du service
-DEJJ Community est une application destinée à l'ensemble du réseau DEJJ. Le projet est associé au DEJJ Marseille, mais aucune personne morale ni personne physique n'a été confirmée comme éditeur ou responsable juridique. En conséquence, aucune structure n'est désignée ici comme éditeur.
+DEJJ Community est une application destinée à l'ensemble du réseau DEJJ. Le projet est associé au DEJJ Marseille. Le nom communiqué pour figurer dans les informations d'édition est Evi Edery. Sa qualité exacte (éditeur à titre personnel, représentant d'une association ou autre fonction) et la personne morale éventuellement éditrice restent à confirmer. Evi Edery n'est donc pas présenté ici comme représentant légal d'une structure sans justificatif.
 
 ## Informations à confirmer avant publication
-- Dénomination juridique exacte de la structure éditrice, ou identité de la personne qui édite le service.
+- Nom communiqué : Evi Edery. Confirmer s'il s'agit de l'éditeur à titre personnel ou du directeur/de la directrice de publication, et préciser la structure juridique éventuellement éditrice.
 - Forme juridique et, le cas échéant, numéro RNA / SIREN.
 - Adresse du siège ou adresse professionnelle de l'éditeur.
 - Coordonnées de contact de l'éditeur.
@@ -34,7 +34,7 @@ Ne pas afficher de noms, adresses, numéros d'identification ou fonctions invent
 ## Audit complémentaire — état au 20 décembre 2026
 
 ### Identité et responsabilité
-Aucune dénomination juridique complète, adresse de siège, adresse de contact ou personne responsable de la publication n'a été fournie ou vérifiée. Le projet est destiné à tout le réseau DEJJ et associé au DEJJ Marseille, mais cela ne suffit pas à identifier l'éditeur juridique. Les champs obligatoires ne doivent donc pas être inventés. Ce dossier reste interne et ne doit pas être publié comme mentions légales.
+Le nom Evi Edery a été communiqué pour être ajouté aux informations d'édition. Sa fonction juridique exacte n'est pas encore confirmée. Aucune dénomination juridique complète de la structure éventuellement éditrice, adresse de siège, adresse de contact ou confirmation de la responsabilité de publication n'a été fournie ou vérifiée. Le projet est destiné à tout le réseau DEJJ et associé au DEJJ Marseille, mais cela ne suffit pas à identifier la personne morale éditrice. Les champs obligatoires ne doivent donc pas être inventés. Ce dossier reste interne et ne doit pas être publié comme mentions légales.
 
 ### Données personnelles et RGPD — éléments techniques observés
 L'application utilise Firebase Authentication et Cloud Firestore. Les règles du dépôt prévoient notamment :
