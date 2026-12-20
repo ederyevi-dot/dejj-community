@@ -2627,12 +2627,3 @@ button,input,select,textarea{font-size:1.05rem;}
   filter:none!important;
 }
 
-
-/* DEJJ booster : vraie tranche visible en rotation, sans filets blancs sur les bords */
-.pk.dejj-packet{transform-style:preserve-3d!important}
-.pk.dejj-packet .pk-body{transform:translateZ(24px)!important;border:0!important;outline:0!important;box-shadow:12px 5px 0 #06152b,16px 8px 0 #0a1d35,inset 0 0 13px rgba(0,0,0,.24)!important}
-.pk.dejj-packet .pk-reverse{transform:rotateY(180deg) translateZ(24px)!important;box-shadow:-12px 5px 0 #06152b,-16px 8px 0 #0a1d35,inset 0 0 13px rgba(0,0,0,.28)!important}
-.pk.dejj-packet .pk-side,.pk.dejj-packet .pk-side-left,.pk.dejj-packet .pk-side-right{display:block!important;width:24%!important;border:0!important;outline:0!important;background:linear-gradient(90deg,#06162e,#152c4d 48%,#07182f)!important;box-shadow:inset 0 0 7px rgba(0,0,0,.48)!important}
-.pk.dejj-packet .pk-side-left{transform:translateZ(24px) rotateY(90deg)!important}
-.pk.dejj-packet .pk-side-right{transform:translateZ(24px) rotateY(-90deg)!important}
-.pk.dejj-packet .pk-body::before,.pk.dejj-packet .pk-body::after,.pk.dejj-packet .dejj-pack-art::before,.pk.dejj-packet .dejj-pack-art::after{display:none!important;content:none!important;background:none!important;border:0!important;outline:0!important;box-shadow:none!important}
