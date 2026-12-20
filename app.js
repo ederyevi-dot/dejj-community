@@ -67,7 +67,7 @@ const safeExternalUrl = (value) => {
 };
 const safeInternalHref = (value) => {
   const v = String(value ?? '').trim();
-  return /^#\\/[a-z0-9/_-]*$/i.test(v) ? v : '';
+  return /^#\/[a-z0-9/_-]*$/i.test(v) ? v : '';
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const pad = (n) => String(n).padStart(2, '0');
