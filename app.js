@@ -1350,7 +1350,7 @@ function shabbatBlock(d, { mini = false, city = '' } = {}) {
       <div class="time-box"><small>Allumage des bougies</small><b>${esc(inTime || '—')}</b><small>${esc(dayOf(d.candles))}</small></div>
       <div class="time-box"><small>Havdala</small><b>${esc(outTime || '—')}</b><small>${esc(dayOf(d.havdalah))}</small></div>
     </div>
-    <p class="muted" style="font-size:.8rem">${esc(city || d.place || '')} · source Hebcal${d.stale ? ' · données enregistrées (hors ligne)' : ''}${d.age ? '' : ''}. Vérifie auprès de ta communauté en cas de doute.</p>`;
+    <p class="muted" style="font-size:.8rem">${esc(city || d.place || '')} · données horaires : Hebcal (CC BY 4.0)${d.stale ? ' · données enregistrées (hors ligne)' : ''}. Vérifie auprès de ta communauté en cas de doute.</p>`;
 }
 
 function pageChabbat() {
@@ -1362,7 +1362,7 @@ function pageChabbat() {
     <section class="block dark"><span class="kicker" style="background:var(--yellow);color:var(--navy)">${esc(S.del)}</span><div id="js-shabbat" style="margin-top:.8rem">Chargement des horaires…</div></section>
     <section class="block"><span class="kicker">Paracha de la semaine</span><div id="js-parasha" style="margin-top:.8rem">Chargement…</div></section>
   </div>
-  <p class="muted" style="margin-top:1rem">Horaires calculés automatiquement selon la ville, la date et le fuseau horaire Europe/Paris (source : <a href="https://www.hebcal.com/" target="_blank" rel="noopener">Hebcal</a>, qui gère les changements d’heure). En cas d’indisponibilité, un message clair s’affiche : aucune heure n’est inventée. <button class="btn btn-small alt" data-act="shabbat-reload">Actualiser</button></p>`;
+  <p class="muted" style="margin-top:1rem">Horaires calculés automatiquement selon la ville, la date et le fuseau horaire Europe/Paris (données horaires : Hebcal (CC BY 4.0)). En cas d’indisponibilité, un message clair s’affiche : aucune heure n’est inventée. <button class="btn btn-small alt" data-act="shabbat-reload">Actualiser</button></p>`;
 }
 
 async function hydrateChabbat() {
@@ -1387,8 +1387,8 @@ async function hydrateChabbat() {
     const el2 = $('#js-parasha'); if (!el2) return;
     el2.innerHTML = `<h3 class="serif" style="font-size:1.6rem">${esc(d.parasha)} ${esc(d.hebrew)}</h3>
       ${story && story.story ? `<p class="story">${esc(story.story).replace(/\n/g, '<br>')}</p>${story.source ? `<p class="muted">Source : ${esc(story.source)}</p>` : ''}`
-        : `<p class="muted">L’explication de cette paracha n’a pas encore été publiée par l’équipe (elle peut être programmée depuis l’administration, onglet Paracha).</p>`}
-      <div class="row"><a class="btn btn-small alt" href="https://www.torah-box.com/" target="_blank" rel="noopener">Lire sur Torah-Box</a>${d.link ? `<a class="btn btn-small ghost" href="${esc(d.link)}" target="_blank" rel="noopener">Résumé Hebcal</a>` : ''}</div>`;
+        : norm(d.parasha) === 'vayechi' ? `<p class="story">Yaakov passe ses dernières années en Égypte auprès de sa famille. Avant de mourir, il demande à Yossef de l’enterrer auprès de ses ancêtres en Canaan, puis bénit ses petits-fils Ephraïm et Menaché. Il rassemble ensuite ses fils pour leur transmettre ses dernières paroles.</p><p class="story">Après sa mort, Yossef tient sa promesse et accompagne la famille pour l’enterrement. La paracha se termine avec la mort de Yossef en Égypte et son souhait que ses ossements soient emportés lors du retour futur en Terre d’Israël.</p><p class="muted"><b>À retenir :</b> la transmission, la fidélité aux promesses et l’unité familiale.</p>` : `<p class="muted">Le résumé de cette paracha sera bientôt ajouté par l’équipe.</p>`}
+      <p class="muted">Résumé pédagogique rédigé par DEJJ Community.</p>
   }
 }
 
