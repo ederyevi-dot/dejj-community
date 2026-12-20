@@ -2734,3 +2734,9 @@ button,input,select,textarea{font-size:1.05rem;}
 .back .djWeld{left:48%;width:6%;opacity:.9}
 
 .back .djBackInfo span{white-space:nowrap;font-size:3.6cqw}.back .djBackInfo small{font-size:3cqw}.back .djBackMark label{white-space:nowrap;font-size:2.35cqw}.back .djBackLayout p{white-space:nowrap;font-size:2.5cqw}
+
+/* Séquence d'ouverture réaliste du booster */
+.opening-step{position:relative;z-index:5;margin:0 auto .8rem;padding:.45rem .9rem;border:1px solid rgba(214,173,69,.65);border-radius:999px;background:rgba(15,42,92,.94);color:#f7df9a;font:700 .82rem var(--f-type);letter-spacing:.04em;text-transform:uppercase;box-shadow:0 4px 14px rgba(0,0,0,.2);transition:opacity .2s,transform .2s}
+.pack-opening-scene .opening-step{animation:opening-step-in .45s ease both}
+@keyframes opening-step-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@media(max-width:480px){.opening-step{font-size:.72rem;margin-bottom:.55rem}}
