@@ -58,6 +58,17 @@ if (CONFIGURED && !DEMO) {
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Validate URLs before inserting data originating from Firestore into link attributes.
+const safeExternalUrl = (value) => {
+  try {
+    const u = new URL(String(value ?? '').trim());
+    return u.protocol === 'https:' && !u.username && !u.password ? u.href : '';
+  } catch { return ''; }
+};
+const safeInternalHref = (value) => {
+  const v = String(value ?? '').trim();
+  return /^#\\/[a-z0-9/_-]*$/i.test(v) ? v : '';
+};
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const pad = (n) => String(n).padStart(2, '0');
 const localDay = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -816,7 +827,8 @@ function renderModal() {
     let actions = '';
     const registrationEnabled = ev.registrationOpen !== false;
     if (!registrationEnabled) actions = '<p class="muted">Les inscriptions ne sont pas ouvertes pour cet événement.</p>';
-    else if (ev.registrationUrl) actions = `<a class="btn" href="${esc(ev.registrationUrl)}" target="_blank" rel="noopener noreferrer">S’inscrire</a>`;
+    else if (ev.registrationUrl && safeExternalUrl(ev.registrationUrl)) actions = `<a class="btn" href="${esc(safeExternalUrl(ev.registrationUrl))}" target="_blank" rel="noopener noreferrer">S’inscrire</a>`;
+    else if (ev.registrationUrl) actions = '<p class="muted">Lien d’inscription indisponible : adresse HTTPS invalide.</p>';
     else if (!S.user) actions = '<a class="btn" href="#/compte">Connecte-toi pour participer</a>';
     else if (st.capN) {
       actions = st.myStatus === 'yes' || st.myStatus === 'wait'
@@ -861,7 +873,7 @@ function renderModal() {
   } else if (S.modal.type === 'notifs') {
     const ns = notifications();
     inner = `<button class="x" data-act="close" aria-label="Fermer">✕</button>${cut('Notifications', 'mid')}
-      <div class="notification-list">${ns.length ? ns.map((n) => `<div class="notification-item"><span class="notification-text">${esc(n.text)}</span>${n.href ? `<a class="btn btn-small" href="${n.href}">Voir</a>` : ''}</div>`).join('') : '<p class="muted">Rien de nouveau pour le moment.</p>'}</div>`;
+      <div class="notification-list">${ns.length ? ns.map((n) => `<div class="notification-item"><span class="notification-text">${esc(n.text)}</span>${safeInternalHref(n.href) ? `<a class="btn btn-small" href="${safeInternalHref(n.href)}">Voir</a>` : ''}</div>`).join('') : '<p class="muted">Rien de nouveau pour le moment.</p>'}</div>`;
   }
   m.innerHTML = `<div class="modal-in">${inner}</div>`;
 }
