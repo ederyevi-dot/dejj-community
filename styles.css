@@ -2740,3 +2740,8 @@ button,input,select,textarea{font-size:1.05rem;}
 .pack-opening-scene .opening-step{animation:opening-step-in .45s ease both}
 @keyframes opening-step-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 @media(max-width:480px){.opening-step{font-size:.72rem;margin-bottom:.55rem}}
+
+/* Keep footer at the bottom on short pages, without overlaying content. */
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;}
+main#view{flex:1 0 auto;width:100%;box-sizing:border-box;}
+footer.foot{margin-top:auto;flex-shrink:0;}
