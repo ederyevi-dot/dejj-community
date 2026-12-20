@@ -573,7 +573,7 @@ function eventRow(ev) {
     : st.myStatus === 'wait' ? '<span class="chip y">Liste d’attente</span>'
       : st.myStatus === 'no' ? '<span class="chip">Absent</span>' : '';
   const img = ev.image ? `<span class="ev-thumb"><img src="${esc(ev.image)}" alt="" loading="lazy"></span>` : '';
-  return `<button class="event" data-act="event" data-id="${esc(ev.id)}">
+  return `<button class="event" style="display:grid;grid-template-columns:${ev.image ? '60px 64px minmax(0,1fr)' : '60px minmax(0,1fr)'};align-items:center;background:#fff;gap:12px;border-radius:12px" data-act="event" data-id="${esc(ev.id)}">
     ${img}
     <div class="datebox"><small>${esc(d.toLocaleDateString('fr-FR', { month: 'short' }))}</small><b>${d.getDate()}</b><small>${esc(d.toLocaleDateString('fr-FR', { weekday: 'short' }))}</small></div>
     <div style="flex:1;min-width:0"><h3>${esc(ev.title)}</h3>
