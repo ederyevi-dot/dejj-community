@@ -2223,9 +2223,24 @@ document.addEventListener('click', async (e) => {
         if (!page) throw new Error('La fiche officielle ne contient aucune page.');
         const { width: pageWidth, height: pageHeight } = page.getSize();
         const font = await pdf.embedFont(StandardFonts.Helvetica);
-        const fieldSizes = { title: 10.5, age: 10.5, duration: 10.5, objectives: 9.5, theme: 9.5, place: 9.5, materials: 8.8, steps: 8.8, roles: 9.2, safety: 8.6, assessment: 8.6 };
-        // Nombre de lignes d'écriture imprimées dans chaque rubrique du modèle DEJJ.
-        const fieldLineLimits = { title: 1, age: 1, duration: 1, objectives: 3, theme: 3, place: 3, materials: 9, steps: 5, roles: 2, safety: 3, assessment: 3 };
+        const fieldSizes = { title: 12, age: 12, duration: 12, objectives: 11.5, theme: 11.5, place: 11.5, materials: 11, steps: 11, roles: 11.5, safety: 11, assessment: 11 };
+        const fieldLineLimits = { title: 1, age: 1, duration: 1, objectives: 4, theme: 4, place: 4, materials: 10, steps: 9, roles: 3, safety: 4, assessment: 4 };
+        // Efface les lignes de guidage dans les seules zones de réponse du PDF officiel.
+        // Les titres, pictogrammes, numéros et contours bleus restent visibles.
+        const cleanZones = [
+          [5.6, 18.8, 37.5, 0.8], [46.8, 18.8, 19.1, 0.8], [70.1, 18.8, 17.9, 0.8],
+          [7.5, 47.7, 37.2, 20.3], [51.2, 47.7, 42.9, 20.3],
+          [11.4, 73.8, 82.5, 3.5], [11.4, 83.6, 36.1, 6], [54.2, 83.6, 40.2, 6]
+        ];
+        for (const [left, top, width, height] of cleanZones) {
+          page.drawRectangle({
+            x: pageWidth * left / 100,
+            y: pageHeight * (100 - top - height) / 100,
+            width: pageWidth * width / 100,
+            height: pageHeight * height / 100,
+            color: rgb(1, 1, 1)
+          });
+        }
         let clippedFields = false;
         for (const [key, box] of Object.entries(ACTIVITY_SHEET_LAYOUT)) {
           const raw = String(data[key] || '').replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/…/g, '...');
