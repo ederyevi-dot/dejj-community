@@ -1021,7 +1021,7 @@ async function openBooster() {
 /* ---------- Paquet et ouverture façon Pokémon TCG ---------- */
 function packHTML(id = '') {
   const logo = '<img src="logo-flame.png" alt="" draggable="false">';
-  const panel = (side, design) => `<div class="djPanel ${side}"><i class="djFold top"></i><div class="djPrint"><div class="djDesign">${design}</div></div><i class="djFold"></i></div>`;
+  const panel = (side, design) => `<div class="djPanel ${side}"><i class="djFold top"></i><div class="djPrint"><div class="djDesign">${design}</div>${side === 'back' ? '<i class="djWeld"></i>' : ''}</div><i class="djFold"></i></div>`;
   return `<div class="djFoil" id="${id}" tabindex="0" role="group" aria-label="Booster DEJJ Community. Glisse ou utilise les flèches pour le tourner à 360 degrés.">
     <div class="djRotor" aria-hidden="true">
       ${panel('front', `${logo}<strong>DEJJ</strong><b>COMMUNITY</b><span class="djBand">BOOSTER DU JOUR</span><small>${boosterCfg().packSize} CARTES</small>`)}
