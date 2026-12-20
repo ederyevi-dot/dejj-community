@@ -2632,3 +2632,45 @@ button,input,select,textarea{font-size:1.05rem;}
 /* Aligne les bandes dorées avec la face avancée du booster 3D */
 .pk.dejj-packet .pk-seal-top{transform:translateZ(12px)!important}
 .pk.dejj-packet .pk-seal-bottom{transform:rotate(180deg) translateZ(12px)!important}
+
+/* Sachet DEJJ : la zone de prise reste fixe même quand le paquet est de profil. */
+.djFoil{position:relative;width:min(52vw,24svh,212px);aspect-ratio:13/24;flex:none;container-type:inline-size;perspective:1050px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;z-index:2;isolation:isolate}
+.pack-opening-scene .djFoil{width:min(50vw,23svh,211px)}
+.djFoil:focus-visible{outline:2px solid #bc903d;outline-offset:8px}
+.djFoil.is-dragging{cursor:grabbing}
+.djFoil:before{content:"";position:absolute;inset:96% -6% -8%;background:radial-gradient(ellipse,#06132665,transparent 68%);filter:blur(4px);transform:scaleX(var(--shadow,1))}
+.djRotor,.djPanel,.djCrimp,.djEdge{position:absolute;pointer-events:none}
+.djRotor{inset:0;transform-style:preserve-3d;transform:rotateX(var(--rx,-5deg)) rotateY(var(--ry,-21deg));will-change:transform}
+.djPanel{inset:21cqw 0;transform:rotateY(var(--face)) translateZ(8cqw);transform-style:preserve-3d;backface-visibility:hidden;--face:0deg}
+.djPanel.back{--face:180deg}
+.djPrint{position:absolute;inset:-.35px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(90deg,#021124 0%,#254672 2%,#0b2142 5%,transparent 15% 85%,#05152e 95%,#1a395e 98%,#031329),radial-gradient(ellipse at 38% 25%,#264a77,#0a2042 56%,#040e22);box-shadow:inset 0 0 5cqw #01081688;color:#fff4d8;text-align:center}
+.djPrint:after,.djPrint:before{content:"";position:absolute;inset:0}
+.djPrint:after{background:linear-gradient(109deg,transparent 36%,#bddbff16 43%,#fff5 49%,#ffffff0d 52%,transparent 60%) var(--shine,50%) center/240% 100%,linear-gradient(85deg,transparent 8%,#fff1 14%,transparent 21% 84%,#fff2 91%,transparent 95%);mix-blend-mode:screen}
+.back .djPrint:after{--shine:var(--rear)}
+.djPrint:before{background:linear-gradient(174deg,transparent 71%,#0002 72%,#ffffff20 73%,transparent 75%),repeating-linear-gradient(92deg,#fff0 0 2px,#ffffff05 3px 4px)}
+.djDesign{position:relative;width:87%;height:92%;display:flex;align-items:center;justify-content:center;flex-direction:column;border:1px solid #d5ab60;outline:1px solid #c69a4d75;outline-offset:-2.2cqw;box-sizing:border-box;font:700 5cqw Georgia,serif;letter-spacing:.35cqw;text-shadow:0 1px 3px #010619}
+.djDesign img{width:30cqw;height:34cqw;object-fit:contain;filter:brightness(0) invert(89%) sepia(43%) saturate(620%) hue-rotate(335deg);margin-bottom:4cqw}
+.djDesign strong{font:700 17cqw/1 Georgia,serif;letter-spacing:1cqw}
+.djDesign b{font:700 7.7cqw/1.3 Georgia,serif}
+.djDesign small{font:700 4.7cqw/1.3 Arial,sans-serif;letter-spacing:.45cqw;color:#f5d894}
+.djBand{margin:10cqw 0 5cqw;padding:3cqw 4cqw;background:linear-gradient(115deg,#ab7530,#ffe9a7,#cea150,#ffedb9);color:#091d39;font:800 4.65cqw Arial,sans-serif;text-shadow:none}
+.djDesign:before,.djDesign:after{content:"✦";position:absolute;top:10%;left:10%;color:#eec979;font-size:6cqw}
+.djDesign:after{left:auto;right:10%}
+.back .djDesign{gap:7cqw;background:linear-gradient(90deg,transparent 45%,#01102780 46%,#38547777 47%,#122d4e66 53%,#06142d77 54%,transparent 56%)}
+.back .djDesign img{width:20cqw;margin:0}
+.djBarcode{width:43cqw;height:10cqw;background:repeating-linear-gradient(90deg,#ecd195 0 1px,transparent 1px 3px,#ecd195 3px 6px,transparent 6px 7px,#ecd195 7px 9px,transparent 9px 13px)}
+.djFold{position:absolute;left:0;right:0;height:10.3cqw;top:calc(100% - .2cqw);transform-origin:top;transform:rotateX(-53.13deg);background:repeating-linear-gradient(75deg,#fff0 0 4%,#fff2 5%,#0002 7%,transparent 10%),linear-gradient(#0d2243,#020c1f)}
+.djFold.top{top:auto;bottom:calc(100% - .2cqw);transform-origin:bottom;transform:rotateX(53.13deg);background-color:#2b4665;background-blend-mode:screen}
+.djEdge{top:14.8cqw;bottom:14.8cqw;width:16.3cqw;left:-8.15cqw;transform:rotateY(-90deg);clip-path:polygon(50% 0,100% 3.9%,100% 96.1%,50% 100%,0 96.1%,0 3.9%);background:linear-gradient(90deg,#0b1930,#355477 12%,#102647 32%,#031126 49%,#28456b 52%,#10223d 84%,#041127)}
+.djEdge.right{left:auto;right:-8.15cqw;transform:rotateY(90deg)}
+.djCrimp{inset:0 0 auto;height:15.3cqw;background:repeating-linear-gradient(90deg,#44260380 0,#fff6 1px,transparent 2px,#43220155 4px),linear-gradient(105deg,#996024,#ffe7a4 24%,#ba8236 52%,#fff0ad 77%,#ac7026);border-block:1px solid #96642b;box-shadow:inset 0 -2cqw 3cqw #79430e55;box-sizing:border-box}
+.djCrimp.end{top:auto;bottom:0;transform:rotate(180deg)}
+.djFoil.charge .djRotor{transition:transform .55s ease-out;transform:rotateX(-3deg) rotateY(var(--home))}
+.djFoil.tear .djRotor{transform:rotateX(-3deg)}
+.djFoil.tear .djCrimp:not(.end){animation:djRip .65s ease-in forwards}
+.djFoil.out{animation:djDrop .47s ease-in forwards}
+@keyframes djRip{to{transform:translate3d(65%,-250%,50px) rotate(34deg);opacity:0}}
+@keyframes djDrop{to{transform:translateY(60%) rotate(-12deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.djFoil.charge .djRotor{transition:none}.djFoil.tear .djCrimp:not(.end),.djFoil.out{animation:none;opacity:0}}
+
+.djPrint,.djFold,.djEdge{backface-visibility:hidden}
