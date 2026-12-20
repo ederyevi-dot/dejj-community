@@ -117,10 +117,10 @@ const go = (h) => { location.hash = h; };
 // Raretés. Les poids par défaut respectent le cahier des charges (60 / 28 / 9 / 3).
 // Ils sont modifiables par l'administrateur (collection config/booster) sans toucher au code.
 const RAR = {
-  commune: { label: 'Commune', w: 60, sym: '●', desc: "Carte classique. Finitions argentées.", col: '#b9c2cf' },
-  rare: { label: 'Rare', w: 28, sym: '◆', desc: 'Cadre doré et reflet holographique léger.', col: '#e0ac2b' },
-  epique: { label: 'Épique', w: 9, sym: '★', desc: 'Cadre violet, étincelles et halo.', col: '#a757d8' },
-  legendaire: { label: 'Légendaire', w: 3, sym: '✦', desc: 'Holographie multicolore animée, effet spécial à l’ouverture.', col: '#ffcf3a' }
+  commune: { label: 'Commune', w: 60, sym: '●', desc: 'Exemple : le Sifflet, pour rassembler le groupe.', col: '#b9c2cf' },
+  rare: { label: 'Rare', w: 28, sym: '◆', desc: 'Exemple : la Birkat, récitée après un repas avec du pain.', col: '#e0ac2b' },
+  epique: { label: 'Épique', w: 9, sym: '★', desc: 'Exemple : la Veillée, avec chants et histoires partagés.', col: '#a757d8' },
+  legendaire: { label: 'Légendaire', w: 3, sym: '✦', desc: 'Exemple : Edgar Guedj, une figure fondatrice du DEJJ.', col: '#ffcf3a' }
 };
 const ROLES = {
   admin: { label: 'Administrateur', rank: 4, desc: 'Tout gérer : contenus, cartes, membres, rôles, probabilités.' },
