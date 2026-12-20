@@ -1389,7 +1389,7 @@ async function hydrateChabbat() {
     el2.innerHTML = `<h3 class="serif" style="font-size:1.6rem">${esc(d.parasha)} ${esc(d.hebrew)}</h3>
       ${story && story.story ? `<p class="story">${esc(story.story).replace(/\n/g, '<br>')}</p>${story.source ? `<p class="muted">Source : ${esc(story.source)}</p>` : ''}`
         : norm(d.parasha) === 'vayechi' ? `<p class="story">Yaakov passe ses dernières années en Égypte auprès de sa famille. Avant de mourir, il demande à Yossef de l’enterrer auprès de ses ancêtres en Canaan, puis bénit ses petits-fils Ephraïm et Menaché. Il rassemble ensuite ses fils pour leur transmettre ses dernières paroles.</p><p class="story">Après sa mort, Yossef tient sa promesse et accompagne la famille pour l’enterrement. La paracha se termine avec la mort de Yossef en Égypte et son souhait que ses ossements soient emportés lors du retour futur en Terre d’Israël.</p><p class="muted"><b>À retenir :</b> la transmission, la fidélité aux promesses et l’unité familiale.</p>` : `<p class="muted">Le résumé de cette paracha sera bientôt ajouté par l’équipe.</p>`}
-      <p class="muted">Résumé pédagogique rédigé par DEJJ Community.</p>
+      <p class="muted">Résumé pédagogique rédigé par DEJJ Community.</p>`;
   }
 }
 
