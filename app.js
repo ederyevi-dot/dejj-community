@@ -2224,6 +2224,9 @@ document.addEventListener('click', async (e) => {
         const { width: pageWidth, height: pageHeight } = page.getSize();
         const font = await pdf.embedFont(StandardFonts.Helvetica);
         const fieldSizes = { title: 10.5, age: 10.5, duration: 10.5, objectives: 9.5, theme: 9.5, place: 9.5, materials: 8.8, steps: 8.8, roles: 9.2, safety: 8.6, assessment: 8.6 };
+        // Nombre de lignes d'écriture imprimées dans chaque rubrique du modèle DEJJ.
+        const fieldLineLimits = { title: 1, age: 1, duration: 1, objectives: 3, theme: 3, place: 3, materials: 9, steps: 5, roles: 2, safety: 3, assessment: 3 };
+        let clippedFields = false;
         for (const [key, box] of Object.entries(ACTIVITY_SHEET_LAYOUT)) {
           const raw = String(data[key] || '').replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/…/g, '...');
           const x = pageWidth * parseFloat(box.left) / 100;
@@ -2237,7 +2240,8 @@ document.addEventListener('click', async (e) => {
           // Le PDF officiel contient déjà ses cadres bleus. Ne pas redessiner de boîtes
           // par-dessus : cela crée des rectangles décalés et masque les rubriques voisines.
           if (!raw.trim()) continue;
-          const maxLines = Math.max(1, Math.floor(maxHeight / lineHeight));
+          const geometricLines = Math.max(1, Math.floor(maxHeight / lineHeight));
+          const maxLines = Math.min(geometricLines, fieldLineLimits[key] || 1);
           const wrapped = [];
           for (const paragraph of raw.split(/\r?\n/)) {
             let line = '';
@@ -2260,6 +2264,7 @@ document.addEventListener('click', async (e) => {
             }
             if (line) wrapped.push(line);
           }
+          if (wrapped.length > maxLines) clippedFields = true;
           wrapped.slice(0, maxLines).forEach((line, index) => {
             page.drawText(line, { x: x + inset, y: pageHeight - top - fontSize - index * lineHeight - inset, size: fontSize, font, color: rgb(0.06, 0.17, 0.35), maxWidth });
           });
@@ -2276,8 +2281,13 @@ document.addEventListener('click', async (e) => {
         link.click();
         link.remove();
         window.setTimeout(() => URL.revokeObjectURL(objectUrl), 30000);
-        if (status) { status.textContent = 'PDF rempli téléchargé · brouillon conservé sur cet appareil ✓'; status.classList.add('is-saved'); }
-        toast('Le PDF rempli avec la fiche DEJJ a été téléchargé.');
+        if (status) {
+          status.textContent = clippedFields
+            ? 'PDF téléchargé. Certaines rubriques dépassent les lignes imprimées : le brouillon complet reste enregistré sur cet appareil.'
+            : 'PDF rempli téléchargé · brouillon conservé sur cet appareil ✓';
+          status.classList.add('is-saved');
+        }
+        toast(clippedFields ? 'PDF téléchargé. Des textes dépassent les lignes prévues ; le brouillon complet est conservé.' : 'Le PDF rempli avec la fiche DEJJ a été téléchargé.');
       } catch (error) {
         if (status) { status.textContent = 'Brouillon enregistré ici, mais le PDF n’a pas pu être créé'; status.classList.remove('is-saved'); }
         toast(error?.message || 'Échec de la création du PDF. Réessaie avec une connexion internet.');
