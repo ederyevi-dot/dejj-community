@@ -2111,7 +2111,7 @@ button,input,select,textarea{font-size:1.05rem;}
 .slot-steps textarea{font-size:clamp(10px,1.08cqw,12px);line-height:5.7cqw}
 .slot-roles textarea{font-size:clamp(10px,1.08cqw,12px);line-height:3.35cqw}
 .slot-safety textarea,.slot-assessment textarea{font-size:clamp(10px,1.08cqw,12px);line-height:3.35cqw}
-@media(max-width:640px){
+@media(max-width:760px){
   .activity-sheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;aspect-ratio:auto;width:100%;overflow:visible}
   .activity-sheet-art{display:none}
   .activity-sheet-slot{position:static!important;left:auto!important;top:auto!important;width:auto!important;height:auto!important;display:flex;flex-direction:column;gap:.3rem}
