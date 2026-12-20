@@ -2243,8 +2243,20 @@ document.addEventListener('click', async (e) => {
             let line = '';
             for (const word of paragraph.split(/\s+/)) {
               const next = line ? line + ' ' + word : word;
-              if (font.widthOfTextAtSize(next, fontSize) <= maxWidth || !line) line = next;
-              else { wrapped.push(line); line = word; }
+              if (font.widthOfTextAtSize(next, fontSize) <= maxWidth) {
+                line = next;
+                continue;
+              }
+              if (line) { wrapped.push(line); line = ''; }
+              // Coupe aussi les mots/chaînes sans espaces, sinon un texte collé
+              // peut dépasser du cadre et empiéter sur la rubrique voisine.
+              let chunk = '';
+              for (const char of word) {
+                const candidate = chunk + char;
+                if (font.widthOfTextAtSize(candidate, fontSize) <= maxWidth || !chunk) chunk = candidate;
+                else { wrapped.push(chunk); chunk = char; }
+              }
+              line = chunk;
             }
             if (line) wrapped.push(line);
           }
