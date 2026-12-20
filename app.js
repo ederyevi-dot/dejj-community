@@ -1025,7 +1025,7 @@ function packHTML(id = '') {
   return `<div class="djFoil" id="${id}" tabindex="0" role="group" aria-label="Booster DEJJ Community. Glisse ou utilise les flèches pour le tourner à 360 degrés.">
     <div class="djRotor" aria-hidden="true">
       ${panel('front', `${logo}<strong>DEJJ</strong><b>COMMUNITY</b><span class="djBand">BOOSTER DU JOUR</span><small>${boosterCfg().packSize} CARTES</small>`)}
-      ${panel('back', `<b>DEJJ<br>COMMUNITY</b>${logo}<small>COLLECTION · 2026</small><span>UN MOUVEMENT<br>POUR TOUS</span><i class="djBarcode"></i>`)}
+      ${panel('back', `<div class="djBackLayout"><div class="djBackBrand">${logo}<b>DEJJ<br>COMMUNITY</b></div><div class="djBackInfo"><b>BOOSTER DU JOUR</b><span>3 CARTES À DÉCOUVRIR</span><small>COLLECTION DEJJ COMMUNITY · 2026</small></div><div class="djBackMark"><i class="djBarcode"></i><small>DEJJ · 2026</small></div><p>UN MOUVEMENT POUR TOUS</p></div>`)}
       <i class="djEdge"></i><i class="djEdge right"></i><i class="djCrimp"></i><i class="djCrimp end"></i>
     </div>
   </div>`;
