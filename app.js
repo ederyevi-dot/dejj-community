@@ -697,8 +697,7 @@ function pageHome() {
 
     <div class="desktop-feature-grid">
       <section class="desktop-panel desktop-saga">
-        <div class="desktop-panel-heading">
-          <h2>Anecdote du jour</h2>
+        <div class="desktop-panel-heading">          <h2>Anecdote du jour</h2>
           ${an?.region ? `<span class="desktop-tag">${esc(an.region)}</span>` : ''}
         </div>
         ${an ? `
@@ -1397,8 +1396,7 @@ async function hydrate() {
   hydrateChabbat();
   if (route().startsWith('#/admin') && (can('animateur'))) {
     if (DEMO && !(S.adm.docs || []).length) loadAdmin(S.adm.tab); else hydrateAdmin();
-  }
-}
+  }}
 
 /* ============================== Espace membre ============================== */
 function photoField(v = '', name = 'image') {
@@ -1456,10 +1454,10 @@ function pageAccount() {
         <label class="f" for="pf-name">Prénom ou pseudo</label><input id="pf-name" name="name" value="${esc(p.name || '')}" required maxlength="60">
         <label class="f" for="pf-del">Délégation</label><select id="pf-del" name="delegation">${shabbatCities().map((c) => `<option ${(p.delegation || S.del) === c.name ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
         ${photoField(p.photoURL || '', 'photoURL')}
-        <h4 class="type" style="margin:1rem 0 .3rem">Préférences d’alertes</h4>
+        ${('Notification' in window && Notification.permission === 'granted') ? '' : `<h4 class="type" style="margin:1rem 0 .3rem">Préférences d’alertes</h4>
         <label class="chk"><input type="checkbox" name="notifyEvents" ${p.notifyEvents !== false ? 'checked' : ''}> Rappels d’événements (J-7, J-3, jour J)</label>
         <label class="chk"><input type="checkbox" name="notifyCards" ${p.notifyCards !== false ? 'checked' : ''}> Nouvelle carte et carte du jour</label>
-        <label class="chk"><input type="checkbox" name="notifyContent" ${p.notifyContent !== false ? 'checked' : ''}> Nouveaux contenus (anecdotes et quiz)</label>
+        <label class="chk"><input type="checkbox" name="notifyContent" ${p.notifyContent !== false ? 'checked' : ''}> Nouveaux contenus (anecdotes et quiz)</label>`}
         <div class="form-actions"><button class="btn" type="submit">Enregistrer</button><button class="btn navy" type="button" data-act="logout">Se déconnecter</button></div>
       </form>
     </section>
@@ -1523,7 +1521,18 @@ async function askPermission() {
   if (!('Notification' in window)) return toast('Les alertes ne sont pas disponibles sur ce navigateur.');
   const r = await Notification.requestPermission();
   toast(r === 'granted' ? 'Alertes activées sur cet appareil.' : 'Alertes refusées.');
-  if (r === 'granted') { fireBrowserNotifs(); registerPushToken(); }
+  if (r === 'granted') {
+    // L’accord système active les trois catégories d’alertes et masque leurs réglages individuels.
+    const allAlerts = { notifyEvents: true, notifyCards: true, notifyContent: true };
+    if (S.profile) S.profile = { ...S.profile, ...allAlerts };
+    if (DEMO && D?.users?.[S.user?.uid]) {
+      Object.assign(D.users[S.user.uid], allAlerts); demoPersist();
+    } else if (db && S.user) {
+      try { await updateDoc(doc(db, 'users', S.user.uid), allAlerts); }
+      catch (e) { console.warn('Préférences d’alertes', e?.code || e?.message); }
+    }
+    fireBrowserNotifs(); registerPushToken();
+  }
   refresh(true);
 }
 // Push réel (facultatif) : nécessite FCM + clé VAPID + un serveur d'envoi. Voir Admin Règles & limites.
@@ -2097,8 +2106,7 @@ async function uploadPhoto(file, fieldName) {
   const row = input.closest('.photo-row');
   const status = row?.querySelector('small.muted');
   if (status) status.textContent = 'Préparation de l’image…';
-  toast('Préparation de la photo…');
-  try {
+  toast('Préparation de la photo…');  try {
     const sourceUrl = URL.createObjectURL(file);
     const img = await new Promise((resolve, reject) => {
       const image = new Image();
@@ -2580,7 +2588,9 @@ document.addEventListener('submit', async (e) => {
     const data = {
       name: String(fd.get('name')).trim(), delegation: String(fd.get('delegation')),
       photoURL: String(fd.get('photoURL') || '').trim(),
-      notifyEvents: fd.get('notifyEvents') === 'on', notifyCards: fd.get('notifyCards') === 'on', notifyContent: fd.get('notifyContent') === 'on'
+      ...(f.elements.namedItem('notifyEvents') ? { notifyEvents: fd.get('notifyEvents') === 'on' } : {}),
+      ...(f.elements.namedItem('notifyCards') ? { notifyCards: fd.get('notifyCards') === 'on' } : {}),
+      ...(f.elements.namedItem('notifyContent') ? { notifyContent: fd.get('notifyContent') === 'on' } : {})
     };
     if (DEMO) {
       D.users[S.user.uid] = { ...D.users[S.user.uid], ...data };
@@ -2835,4 +2845,3 @@ setInterval(() => {
 
 // Pré-chauffe des horaires de Chabbat (mise en cache 6 h)
 if (CONFIGURED && db) fetchShabbat(S.del).then(() => { const el = $('#js-shabbat'); if (el) refresh(true); }).catch(() => {});
-
