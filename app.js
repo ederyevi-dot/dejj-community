@@ -2234,14 +2234,8 @@ document.addEventListener('click', async (e) => {
           const maxWidth = Math.max(8, boxWidth - inset * 2);
           const fontSize = fieldSizes[key] || 8;
           const lineHeight = fontSize * 1.25;
-          page.drawRectangle({
-            x,
-            y: pageHeight - top - maxHeight,
-            width: boxWidth,
-            height: maxHeight,
-            borderColor: rgb(0.10, 0.24, 0.43),
-            borderWidth: 0.9
-          });
+          // Le PDF officiel contient déjà ses cadres bleus. Ne pas redessiner de boîtes
+          // par-dessus : cela crée des rectangles décalés et masque les rubriques voisines.
           if (!raw.trim()) continue;
           const maxLines = Math.max(1, Math.floor(maxHeight / lineHeight));
           const wrapped = [];
