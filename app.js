@@ -1428,7 +1428,7 @@ function pageAccount() {
           <option value="" selected disabled>Choisir une réponse</option><option value="not-yet">Je ne suis pas encore animateur</option><option value="under-1">Moins d’un an</option><option value="1-3">Entre 1 et 3 ans</option><option value="over-3">Plus de 3 ans</option>
         </select>
         <label class="f" for="a-training">Formation envisagée</label><select id="a-training" name="trainingPlan" required>
-          <option value="none">Aucune pour le moment</option><option value="bafa">Je vais passer le BAFA</option><option value="maayan">Je vais passer Maayan</option><option value="both">Je vais passer le BAFA et Maayan</option>
+          <option value="none">Aucune pour le moment</option><option value="maayan">Je vais passer Maayan</option>
         </select>` : ''}
         <label class="f" for="a-mail">E-mail</label><input id="a-mail" name="email" type="email" required autocomplete="email">
         <label class="f" for="a-pw">Mot de passe</label><input id="a-pw" name="password" type="password" required minlength="6" autocomplete="${reg ? 'new-password' : 'current-password'}">
@@ -1751,7 +1751,7 @@ function adminMembers() {
   const users = (S.adm.docs || []).filter((u) => !q || norm(`${u.name} ${isAdmin() ? u.email : ''} ${u.delegation}`).includes(q));
   const count = (r) => (S.adm.docs || []).filter((u) => (u.role || 'member') === r).length;
   const tenureLabel = { 'not-yet': 'Pas encore animateur', 'under-1': 'Moins d’un an', '1-3': '1 à 3 ans', 'over-3': 'Plus de 3 ans' };
-  const trainingLabel = { none: 'Aucune formation prévue', bafa: 'BAFA prévu', maayan: 'Maayan prévu', both: 'BAFA et Maayan prévus' };
+  const trainingLabel = { none: 'Aucune formation prévue', maayan: 'Maayan prévu', bafa: 'Maayan prévu', both: 'Maayan prévu' };
   return `<div class="block"><h3 class="serif">Rôles et autorisations</h3>
     <p class="muted">Les rôles sont appliqués par les règles Firestore, pas seulement par l’interface : masquer un bouton ne suffit pas.</p>
     <div class="grid g2" style="margin-top:.6rem">${Object.entries(ROLES).map(([k, v]) => `<div class="role-card"><b>${esc(v.label)}</b> <span class="chip">${count(k)}</span><p>${esc(v.desc)}</p></div>`).join('')}</div></div>
