@@ -2731,7 +2731,12 @@ document.addEventListener('submit', async (e) => {
 /* ============================== Données en temps réel ============================== */
 const unsubs = [];
 function listen(name, coll, mapFn) {
-  unsubs.push(onSnapshot(collection(db, coll), (snap) => {
+  // Les règles Firestore conditionnent la lecture publique des événements à published=true.
+  // Une requête collection() sans filtre est rejetée en bloc dès qu’un événement masqué existe.
+  const source = coll === 'events'
+    ? query(collection(db, coll), where('published', '==', true))
+    : collection(db, coll);
+  unsubs.push(onSnapshot(source, (snap) => {
     S[name] = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     if (mapFn) mapFn();
     if (name === 'events') syncEventStats();
