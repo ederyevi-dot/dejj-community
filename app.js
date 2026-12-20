@@ -2006,7 +2006,12 @@ async function saveAdmin(form) {
     // quand loadedTab était déjà « events », laissant le nouvel événement invisible.
     S.adm = { ...S.adm, loadedTab: null };
     await loadAdmin();
-  } catch (e) { console.error(e); toast('Échec de l’enregistrement : ' + (e.code || e.message)); }
+  } catch (e) {
+    console.error('Échec saveAdmin', { tab: S.adm.tab, uid: S.user?.uid, role: myRole(), code: e.code, message: e.message, error: e });
+    toast(e.code === 'permission-denied'
+      ? `Firestore a refusé l’écriture. Rôle détecté : ${ROLES[myRole()]?.label || myRole()} ; requis : ${ROLES[cfg.min]?.label || cfg.min}.`
+      : 'Échec de l’enregistrement : ' + (e.code || e.message));
+  }
 }
 
 const participantRows = (ev) => {
@@ -2701,7 +2706,11 @@ document.addEventListener('submit', async (e) => {
       S.del = data.delegation; localStorage.setItem('dejj-del', data.delegation);
       toast('Profil enregistré.'); refresh(true);
     } catch (er) { toast('Échec : ' + (er.code || er.message)); }
-  } else if (kind === 'admin') saveAdmin(f);
+  } else if (kind === 'admin') {
+    const cfg = TABS[S.adm.tab];
+    if (!cfg || !can(cfg.min)) return toast(`Enregistrement refusé : rôle ${ROLES[myRole()]?.label || myRole()} ; requis : ${ROLES[cfg?.min]?.label || cfg?.min || 'inconnu'}.`);
+    await saveAdmin(f);
+  }
   else if (kind === 'booster') {
     if (!isAdmin()) return toast('Réservé à l’administrateur.');
     const perCard = {}, packOdds = {};
