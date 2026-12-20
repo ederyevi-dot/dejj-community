@@ -1976,6 +1976,7 @@ async function saveAdmin(form) {
     data.expiresAt = new Date(Date.now() + days * 86400000);
   }
   let id = S.adm.edit?.id;
+  if (S.adm.tab === 'events' && data.published === undefined) data.published = true;
   if (!id) {
     if (cfg.id) {
       let raw = String(fd.get('__id') || '').trim();
