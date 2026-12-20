@@ -1995,6 +1995,9 @@ async function saveAdmin(form) {
   try {
     await setDoc(doc(db, cfg.coll, id), data, { merge: true });
     toast('Enregistré.');
+    // Invalide le cache de l’onglet : loadAdmin() ignorait le rechargement
+    // quand loadedTab était déjà « events », laissant le nouvel événement invisible.
+    S.adm = { ...S.adm, loadedTab: null };
     await loadAdmin();
   } catch (e) { console.error(e); toast('Échec de l’enregistrement : ' + (e.code || e.message)); }
 }
