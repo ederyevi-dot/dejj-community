@@ -117,10 +117,10 @@ const go = (h) => { location.hash = h; };
 // Raretés. Les poids par défaut respectent le cahier des charges (60 / 28 / 9 / 3).
 // Ils sont modifiables par l'administrateur (collection config/booster) sans toucher au code.
 const RAR = {
-  commune: { label: 'Commune', w: 60, sym: '●', desc: 'Exemple : le Sifflet, pour rassembler le groupe.', col: '#b9c2cf' },
-  rare: { label: 'Rare', w: 28, sym: '◆', desc: 'Exemple : la Birkat, récitée après un repas avec du pain.', col: '#e0ac2b' },
-  epique: { label: 'Épique', w: 9, sym: '★', desc: 'Exemple : la Veillée, avec chants et histoires partagés.', col: '#a757d8' },
-  legendaire: { label: 'Légendaire', w: 3, sym: '✦', desc: 'Exemple : Edgar Guedj, une figure fondatrice du DEJJ.', col: '#ffcf3a' }
+  commune: { label: 'Commune', w: 60, sym: '●', desc: 'La carte la plus fréquente. Elle peut présenter un objet, un lieu, un rituel ou un événement.', col: '#b9c2cf' },
+  rare: { label: 'Rare', w: 28, sym: '◆', desc: 'Moins fréquente qu’une commune. Elle met en avant une personne, un objet ou un moment du DEJJ.', col: '#e0ac2b' },
+  epique: { label: 'Épique', w: 9, sym: '★', desc: 'Peu fréquente, elle met en valeur un souvenir, un événement ou une figure importante.', col: '#a757d8' },
+  legendaire: { label: 'Légendaire', w: 3, sym: '✦', desc: 'La plus difficile à obtenir, réservée aux cartes emblématiques du DEJJ.', col: '#ffcf3a' }
 };
 const ROLES = {
   admin: { label: 'Administrateur', rank: 4, desc: 'Tout gérer : contenus, cartes, membres, rôles, probabilités.' },
@@ -904,6 +904,7 @@ function pageBoosters() {
   ${rarLine}
   <p class="muted">${cfg.mode === 'card' ? 'Les probabilités s’appliquent à chaque carte du booster.' : 'Un tirage unique par booster détermine la rareté dominante du paquet.'} Elles sont modifiables par l’administrateur (Admin Boosters), sans modifier le code.</p>
   <h3 class="sec-title type">Les niveaux de rareté</h3>
+  <p class="muted">La rareté indique à quelle fréquence une carte peut être obtenue, pas sa catégorie : une carte peut parler d’une personne, d’un animateur, d’un objet, d’un lieu, d’un rituel ou d’un événement.</p>
   <div class="grid g2">${Object.entries(RAR).map(([k, v]) => `<div class="block"><span class="chip ${k === 'legendaire' ? 'o' : k === 'epique' ? '' : k === 'rare' ? 'y' : ''}">${v.label}</span><p style="margin:.4rem 0 0">${v.desc}</p></div>`).join('')}</div>`;
 }
 
