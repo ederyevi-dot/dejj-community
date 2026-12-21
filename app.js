@@ -1065,7 +1065,7 @@ function packHTML(id = '') {
     <div class="djRotor" aria-hidden="true">
       ${panel('front', `${logo}<strong>DEJJ</strong><b>COMMUNITY</b><span class="djBand">BOOSTER DU JOUR</span><small>${boosterCfg().packSize} CARTES</small>`)}
       ${panel('back', `<div class="djBackLayout"><div class="djBackBrand">${logo}<b>DEJJ<br>COMMUNITY</b><em>COLLECTION 2026</em></div><div class="djBackInfo"><strong>BOOSTER DU JOUR</strong><span>3 CARTES</span><small>À DÉCOUVRIR</small></div><div class="djBackMark"><label>CODE PRODUIT</label><i class="djBarcode"></i><small>DEJJ · 2026</small></div><p>UN MOUVEMENT POUR TOUS</p></div>`)}
-      <i class="djEdge"></i><i class="djEdge right"></i><i class="djCrimp"></i><i class="djCrimp end"></i>
+      <i class="djEdge"></i><i class="djEdge right"></i><i class="djCrimp"></i><i class="djCrimp end"></i><i class="djMouth"></i><i class="djTearFlap left"></i><i class="djTearFlap right"></i>
     </div>
   </div>`;
 }
