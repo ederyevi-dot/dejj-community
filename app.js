@@ -1590,7 +1590,7 @@ function pageLegalMentions() {
     <h2>Éditeur</h2>
     <p><b>Responsable déclaré :</b> Evi Edery</p>
     <p><b>Contact :</b> <a href="mailto:ederyevi@gmail.com">ederyevi@gmail.com</a></p>
-    <p><b>Adresse postale :</b> à compléter avant toute ouverture publique.</p>
+    <p><b>Adresse postale :</b> 65 rue Dragon, 13006 Marseille, France.</p>
     <p>DEJJ Community est un projet personnel destiné aux animateurs et responsables du DEJJ. Il ne s’agit pas d’un service officiel du DEJJ tant qu’une validation écrite de l’association n’a pas été obtenue.</p>
     <h2>Hébergement et services techniques</h2>
     <p>Le site est publié via Cloudflare Pages. L’authentification, la base de données et les notifications utilisent Firebase/Google. Les polices web sont fournies par Google Fonts.</p>
