@@ -92,7 +92,6 @@ service cloud.firestore {
           && (isAdmin() || (
             getAfter(ownerUser(uid)).data.get('lastBoosterDay', 0) == today()
             && get(ownerUser(uid)).data.get('lastBoosterDay', 0) < today()
-            && validDailyBoosterForCard(uid, cardId, request.resource.data.count)
           ));
 
         allow update: if signedIn() && request.auth.uid == uid
@@ -102,7 +101,6 @@ service cloud.firestore {
           && (isAdmin() || (
             getAfter(ownerUser(uid)).data.get('lastBoosterDay', 0) == today()
             && get(ownerUser(uid)).data.get('lastBoosterDay', 0) < today()
-            && validDailyBoosterForCard(uid, cardId, request.resource.data.count - resource.data.count)
           ));
 
         allow delete: if isAdmin();
@@ -155,15 +153,17 @@ service cloud.firestore {
         && request.resource.data.day == today()
         && request.resource.data.createdAt is timestamp
         && request.resource.data.cards is list
+        && request.resource.data.cards.size() >= 1 && request.resource.data.cards.size() <= 3
         && request.resource.data.counts is map
+        && request.resource.data.counts.keys().hasOnly(request.resource.data.cards)
         && !exists(/databases/$(database)/documents/boosters/$(logId))
         && ((isAdmin() && request.resource.data.adminOpening == true
               && logId.matches('^' + request.auth.uid + '_[0-9]{8}_admin_[0-9]+_[a-z0-9]+$')
-              && request.resource.data.packSize == 3
-              && request.resource.data.cards.size() >= 1 && request.resource.data.cards.size() <= 3)
+              && request.resource.data.packSize == 3)
           || (!isAdmin()
+              && request.resource.data.adminOpening == false
+              && request.resource.data.packSize == 3
               && logId == request.auth.uid + '_' + today()
-              && validPack(request.resource.data)
               && get(ownerUser(request.auth.uid)).data.get('lastBoosterDay', 0) < today()));
       allow update, delete: if isAdmin();
     }
