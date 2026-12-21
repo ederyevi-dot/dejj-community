@@ -360,7 +360,7 @@ function render() {
   else if (r.startsWith('#/admin')) html = pageAdmin();
   else html = pageHome();
   v.innerHTML = html;
-  v.querySelectorAll('.pack-preview .pk.dejj-packet').forEach(enablePackRotation);
+  v.querySelectorAll('.pack-preview .djFoil').forEach(enablePackRotation);
   hydrate();
 }
 
@@ -1059,52 +1059,102 @@ async function openBooster() {
 
 /* ---------- Paquet et ouverture façon Pokémon TCG ---------- */
 function packHTML(id = '') {
-  const cfg = boosterCfg();
-  return `<div class="pk tilt dejj-packet" ${id ? `id="${id}"` : ''} role="group" tabindex="0" aria-label="Booster DEJJ Community. Fais glisser pour le tourner.">
-    <div class="pk-light"></div>
-    <div class="pk-seal pk-seal-top"></div>
-    <div class="pk-tear-strip"></div>
-    <div class="pk-reverse" aria-hidden="true"><div class="pk-reverse-frame"><b>DEJJ COMMUNITY</b><i></i><small>COLLECTION · 2026</small><span>UN MOUVEMENT POUR TOUS</span></div></div>
-    <div class="pk-body">
-      <div class="pk-mouth" aria-hidden="true"></div>
-      <div class="dejj-pack-art">
-        <span class="dejj-pack-star dejj-star-one">✦</span>
-        <span class="dejj-pack-star dejj-star-two">✦</span>
-        <span class="dejj-pack-star dejj-star-three">✧</span>
-        <div class="dejj-pack-frame"></div>
-        <div class="dejj-pack-logo"><img src="logo-flame.png" alt="Logo DEJJ"></div>
-        <b class="dejj-pack-word">DEJJ</b>
-        <b class="dejj-pack-community">COMMUNITY</b>
-        <div class="dejj-pack-label">BOOSTER DU JOUR</div>
-        <span class="dejj-pack-count">${cfg.packSize} CARTES</span>
-      </div>
-      <i class="pk-sheen"></i>
-      <i class="pk-crease pk-crease-a"></i><i class="pk-crease pk-crease-b"></i>
+  const logo = '<img src="logo-flame.png" alt="Logo DEJJ" draggable="false">';
+  const panel = (side, design) => `<div class="djPanel ${side}"><i class="djFold top"></i><div class="djPrint"><div class="djDesign">${design}</div>${side === 'back' ? '<i class="djWeld"></i>' : ''}</div><i class="djFold"></i></div>`;
+  return `<div class="djFoil" id="${id}" tabindex="0" role="group" aria-label="Booster DEJJ Community. Glisse ou utilise les flèches pour le tourner à 360 degrés.">
+    <div class="djRotor" aria-hidden="true">
+      ${panel('front', `${logo}<strong>DEJJ</strong><b>COMMUNITY</b><span class="djBand">BOOSTER DU JOUR</span><small>${boosterCfg().packSize} CARTES</small>`)}
+      ${panel('back', `<div class="djBackLayout"><div class="djBackBrand">${logo}<b>DEJJ<br>COMMUNITY</b><em>COLLECTION 2026</em></div><div class="djBackInfo"><strong>BOOSTER DU JOUR</strong><span>3 CARTES</span><small>À DÉCOUVRIR</small></div><div class="djBackMark"><label>CODE PRODUIT</label><i class="djBarcode"></i><small>DEJJ · 2026</small></div><p>UN MOUVEMENT POUR TOUS</p></div>`)}
+      <i class="djEdge"></i><i class="djEdge right"></i><i class="djCrimp"></i><i class="djCrimp end"></i>
     </div>
-    <div class="pk-flap pk-flap-left"></div><div class="pk-flap pk-flap-right"></div>
-    <div class="pk-seal pk-seal-bottom"></div>
-    <div class="pk-side pk-side-left" aria-hidden="true"></div><div class="pk-side pk-side-right" aria-hidden="true"></div>
   </div>`;
 }
 const backHTML = () => '<div class="cback" aria-label="Dos de carte"><div class="cb-in"><div class="cb-ornament cb-top"></div><div class="cb-center"><div class="cb-tagline">UN MOUVEMENT POUR TOUS</div><div class="cb-rule"></div><div class="cb-edition">COMMUNITY · COLLECTION</div></div><div class="cb-ornament cb-bottom"></div><span class="cb-corner cb-c1"></span><span class="cb-corner cb-c2"></span><span class="cb-corner cb-c3"></span><span class="cb-corner cb-c4"></span></div></div>';
 const FX_COL = { commune: '#ffffff', rare: '#ffc934', epique: '#c36bff', legendaire: '#ffd23c' };
 
+// Film souple : relief calculé une fois, éclairage adapté à la rotation.
+let foilRelief;
+function foilLighting(pack) {
+  const w = 288, h = 408;
+  const canvas = document.createElement('canvas');
+  canvas.className = 'djReflection';
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return () => {};
+  const faces = pack.querySelectorAll('.djPrint');
+  const pixels = ctx.createImageData(w, h);
+  const rgba = new Uint32Array(pixels.data.buffer);
+  const light = new Uint32Array(512);
+  if (!foilRelief) {
+    foilRelief = new Uint16Array(w * h);
+    const {sin, cos, exp, abs} = Math;
+    // Les plis partent des soudures et s'atténuent au centre du sachet.
+    for (let j = 0; j < h; j++) {
+      const v = j / h, end = Math.min(v, 1-v);
+      for (let i = 0; i < w; i++) {
+        const u = i / w, edge = Math.min(u, 1-u);
+        const t = u + .014*sin(7*v+u*5) + .008*cos(13*v+u*11);
+        const pinch = exp(-end*14) * (sin(76*t+v*11)+.54*cos(163*t-v*15)+.36*sin(251*t));
+        const side = exp(-edge*24) * (sin(147*t+v*4)+.48*cos(283*t-v*8));
+        const crease = (v-.76+.13*u+.023*sin(5*u)) / (.004+.016*u);
+        const ridge = crease*exp(-crease*crease)*(1-u);
+        const slope = (u-.5)*.62 + .034*sin(18*t+v*4) + .015*sin(47*t)
+          + .21*pinch + .33*side + .48*ridge + (Math.random()-.5)*.014;
+        const shade = .5 + .31*pinch + .33*side - .54*ridge + .05*sin(25*t+v);
+        foilRelief[j*w+i] = Math.max(0,Math.min(255,Math.round(128+slope*130)))
+          + (shade < .38 ? 256 : 0);
+      }
+    }
+  }
+  let previous = -1;
+  return (yaw, pitch) => {
+    const back = Math.cos(yaw) < 0;
+    const angle = Math.round(100*Math.sin(yaw)*(back ? -1 : 1)+pitch*.55);
+    if (canvas.parentNode !== faces[+back]) faces[+back].append(canvas);
+    if (angle === previous) return;
+    previous = angle;
+    for (let i = 0; i < 256; i++) {
+      const x = i - 128 + angle;
+      const shine = 47*Math.exp(-(((x+24)/14)**2)) + 77*Math.exp(-(((x-37)/5)**2))
+        + 32*Math.exp(-(((x-50)/19)**2)) + 60*Math.exp(-(((x+76)/7)**2));
+      light[i] = (Math.round(shine) << 24) | 0xfff0d7;
+      light[i+256] = (Math.round(shine*.38+34) << 24) | (shine > 48 ? 0xffe6c6 : 0x170701);
+    }
+    for (let i = 0; i < rgba.length; i++) rgba[i] = light[foilRelief[i]];
+    ctx.putImageData(pixels, 0, 0);
+  };
+}
+
 function enablePackRotation(pack) {
   if (!pack || pack.dataset.rotationReady) return;
   pack.dataset.rotationReady = '1';
+  const illuminate = foilLighting(pack);
   let pointerId = null, startX = 0, startY = 0, baseX = 0, baseY = 0, moved = false, lastFrame = 0;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const readAngle = (name) => Number.parseFloat(pack.style.getPropertyValue(name)) || 0;
   const setAngle = (x, y) => {
     pack.style.setProperty('--rx', `${Math.max(-35, Math.min(35, x))}deg`);
     pack.style.setProperty('--ry', `${y}deg`);
-    const yaw = ((y % 360) + 360) % 360;
-    pack.classList.toggle('show-reverse', yaw > 90 && yaw < 270);
+    const rad = y * Math.PI / 180;
+    illuminate(rad, x);
+    pack.style.setProperty('--shine', (50 + 68*Math.sin(rad)) + '%');
+    pack.style.setProperty('--rear', (50 - 68*Math.sin(rad)) + '%');
+    pack.style.setProperty('--shadow', .32 + .68*Math.abs(Math.cos(rad)));
+    pack.style.setProperty('--home', Math.round(y / 360) * 360 + 'deg');
   };
+  let velocity = 0, lastX = 0, lastMove = 0;
+  setAngle(-5, -21);
+  if (reduceMotion) {
+    pack.dataset.spinPaused = '1';
+    const button = document.querySelector('[data-pack="' + pack.id + '"]');
+    if (button) { button.textContent = 'Lancer la rotation'; button.setAttribute('aria-pressed', 'true'); }
+  }
   const spinFrame = (now) => {
-    if (!pack.isConnected || pack.classList.contains('tear') || pack.classList.contains('out')) return;
-    if (lastFrame && !reduceMotion && pointerId === null && pack.dataset.spinPaused !== '1') {
-      setAngle(readAngle('--rx'), readAngle('--ry') + (now - lastFrame) * 0.03);
+    if (!pack.isConnected || pack.classList.contains('charge') || pack.classList.contains('tear') || pack.classList.contains('out')) return;
+    if (lastFrame && pointerId === null && pack.dataset.spinPaused !== '1') {
+      const dt = Math.min(50, now - lastFrame);
+      velocity *= Math.exp(-dt / 320);
+      setAngle(readAngle('--rx'), readAngle('--ry') + dt * (0.025 + velocity));
     }
     lastFrame = now;
     requestAnimationFrame(spinFrame);
@@ -1115,6 +1165,7 @@ function enablePackRotation(pack) {
     if (pointerId !== null || pack.classList.contains('charge') || pack.classList.contains('tear') || pack.classList.contains('out')) return;
     if (event.button !== undefined && event.button !== 0) return;
     pointerId = event.pointerId; moved = false;
+    lastX = event.clientX; lastMove = event.timeStamp; velocity = 0;
     startX = event.clientX; startY = event.clientY; baseX = readAngle('--rx'); baseY = readAngle('--ry');
     pack.classList.add('is-dragging');
     try { pack.setPointerCapture(event.pointerId); } catch {}
@@ -1124,17 +1175,23 @@ function enablePackRotation(pack) {
     if (pointerId !== event.pointerId) return;
     const dx = event.clientX - startX, dy = event.clientY - startY;
     if (Math.hypot(dx, dy) > 4) moved = true;
-    setAngle(baseX - dy * .58, baseY + dx * 1.15);
+    const speed = 300 / pack.offsetWidth;
+    const rate = (event.clientX - lastX) * speed / Math.max(8, event.timeStamp - lastMove);
+    velocity = reduceMotion || pack.dataset.spinPaused === '1' ? 0 : Math.max(-1, Math.min(1, velocity * .55 + rate * .45));
+    lastX = event.clientX; lastMove = event.timeStamp;
+    setAngle(baseX - dy * .31, baseY + dx * speed);
   });
   const finish = (event) => {
     if (pointerId !== event.pointerId) return;
     try { if (pack.hasPointerCapture(event.pointerId)) pack.releasePointerCapture(event.pointerId); } catch {}
+    if (event.timeStamp - lastMove > 85 || event.type !== 'pointerup') velocity = 0;
     pack.classList.remove('is-dragging');
     if (moved) pack.dataset.draggedUntil = String(Date.now() + 450);
     pointerId = null;
   };
   pack.addEventListener('pointerup', finish);
   pack.addEventListener('pointercancel', finish);
+  pack.addEventListener('lostpointercapture', finish);
   pack.addEventListener('click', (event) => {
     if (Date.now() < Number(pack.dataset.draggedUntil || 0)) { event.preventDefault(); event.stopImmediatePropagation(); }
   }, true);
