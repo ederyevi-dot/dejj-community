@@ -155,7 +155,6 @@ service cloud.firestore {
         && request.resource.data.cards is list
         && request.resource.data.cards.size() >= 1 && request.resource.data.cards.size() <= 3
         && request.resource.data.counts is map
-        && request.resource.data.counts.keys().hasOnly(request.resource.data.cards)
         && !exists(/databases/$(database)/documents/boosters/$(logId))
         && ((isAdmin() && request.resource.data.adminOpening == true
               && logId.matches('^' + request.auth.uid + '_[0-9]{8}_admin_[0-9]+_[a-z0-9]+$')
