@@ -1028,7 +1028,7 @@ async function openBooster() {
       ]);
       if (!adminOpening && logSnap.exists()) throw new Error('already');
       if (!adminOpening && (userSnap.data()?.lastBoosterDay || 0) >= day) throw new Error('already');
-      tx.set(logRef, { uid, day, cards: [...tally.keys()], counts: Object.fromEntries(tally), model, packSize: pack.length, adminOpening, createdAt: serverTimestamp() });
+      tx.set(logRef, { uid, day, cards: [...tally.keys()], counts: Object.fromEntries(tally), model, packSize: pack.length, adminOpening, createdAt: Timestamp.now() });
       if (!adminOpening) tx.set(userRef, { lastBoosterDay: day }, { merge: true });
       cardIds.forEach((id, index) => {
         const n = tally.get(id);
