@@ -2758,3 +2758,59 @@ footer.foot{margin-top:auto;flex-shrink:0;}
 .seo-fallback p{font-size:1.08rem;line-height:1.6}
 .seo-fallback nav{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.25rem}
 .seo-fallback nav a{padding:.65rem .9rem;border:1px solid var(--navy);border-radius:10px;font-weight:700;text-decoration:none}
+
+
+/* V38 — interface sobre : priorité au contenu, sans effets décoratifs */
+:root{
+  --f-serif:var(--f-body);
+  --cream:#f4f7fb;
+  --cream-d:#e8eef5;
+  --paper:none;
+}
+html{scroll-behavior:auto!important}
+body{background:#f4f7fb!important;color:var(--ink)}
+.serif,h1 em,h2 em,h3 em,.hero em,.saga-hero em{font-family:var(--f-body)!important;font-style:normal!important}
+.kicker,.mobile-eyebrow,.desktop-eyebrow,.saga-eyebrow{display:none!important}
+.hero::before,.hero::after,.saga-hero::before,.saga-hero::after,
+.cb-ornament,.curve,.wave,.hero-curve{display:none!important}
+.spark,.tcg-spark,.tcg-holo,.tcg-glare,.tcg-sym,.pk-stars{display:none!important}
+.status-dot,.online-dot,.pulse,.blink,.mobile-news-dot{animation:none!important}
+.mobile-news-dot{display:none!important}
+.reveal,.fade,.fade-in,.scroll-reveal,[data-reveal],.foot.is-reached{
+  animation:none!important;opacity:1!important;transform:none!important;transition:none!important;
+}
+.mobile-shortcuts{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+.mobile-shortcuts a{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+}
+.mobile-shortcut-icon{background:transparent!important;border:0!important}
+.home-mobile .mobile-home-section,
+.home-desktop .desktop-panel,
+.home-desktop .desktop-news,
+.saga-timeline .saga-chapter,
+.saga-source{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+}
+.official-event,.timeline-item,.saga-testimony,.fiche-section,
+.jewish-pages-intro,.saga-chapter,.history-dejj,
+.card-details .cd-block.anecdote,.card-details blockquote{
+  border-left:0!important;
+}
+.block.alt,.time-box,.plan,.demo-box,.mobile-home-section,
+.desktop-panel,.event,.card,.tool-card,.fiche-card,.animator-card,
+.jewish-pages-intro,.fiche-tools,.saga-source,.saga-chapter{
+  background:#fff!important;
+}
+.btn::before,.btn::after,.desktop-text-link::after,.desktop-agenda-link::after{content:none!important}
+.mobile-progress,.progress{box-shadow:none!important}
+.pk,.pack-preview{animation:none!important}
