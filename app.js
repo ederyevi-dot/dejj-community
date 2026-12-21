@@ -1,3 +1,6 @@
+Warning: truncated output (original token count: 50221)
+Total output lines: 2934
+
 // DEJJ Community — application principale
 // Un mouvement pour tous. 0 € d'abonnement : hébergement GitHub Pages + offre gratuite Firebase (Spark).
 import { firebaseConfig } from './firebase-config.js';
@@ -8,9 +11,10 @@ import { FICHES_JUIVES } from './fiches-juives.js';
 // fonctionne sans aucun appel réseau. En production, les modules officiels sont récupérés au démarrage.
 let app = null, auth = null, db = null;
 let initializeApp, getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-  signOut, sendPasswordResetEmail, updateProfile, deleteUser,
+  signOut, sendPasswordResetEmail, updateProfile,
   getFirestore, collection, collectionGroup, doc, getDoc, getDocs, setDoc, deleteDoc, updateDoc,
   onSnapshot, writeBatch, runTransaction, increment, serverTimestamp, Timestamp, query, where, orderBy, limit;
+let initializeAppCheck, ReCaptchaEnterpriseProvider;
 
 const CONFIGURED = firebaseConfig.apiKey && !String(firebaseConfig.apiKey).startsWith('COLLE');
 // MODE DÉMO (tests locaux et aperçu) : ajouter ?demo=1 à l'adresse. Aucune connexion Firebase,
@@ -20,27 +24,20 @@ const DEMO = /[?&]demo=1/.test(location.search) || localStorage.getItem('dejj-de
 if (CONFIGURED && !DEMO) {
   try {
     const base = 'https://www.gstatic.com/firebasejs/10.14.1/';
-    const [mApp, mAuth, mStore, mAppCheck] = await Promise.all([
-      import(base + 'firebase-app.js'),
-      import(base + 'firebase-auth.js'),
-      import(base + 'firebase-firestore.js'),
-      import(base + 'firebase-app-check.js')
+    const [mApp, mAuth, mStore, mCheck] = await Promise.all([
+      import(base + 'firebase-app.js'), import(base + 'firebase-auth.js'), import(base + 'firebase-firestore.js'), import(base + 'firebase-app-check.js')
     ]);
     ({ initializeApp } = mApp);
-    ({ getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile, deleteUser } = mAuth);
+    ({ getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } = mAuth);
     ({ getFirestore, collection, collectionGroup, doc, getDoc, getDocs, setDoc, deleteDoc, updateDoc, onSnapshot,
        writeBatch, runTransaction, increment, serverTimestamp, Timestamp, query, where, orderBy, limit } = mStore);
+    ({ initializeAppCheck, ReCaptchaEnterpriseProvider } = mCheck);
     app = initializeApp(firebaseConfig);
-    // App Check avec reCAPTCHA Enterprise : initialisé avant Auth et Firestore.
-    // La clé de site est publique ; l'enforcement sera activé après les tests.
-    try {
-      const appCheck = mAppCheck.initializeAppCheck(app, {
-        provider: new mAppCheck.ReCaptchaEnterpriseProvider('6LcIA0wuAAAAAG8KT7ylSn2BPWVLTNBuKSl78oZ9'),
+    if (firebaseConfig.appCheckSiteKey) {
+      initializeAppCheck(app, {
+        provider: new ReCaptchaEnterpriseProvider(firebaseConfig.appCheckSiteKey),
         isTokenAutoRefreshEnabled: true
       });
-      console.info('Firebase App Check initialisé', !!appCheck);
-    } catch (appCheckError) {
-      console.warn('Firebase App Check non initialisé ; les services Firebase restent disponibles tant que l’enforcement n’est pas activé.', appCheckError);
     }
     auth = getAuth(app);
     db = getFirestore(app);
@@ -58,18 +55,14 @@ if (CONFIGURED && !DEMO) {
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-// Validate URLs before inserting data originating from Firestore into link attributes.
-const safeExternalUrl = (value) => {
+const safeHttpsUrl = (value) => {
   try {
-    const u = new URL(String(value ?? '').trim());
-    return u.protocol === 'https:' && !u.username && !u.password ? u.href : '';
+    const url = new URL(String(value ?? '').trim());
+    return url.protocol === 'https:' && !url.username && !url.password ? url.href : '';
   } catch { return ''; }
 };
-const safeInternalHref = (value) => {
-  const v = String(value ?? '').trim();
-  return /^#\/[a-z0-9/_-]*$/i.test(v) ? v : '';
-};
-// Résout les fichiers statiques depuis le dossier réel de l’application, y compris sous /dejj-community/.
+// Résout les fichiers statiques depuis le dossier réel de l’application
+// (fonctionne aussi quand elle est servie sous /dejj-community/ sur GitHub Pages).
 const assetUrl = (path) => new URL(String(path || '').replace(/^\/+/, ''), document.baseURI).href;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const pad = (n) => String(n).padStart(2, '0');
@@ -119,10 +112,10 @@ const go = (h) => { location.hash = h; };
 // Raretés. Les poids par défaut respectent le cahier des charges (60 / 28 / 9 / 3).
 // Ils sont modifiables par l'administrateur (collection config/booster) sans toucher au code.
 const RAR = {
-  commune: { label: 'Commune', w: 60, sym: '●', desc: 'La carte la plus fréquente. Elle peut présenter un objet, un lieu, un rituel ou un événement.', col: '#b9c2cf' },
-  rare: { label: 'Rare', w: 28, sym: '◆', desc: 'Moins fréquente qu’une commune. Elle met en avant une personne, un objet ou un moment du DEJJ.', col: '#e0ac2b' },
-  epique: { label: 'Épique', w: 9, sym: '★', desc: 'Peu fréquente, elle met en valeur un souvenir, un événement ou une figure importante.', col: '#a757d8' },
-  legendaire: { label: 'Légendaire', w: 3, sym: '✦', desc: 'La plus difficile à obtenir, réservée aux cartes emblématiques du DEJJ.', col: '#ffcf3a' }
+  commune: { label: 'Commune', w: 60, sym: '●', desc: "Carte classique. Finitions argentées.", col: '#b9c2cf' },
+  rare: { label: 'Rare', w: 28, sym: '◆', desc: 'Cadre doré et reflet holographique léger.', col: '#e0ac2b' },
+  epique: { label: 'Épique', w: 9, sym: '★', desc: 'Cadre violet, étincelles et halo.', col: '#a757d8' },
+  legendaire: { label: 'Légendaire', w: 3, sym: '✦', desc: 'Holographie multicolore animée, effet spécial à l’ouverture.', col: '#ffcf3a' }
 };
 const ROLES = {
   admin: { label: 'Administrateur', rank: 4, desc: 'Tout gérer : contenus, cartes, membres, rôles, probabilités.' },
@@ -280,21 +273,21 @@ const SEO_ROUTES = {
   '#/animateurs': { title: 'Boîte à outils des animateurs | DEJJ Community', description: 'Ressources pédagogiques, fiches d’activités et contenus juifs pour les animateurs du DEJJ.', path: '/animateurs/' },
   '#/album': { title: 'Album de cartes DEJJ Community', description: 'Consultez votre collection de cartes DEJJ Community.', path: '/album/', private: true },
   '#/compte': { title: 'Mon compte | DEJJ Community', description: 'Connectez-vous à votre espace personnel DEJJ Community.', path: '/compte/', private: true },
-  '#/admin': { title: 'Administration | DEJJ Community', description: 'Espace d’administration DEJJ Community.', path: '/admin/', private: true },
-  '#/mentions-legales': { title: 'Mentions légales | DEJJ Community', description: 'Identité et hébergement de DEJJ Community.', path: '/mentions-legales/' },
-  '#/confidentialite': { title: 'Confidentialité | DEJJ Community', description: 'Politique de confidentialité et gestion des données personnelles.', path: '/confidentialite/' },
-  '#/cgu': { title: 'Conditions d’utilisation | DEJJ Community', description: 'Conditions d’utilisation de DEJJ Community.', path: '/cgu/' }
+  '#/admin': { title: 'Administration | DEJJ Community', description: 'Espace d’administration DEJJ Community.', path: '/admin/', private: true }
 };
+
 function seoMeta(name, content) {
   let el = document.head.querySelector(`meta[name="${name}"]`);
   if (!el) { el = document.createElement('meta'); el.setAttribute('name', name); document.head.appendChild(el); }
   el.setAttribute('content', content);
 }
+
 function seoProperty(property, content) {
   let el = document.head.querySelector(`meta[property="${property}"]`);
   if (!el) { el = document.createElement('meta'); el.setAttribute('property', property); document.head.appendChild(el); }
   el.setAttribute('content', content);
 }
+
 function updateSeo(currentRoute = route()) {
   const key = currentRoute.startsWith('#/admin') ? '#/admin' : currentRoute;
   const seo = SEO_ROUTES[key] || SEO_ROUTES['#/'];
@@ -316,7 +309,6 @@ function updateSeo(currentRoute = route()) {
   if (!link) { link = document.createElement('link'); link.rel = 'canonical'; document.head.appendChild(link); }
   link.href = canonical;
 }
-
 
 function renderNav() {
   const r = route();
@@ -367,14 +359,11 @@ function render() {
   else if (r === '#/animateurs') html = pageAnimateurs();
   else if (r === '#/infos') { location.replace('#/'); html = pageHome(); }
   else if (r === '#/chabbat') html = pageChabbat();
-  else if (r === '#/mentions-legales') html = pageLegalMentions();
-  else if (r === '#/confidentialite') html = pagePrivacy();
-  else if (r === '#/cgu') html = pageTerms();
   else if (r === '#/compte') html = pageAccount();
   else if (r.startsWith('#/admin')) html = pageAdmin();
   else html = pageHome();
   v.innerHTML = html;
-  v.querySelectorAll('.pack-preview .djFoil').forEach(enablePackRotation);
+  v.querySelectorAll('.pack-preview .pk.dejj-packet').forEach(enablePackRotation);
   hydrate();
 }
 
@@ -414,7 +403,7 @@ function cardArt(c, lock) {
   const pos = c.imagePos || '50% 28%';
   const zoom = c.imageZoom ? `scale(${Number(c.imageZoom)})` : '';
   return `<img src="${esc(cands[0])}" data-alt="${esc(cands.slice(1).join('|'))}" alt="${esc(c.name || 'Photo')}" loading="lazy"
-    onerror="window.imgFallback(this)" style="object-position:${esc(pos)};transform:${esc(zoom)}">`;
+    style="object-position:${esc(pos)};transform:${esc(zoom)}">`;
 }
 
 // Anecdote d'abord, parcours ensuite, ancienneté enfin (ordre imposé par le cahier des charges).
@@ -424,7 +413,7 @@ function cardHTML(c, { full = false, count = 0, lock = false, tilt = true, num =
   const career = (c.career || c.timeline || []).filter(Boolean).slice(0, full ? 4 : 3);
   const anecdote = (c.anecdote || c.quote || '').trim();
   const quoteOnly = !c.anecdote && c.quote;
-  const seal = c.seal === false || lock ? '' : `<span class="tcg-seal" title="DEJJ · Un mouvement pour tous"><img src="logo-flame.png" alt="Logo DEJJ" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'DEJJ'}))"></span>`;
+  const seal = c.seal === false || lock ? '' : `<span class="tcg-seal" title="DEJJ · Un mouvement pour tous"><img src="logo-flame.png" alt="Logo DEJJ"></span>`;
   const ageBadge = s && s.year && !lock ? `<span class="tcg-sen" title="Année d’arrivée confirmée">DEJJ<b>${esc(String(s.year))}</b></span>` : '';
   const careerHtml = lock ? '<ul class="tcg-path"><li class="tcg-hide">Parcours à découvrir</li></ul>' : career.length
     ? `<ul class="tcg-path">${career.map((t) => {
@@ -451,7 +440,7 @@ function cardHTML(c, { full = false, count = 0, lock = false, tilt = true, num =
       ${careerHtml}
       ${s ? `<div class="tcg-age"><small>${s.year ? 'Ancienneté' : 'Période'}</small><b>${esc(s.main)}</b></div>` : `<div class="tcg-age"><small>Ancienneté</small><b>À confirmer</b></div>`}
       <div class="tcg-foot">
-        <span class="lab"><img src="logo-flame.png" alt="Logo DEJJ" onerror="this.remove()">${esc(c.collection || 'DEJJ')}</span>
+        <span class="lab"><img src="logo-flame.png" alt="Logo DEJJ">${esc(c.collection || 'DEJJ')}</span>
         <span class="num">${total ? `${String(num || 1).padStart(3, '0')}/${String(total).padStart(3, '0')}` : RAR[r].label}</span>
       </div>
     </div>
@@ -568,19 +557,15 @@ function nextBoosterText() {
 }
 
 /* ============================== Page : Accueil ============================== */
-function eventDate(e) {
-  const date = toDate(e?.date);
-  return date instanceof Date && Number.isFinite(date.getTime()) ? date : null;
+function isMarseilleEvent(e) {
+  const where = [e.city, e.delegation, e.location, e.place, e.address, e.region].filter(Boolean).join(' ').toLowerCase();
+  return /marseille|bouches[- ]du[- ]rh[oô]ne|\b13\d{3}\b|\b13\b/i.test(where);
 }
 function upcomingEvents() {
   const now = Date.now() - 3 * 36e5;
   return S.events
-    .map((event) => ({ event, date: eventDate(event) }))
-    // Les événements publiés sont communs à l'agenda : la délégation est affichée
-    // dans la fiche, mais ne doit pas masquer un événement public à l'accueil.
-    .filter(({ event, date }) => event.published === true && date && date.getTime() >= now)
-    .sort((a, b) => a.date - b.date)
-    .map(({ event }) => event);
+    .filter((e) => e.published !== false && isMarseilleEvent(e) && toDate(e.date) && toDate(e.date).getTime() >= now)
+    .sort((a, b) => toDate(a.date) - toDate(b.date));
 }
 
 // Compteurs publics par événement (document events/{id}/stats/public) : aucune donnée personnelle.
@@ -624,7 +609,7 @@ function eventRow(ev) {
     : st.myStatus === 'wait' ? '<span class="chip y">Liste d’attente</span>'
       : st.myStatus === 'no' ? '<span class="chip">Absent</span>' : '';
   const img = ev.image ? `<span class="ev-thumb"><img src="${esc(ev.image)}" alt="${esc(ev.title || 'Image de l’événement')}" loading="lazy"></span>` : '';
-  return `<button class="event" style="display:grid;grid-template-columns:${ev.image ? '60px 64px minmax(0,1fr)' : '60px minmax(0,1fr)'};align-items:center;background:#fff;gap:12px;border-radius:12px" data-act="event" data-id="${esc(ev.id)}">
+  return `<button class="event" data-act="event" data-id="${esc(ev.id)}">
     ${img}
     <div class="datebox"><small>${esc(d.toLocaleDateString('fr-FR', { month: 'short' }))}</small><b>${d.getDate()}</b><small>${esc(d.toLocaleDateString('fr-FR', { weekday: 'short' }))}</small></div>
     <div style="flex:1;min-width:0"><h3>${esc(ev.title)}</h3>
@@ -754,7 +739,8 @@ function pageHome() {
 
     <div class="desktop-feature-grid">
       <section class="desktop-panel desktop-saga">
-        <div class="desktop-panel-heading">          <h2>Anecdote du jour</h2>
+        <div class="desktop-panel-heading">
+          <h2>Anecdote du jour</h2>
           ${an?.region ? `<span class="desktop-tag">${esc(an.region)}</span>` : ''}
         </div>
         ${an ? `
@@ -835,8 +821,8 @@ function pageSaga() {
   return `<section class="saga-hero"><span class="saga-eyebrow">DEJJ COMMUNITY · MÉMOIRE VIVANTE</span><h1>Toute l’histoire du DEJJ</h1><p>Du Maroc à la France, jusqu’en Israël : une aventure éducative et humaine transmise de génération en génération.</p><div class="saga-hero-tags"><span>Maroc</span><span>France</span><span>Israël</span><span>Depuis 1949</span></div></section>
     <nav class="saga-toc" aria-label="Parcourir les périodes de l’histoire"><span class="saga-toc-label">Parcourir l’histoire</span><div class="saga-toc-periods">${chapters.map((c,i)=>`<button type="button" data-act="jump-saga" data-target="saga-chapter-${i}">${esc(c.date)}</button>`).join('')}</div></nav>
     <div class="saga-timeline">${chapters.map((c,i) => `<section class="block saga-chapter" id="saga-chapter-${i}"><div class="saga-chapter-index">CHAPITRE ${String(i+1).padStart(2,'0')}</div><div class="saga-date">${esc(c.date)}</div><div class="saga-chapter-content"><h2 class="serif">${esc(c.title)}</h2>${c.paragraphs.map(p => `<p>${esc(p)}</p>`).join('')}</div></section>`).join('')}</div>
-    <section class="saga-source"><div class="saga-source-mark">DEJJ</div><div><span class="saga-eyebrow">POUR ALLER PLUS LOIN</span><h2>Les archives et les voix de celles et ceux qui l’ont vécu</h2><p>Cette page propose une synthèse chronologique. Les témoignages, portraits et archives photographiques de DEJJ La Saga complètent cette mémoire.</p><a class="btn" href="https://www.dejjlasaga.com/fr/story.php" target="_blank" rel="noopener noreferrer">Explorer les archives DEJJ</a></div></section>
-    <p class="saga-back"><a class="btn alt" href="#/">Retour à l’accueil</a></p>`;
+    <section class="saga-source"><div class="saga-source-mark">DEJJ</div><div><span class="saga-eyebrow">POUR ALLER PLUS LOIN</span><h2>Les archives et les voix de celles et ceux qui l’ont vécu</h2><p>Cette page propose une synthèse chronologique. Les témoignages, portraits et archives photographiques de DEJJ La Saga complètent cette mémoire.</p><a class="btn" href="https://www.dejjlasaga.com/fr/story.php" target="_blank" rel="noopener noreferrer">Explorer les archives DEJJ ↗</a></div></section>
+    <p class="saga-back"><a class="btn alt" href="#/">← Retour à l’accueil</a></p>`;
 }
 
 function activeNews() {
@@ -856,11 +842,8 @@ function newsItem(n) {
 function pageAgenda() {
   const evs = upcomingEvents();
   const past = S.events
-    .map((event) => ({ event, date: eventDate(event) }))
-    .filter(({ event, date }) => event.published === true && date && !evs.includes(event))
-    .sort((a, b) => b.date - a.date)
-    .slice(0, 6)
-    .map(({ event }) => event);
+    .filter((e) => e.published !== false && isMarseilleEvent(e) && !evs.includes(e) && toDate(e.date))
+    .sort((a, b) => toDate(b.date) - toDate(a.date)).slice(0, 6);
   let html = `<span class="kicker">Calendrier · Marseille</span>${cut('Agenda', 'big')}`;
   if (!S.user) html += `<div class="block" style="margin-top:1rem"><p>Connecte-toi pour t’inscrire aux événements et voir les places restantes.</p><a class="btn" href="#/compte">Connexion</a></div>`;
   if (!evs.length) html += '<div class="empty" style="margin-top:1rem">Aucun événement à venir.</div>';
@@ -885,10 +868,9 @@ function renderModal() {
     const d = toDate(ev.date); const st = evStats(ev);
     let actions = '';
     const registrationEnabled = ev.registrationOpen !== false;
-    const registrationUrl = safeExternalUrl(ev.registrationUrl);
+    const registrationUrl = safeHttpsUrl(ev.registrationUrl);
     if (!registrationEnabled) actions = '<p class="muted">Les inscriptions ne sont pas ouvertes pour cet événement.</p>';
     else if (registrationUrl) actions = `<a class="btn" href="${esc(registrationUrl)}" target="_blank" rel="noopener noreferrer">S’inscrire</a>`;
-    else if (ev.registrationUrl) actions = '<p class="muted">Lien d’inscription indisponible : adresse HTTPS invalide.</p>';
     else if (!S.user) actions = '<a class="btn" href="#/compte">Connecte-toi pour participer</a>';
     else if (st.capN) {
       actions = st.myStatus === 'yes' || st.myStatus === 'wait'
@@ -915,7 +897,7 @@ function renderModal() {
       <div class="row" style="margin:.8rem 0">${actions}</div>
       ${canSee && st.confirmedN ? `<h3 class="type">Participants (${st.confirmedN})</h3>${participantList(ev)}` : ''}
       ${canSee && st.waitN ? `<h3 class="type">Liste d’attente (${st.waitN})</h3><p class="muted">Les noms sont protégés : consulte la liste complète dans l’export CSV/Excel.</p>` : ''}
-      `;
+      ${canManageEvents() ? `<div class="row" style="margin-top:1rem"><button class="btn btn-small alt" data-act="csv" data-id="${esc(ev.id)}">Exporter (CSV)</button><button class="btn btn-small alt" data-act="xls" data-id="${esc(ev.id)}">Exporter (Excel)</button></div>` : ''}`;
   } else if (S.modal.type === 'card') {
     const c = cardById(S.modal.id); if (!c) { closeModal(); return; }
     const all = visibleCards();
@@ -933,7 +915,7 @@ function renderModal() {
   } else if (S.modal.type === 'notifs') {
     const ns = notifications();
     inner = `<button class="x" data-act="close" aria-label="Fermer">✕</button>${cut('Notifications', 'mid')}
-      <div class="notification-list">${ns.length ? ns.map((n) => `<div class="notification-item"><span class="notification-text">${esc(n.text)}</span>${safeInternalHref(n.href) ? `<a class="btn btn-small" href="${safeInternalHref(n.href)}">Voir</a>` : ''}</div>`).join('') : '<p class="muted">Rien de nouveau pour le moment.</p>'}</div>`;
+      <div class="notification-list">${ns.length ? ns.map((n) => `<div class="notification-item"><span class="notification-text">${esc(n.text)}</span>${n.href ? `<a class="btn btn-small" href="${n.href}">Voir</a>` : ''}</div>`).join('') : '<p class="muted">Rien de nouveau pour le moment.</p>'}</div>`;
   }
   m.innerHTML = `<div class="modal-in">${inner}</div>`;
 }
@@ -965,7 +947,6 @@ function pageBoosters() {
   ${rarLine}
   <p class="muted">${cfg.mode === 'card' ? 'Les probabilités s’appliquent à chaque carte du booster.' : 'Un tirage unique par booster détermine la rareté dominante du paquet.'} Elles sont modifiables par l’administrateur (Admin Boosters), sans modifier le code.</p>
   <h3 class="sec-title type">Les niveaux de rareté</h3>
-  <p class="muted">La rareté indique à quelle fréquence une carte peut être obtenue, pas sa catégorie : une carte peut parler d’une personne, d’un animateur, d’un objet, d’un lieu, d’un rituel ou d’un événement.</p>
   <div class="grid g2">${Object.entries(RAR).map(([k, v]) => `<div class="block"><span class="chip ${k === 'legendaire' ? 'o' : k === 'epique' ? '' : k === 'rare' ? 'y' : ''}">${v.label}</span><p style="margin:.4rem 0 0">${v.desc}</p></div>`).join('')}</div>`;
 }
 
@@ -1042,32 +1023,30 @@ async function openBooster() {
   try {
     const logRef = doc(db, 'boosters', logId);
     const userRef = doc(db, 'users', uid);
-    console.info('booster transaction payload', { uid, day, cards: [...tally.keys()], counts: Object.fromEntries(tally), packSize: pack.length, adminOpening });
-    const cardIds = [...tally.keys()];
-    const cardRefs = cardIds.map((id) => doc(db, 'users', uid, 'collection', id));
-    const [logSnap, userSnap, ...cardSnaps] = await Promise.all([
-      getDoc(logRef), getDoc(userRef), ...cardRefs.map((ref) => getDoc(ref))
-    ]);
-    if (!adminOpening && logSnap.exists()) throw new Error('already');
-    if (!adminOpening && (userSnap.data()?.lastBoosterDay || 0) >= day) throw new Error('already');
-    const batch = writeBatch(db);
-    batch.set(logRef, { uid, day, cards: [...tally.keys()], counts: Object.fromEntries(tally), model, packSize: pack.length, adminOpening, createdAt: Timestamp.now() });
-    if (!adminOpening) batch.update(userRef, { lastBoosterDay: day });
-    cardIds.forEach((id, index) => {
-      const n = tally.get(id);
-      const current = cardSnaps[index].exists() ? cardSnaps[index].data() : null;
-      const update = { count: (Number(current?.count) || 0) + n, lastAt: Timestamp.now() };
-      if (!current) {
-        update.cardId = id;
-        update.firstAt = Timestamp.now();
-      } else {
-        if (current.cardId !== undefined) update.cardId = current.cardId;
-        if (current.firstAt !== undefined) update.firstAt = current.firstAt;
-      }
-      batch.set(cardRefs[index], update);
+    await runTransaction(db, async (tx) => {
+      const cardIds = [...tally.keys()];
+      const cardRefs = cardIds.map((id) => doc(db, 'users', uid, 'collection', id));
+      const [logSnap, userSnap, ...cardSnaps] = await Promise.all([
+        tx.get(logRef), tx.get(userRef), ...cardRefs.map((ref) => tx.get(ref))
+      ]);
+      if (!adminOpening && logSnap.exists()) throw new Error('already');
+      if (!adminOpening && (userSnap.data()?.lastBoosterDay || 0) >= day) throw new Error('already');
+      tx.set(logRef, { uid, day, cards: [...tally.keys()], counts: Object.fromEntries(tally), model, packSize: pack.length, adminOpening, createdAt: serverTimestamp() });
+      if (!adminOpening) tx.update(userRef, { lastBoosterDay: day });
+      cardIds.forEach((id, index) => {
+        const n = tally.get(id);
+        const current = cardSnaps[index].exists() ? cardSnaps[index].data() : null;
+        const update = { count: (Number(current?.count) || 0) + n, lastAt: serverTimestamp() };
+        if (!current) {
+          update.cardId = id;
+          update.firstAt = serverTimestamp();
+        } else {
+          if (current.cardId !== undefined) update.cardId = current.cardId;
+          if (current.firstAt !== undefined) update.firstAt = current.firstAt;
+        }
+        tx.set(cardRefs[index], update);
+      });
     });
-    await batch.commit();
-
   } catch (e) {
     S.loading = false;
     if (e.message === 'already') return toast('Booster déjà ouvert aujourd’hui. Reviens demain !');
@@ -1083,102 +1062,52 @@ async function openBooster() {
 
 /* ---------- Paquet et ouverture façon Pokémon TCG ---------- */
 function packHTML(id = '') {
-  const logo = '<img src="logo-flame.png" alt="Logo DEJJ" draggable="false">';
-  const panel = (side, design) => `<div class="djPanel ${side}"><i class="djFold top"></i><div class="djPrint"><div class="djDesign">${design}</div>${side === 'back' ? '<i class="djWeld"></i>' : ''}</div><i class="djFold"></i></div>`;
-  return `<div class="djFoil" id="${id}" tabindex="0" role="group" aria-label="Booster DEJJ Community. Glisse ou utilise les flèches pour le tourner à 360 degrés.">
-    <div class="djRotor" aria-hidden="true">
-      ${panel('front', `${logo}<strong>DEJJ</strong><b>COMMUNITY</b><span class="djBand">BOOSTER DU JOUR</span><small>${boosterCfg().packSize} CARTES</small>`)}
-      ${panel('back', `<div class="djBackLayout"><div class="djBackBrand">${logo}<b>DEJJ<br>COMMUNITY</b><em>COLLECTION 2026</em></div><div class="djBackInfo"><strong>BOOSTER DU JOUR</strong><span>3 CARTES</span><small>À DÉCOUVRIR</small></div><div class="djBackMark"><label>CODE PRODUIT</label><i class="djBarcode"></i><small>DEJJ · 2026</small></div><p>UN MOUVEMENT POUR TOUS</p></div>`)}
-      <i class="djEdge"></i><i class="djEdge right"></i><i class="djCrimp"></i><i class="djCrimp end"></i>
+  const cfg = boosterCfg();
+  return `<div class="pk tilt dejj-packet" ${id ? `id="${id}"` : ''} role="group" tabindex="0" aria-label="Booster DEJJ Community. Fais glisser pour le tourner.">
+    <div class="pk-light"></div>
+    <div class="pk-seal pk-seal-top"></div>
+    <div class="pk-tear-strip"></div>
+    <div class="pk-reverse" aria-hidden="true"><div class="pk-reverse-frame"><b>DEJJ COMMUNITY</b><i></i><small>COLLECTION · 2026</small><span>UN MOUVEMENT POUR TOUS</span></div></div>
+    <div class="pk-body">
+      <div class="pk-mouth" aria-hidden="true"></div>
+      <div class="dejj-pack-art">
+        <span class="dejj-pack-star dejj-star-one">✦</span>
+        <span class="dejj-pack-star dejj-star-two">✦</span>
+        <span class="dejj-pack-star dejj-star-three">✧</span>
+        <div class="dejj-pack-frame"></div>
+        <div class="dejj-pack-logo"><img src="logo-flame.png" alt="Logo DEJJ"></div>
+        <b class="dejj-pack-word">DEJJ</b>
+        <b class="dejj-pack-community">COMMUNITY</b>
+        <div class="dejj-pack-label">BOOSTER DU JOUR</div>
+        <span class="dejj-pack-count">${cfg.packSize} CARTES</span>
+      </div>
+      <i class="pk-sheen"></i>
+      <i class="pk-crease pk-crease-a"></i><i class="pk-crease pk-crease-b"></i>
     </div>
+    <div class="pk-flap pk-flap-left"></div><div class="pk-flap pk-flap-right"></div>
+    <div class="pk-seal pk-seal-bottom"></div>
+    <div class="pk-side pk-side-left" aria-hidden="true"></div><div class="pk-side pk-side-right" aria-hidden="true"></div>
   </div>`;
 }
 const backHTML = () => '<div class="cback" aria-label="Dos de carte"><div class="cb-in"><div class="cb-ornament cb-top"></div><div class="cb-center"><div class="cb-tagline">UN MOUVEMENT POUR TOUS</div><div class="cb-rule"></div><div class="cb-edition">COMMUNITY · COLLECTION</div></div><div class="cb-ornament cb-bottom"></div><span class="cb-corner cb-c1"></span><span class="cb-corner cb-c2"></span><span class="cb-corner cb-c3"></span><span class="cb-corner cb-c4"></span></div></div>';
 const FX_COL = { commune: '#ffffff', rare: '#ffc934', epique: '#c36bff', legendaire: '#ffd23c' };
 
-// Film souple : relief calculé une fois, éclairage adapté à la rotation.
-let foilRelief;
-function foilLighting(pack) {
-  const w = 288, h = 408;
-  const canvas = document.createElement('canvas');
-  canvas.className = 'djReflection';
-  canvas.width = w; canvas.height = h;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return () => {};
-  const faces = pack.querySelectorAll('.djPrint');
-  const pixels = ctx.createImageData(w, h);
-  const rgba = new Uint32Array(pixels.data.buffer);
-  const light = new Uint32Array(512);
-  if (!foilRelief) {
-    foilRelief = new Uint16Array(w * h);
-    const {sin, cos, exp, abs} = Math;
-    // Les plis partent des soudures et s'atténuent au centre du sachet.
-    for (let j = 0; j < h; j++) {
-      const v = j / h, end = Math.min(v, 1-v);
-      for (let i = 0; i < w; i++) {
-        const u = i / w, edge = Math.min(u, 1-u);
-        const t = u + .014*sin(7*v+u*5) + .008*cos(13*v+u*11);
-        const pinch = exp(-end*14) * (sin(76*t+v*11)+.54*cos(163*t-v*15)+.36*sin(251*t));
-        const side = exp(-edge*24) * (sin(147*t+v*4)+.48*cos(283*t-v*8));
-        const crease = (v-.76+.13*u+.023*sin(5*u)) / (.004+.016*u);
-        const ridge = crease*exp(-crease*crease)*(1-u);
-        const slope = (u-.5)*.62 + .034*sin(18*t+v*4) + .015*sin(47*t)
-          + .21*pinch + .33*side + .48*ridge + (Math.random()-.5)*.014;
-        const shade = .5 + .31*pinch + .33*side - .54*ridge + .05*sin(25*t+v);
-        foilRelief[j*w+i] = Math.max(0,Math.min(255,Math.round(128+slope*130)))
-          + (shade < .38 ? 256 : 0);
-      }
-    }
-  }
-  let previous = -1;
-  return (yaw, pitch) => {
-    const back = Math.cos(yaw) < 0;
-    const angle = Math.round(100*Math.sin(yaw)*(back ? -1 : 1)+pitch*.55);
-    if (canvas.parentNode !== faces[+back]) faces[+back].append(canvas);
-    if (angle === previous) return;
-    previous = angle;
-    for (let i = 0; i < 256; i++) {
-      const x = i - 128 + angle;
-      const shine = 47*Math.exp(-(((x+24)/14)**2)) + 77*Math.exp(-(((x-37)/5)**2))
-        + 32*Math.exp(-(((x-50)/19)**2)) + 60*Math.exp(-(((x+76)/7)**2));
-      light[i] = (Math.round(shine) << 24) | 0xfff0d7;
-      light[i+256] = (Math.round(shine*.38+34) << 24) | (shine > 48 ? 0xffe6c6 : 0x170701);
-    }
-    for (let i = 0; i < rgba.length; i++) rgba[i] = light[foilRelief[i]];
-    ctx.putImageData(pixels, 0, 0);
-  };
-}
-
 function enablePackRotation(pack) {
   if (!pack || pack.dataset.rotationReady) return;
   pack.dataset.rotationReady = '1';
-  const illuminate = foilLighting(pack);
   let pointerId = null, startX = 0, startY = 0, baseX = 0, baseY = 0, moved = false, lastFrame = 0;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const readAngle = (name) => Number.parseFloat(pack.style.getPropertyValue(name)) || 0;
   const setAngle = (x, y) => {
     pack.style.setProperty('--rx', `${Math.max(-35, Math.min(35, x))}deg`);
     pack.style.setProperty('--ry', `${y}deg`);
-    const rad = y * Math.PI / 180;
-    illuminate(rad, x);
-    pack.style.setProperty('--shine', (50 + 68*Math.sin(rad)) + '%');
-    pack.style.setProperty('--rear', (50 - 68*Math.sin(rad)) + '%');
-    pack.style.setProperty('--shadow', .32 + .68*Math.abs(Math.cos(rad)));
-    pack.style.setProperty('--home', Math.round(y / 360) * 360 + 'deg');
+    const yaw = ((y % 360) + 360) % 360;
+    pack.classList.toggle('show-reverse', yaw > 90 && yaw < 270);
   };
-  let velocity = 0, lastX = 0, lastMove = 0;
-  setAngle(-5, -21);
-  if (reduceMotion) {
-    pack.dataset.spinPaused = '1';
-    const button = document.querySelector('[data-pack="' + pack.id + '"]');
-    if (button) { button.textContent = 'Lancer la rotation'; button.setAttribute('aria-pressed', 'true'); }
-  }
   const spinFrame = (now) => {
-    if (!pack.isConnected || pack.classList.contains('charge') || pack.classList.contains('tear') || pack.classList.contains('out')) return;
-    if (lastFrame && pointerId === null && pack.dataset.spinPaused !== '1') {
-      const dt = Math.min(50, now - lastFrame);
-      velocity *= Math.exp(-dt / 320);
-      setAngle(readAngle('--rx'), readAngle('--ry') + dt * (0.025 + velocity));
+    if (!pack.isConnected || pack.classList.contains('tear') || pack.classList.contains('out')) return;
+    if (lastFrame && !reduceMotion && pointerId === null && pack.dataset.spinPaused !== '1') {
+      setAngle(readAngle('--rx'), readAngle('--ry') + (now - lastFrame) * 0.03);
     }
     lastFrame = now;
     requestAnimationFrame(spinFrame);
@@ -1189,7 +1118,6 @@ function enablePackRotation(pack) {
     if (pointerId !== null || pack.classList.contains('charge') || pack.classList.contains('tear') || pack.classList.contains('out')) return;
     if (event.button !== undefined && event.button !== 0) return;
     pointerId = event.pointerId; moved = false;
-    lastX = event.clientX; lastMove = event.timeStamp; velocity = 0;
     startX = event.clientX; startY = event.clientY; baseX = readAngle('--rx'); baseY = readAngle('--ry');
     pack.classList.add('is-dragging');
     try { pack.setPointerCapture(event.pointerId); } catch {}
@@ -1199,23 +1127,17 @@ function enablePackRotation(pack) {
     if (pointerId !== event.pointerId) return;
     const dx = event.clientX - startX, dy = event.clientY - startY;
     if (Math.hypot(dx, dy) > 4) moved = true;
-    const speed = 300 / pack.offsetWidth;
-    const rate = (event.clientX - lastX) * speed / Math.max(8, event.timeStamp - lastMove);
-    velocity = reduceMotion || pack.dataset.spinPaused === '1' ? 0 : Math.max(-1, Math.min(1, velocity * .55 + rate * .45));
-    lastX = event.clientX; lastMove = event.timeStamp;
-    setAngle(baseX - dy * .31, baseY + dx * speed);
+    setAngle(baseX - dy * .58, baseY + dx * 1.15);
   });
   const finish = (event) => {
     if (pointerId !== event.pointerId) return;
     try { if (pack.hasPointerCapture(event.pointerId)) pack.releasePointerCapture(event.pointerId); } catch {}
-    if (event.timeStamp - lastMove > 85 || event.type !== 'pointerup') velocity = 0;
     pack.classList.remove('is-dragging');
     if (moved) pack.dataset.draggedUntil = String(Date.now() + 450);
     pointerId = null;
   };
   pack.addEventListener('pointerup', finish);
   pack.addEventListener('pointercancel', finish);
-  pack.addEventListener('lostpointercapture', finish);
   pack.addEventListener('click', (event) => {
     if (Date.now() < Number(pack.dataset.draggedUntil || 0)) { event.preventDefault(); event.stopImmediatePropagation(); }
   }, true);
@@ -1242,575 +1164,7 @@ function showStage(pack, wasNew) {
   const sparks = (n, col, power = 1) => {
     const L = fxLayer(); if (!L) return;
     for (let k = 0; k < n; k++) {
-      const s = document.createElement('i'); s.className = 'spark';
-      const ang = Math.random() * Math.PI * 2, d = (80 + Math.random() * 260) * power;
-      s.style.setProperty('--dx', Math.cos(ang) * d + 'px');
-      s.style.setProperty('--dy', Math.sin(ang) * d + 'px');
-      s.style.setProperty('--c', col); s.style.animationDuration = (0.8 + Math.random() * 0.9) + 's';
-      s.style.width = s.style.height = (4 + Math.random() * 8) + 'px';
-      L.appendChild(s); setTimeout(() => s.remove(), 1900);
-    }
-  };
-  const ring = (col) => { const L = fxLayer(); if (!L) return; const r = document.createElement('i'); r.className = 'ring'; r.style.setProperty('--c', col); L.appendChild(r); setTimeout(() => r.remove(), 1100); };
-  const flash = () => { const f = document.createElement('div'); f.className = 'flash'; st.appendChild(f); setTimeout(() => f.remove(), 900); };
-  const shake = (cls) => { st.classList.add(cls); setTimeout(() => st.classList.remove(cls), 700); };
-  const fx = (r) => {
-    const col = FX_COL[r];
-    if (r === 'commune') { sparks(8, col, 0.5); return; }
-    if (r === 'rare') { sparks(20, col, 0.9); ring(col); return; }
-    if (r === 'epique') { sparks(38, col, 1.1); ring(col); shake('shake1'); $('#rays')?.classList.add('on', 'purple'); return; }
-    // Légendaire : flash, pluie d'étincelles, rayons or et secousse
-    flash(); sparks(80, col, 1.6); sparks(34, '#ffffff', 1.2); ring(col); shake('shake2'); $('#rays')?.classList.add('on');
-  };
-  const showPack = () => {
-    body.innerHTML = `<div class="st-center pack-opening-scene"><div class="opening-step" id="opening-step">1 · Booster scellé</div><div class="pk-cards-under" aria-hidden="true"><i></i><i></i><i></i></div>${packHTML('pack')}<p class="hint">Fais tourner le booster ou touche-le pour l’ouvrir.</p><button class="btn ghost btn-small" type="button" data-act="toggle-pack-spin" data-pack="pack" aria-pressed="false">Pause rotation</button><button class="btn" id="tear">Déchirer et ouvrir</button></div>`;
-    let started = false;
-    const start = async () => {
-      if (started) return; started = true;
-      const pk = $('#pack'); const tb = $('#tear'); if (tb) tb.disabled = true;
-      const h = $('.hint', body); if (h) h.textContent = '';
-      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      pk.classList.add('charge'); const step = $('#opening-step'); if (step) step.textContent = '2 · Début du déchirement'; await sleep(reduceMotion ? 0 : 650);
-      pk.classList.remove('charge'); pk.classList.add('tear'); if (step) step.textContent = '3 · Ouverture du haut'; body.querySelector('.pk-cards-under')?.classList.add('emerge');
-      sparks(18, '#ffdca0', .75); await sleep(900);
-      pk.classList.add('out'); if (step) step.textContent = '4 · Sortie du paquet'; await sleep(500);
-      showDeck();
-    };
-    enablePackRotation($('#pack'));
-    $('#pack').onclick = () => { if (Date.now() < Number($('#pack').dataset.draggedUntil || 0)) return; start(); };
-    $('#tear').onclick = start;
-  };
-  const showDeck = () => {
-    body.innerHTML = `<div class="st-center"><div class="banner" id="banner"></div><div class="deck" id="deck"></div><p class="hint" id="hint"></p><div class="dots" id="dots"></div><button class="btn ghost light" id="skip">Tout révéler</button></div>`;
-    $('#skip').onclick = showSummary;
-    drawTop();
-  };
-  const drawTop = () => {
-    if (i >= items.length) return showSummary();
-    const { c, dup } = items[i]; flipped = false;
-    const left = items.length - i;
-    $('#deck').innerHTML = (left > 2 ? '<div class="stk s2"></div>' : '') + (left > 1 ? '<div class="stk s1"></div>' : '') +
-      `<div class="flip hint-${c.rarity}" id="top"><div class="flip-in"><div class="fl-back">${backHTML()}</div><div class="fl-front">${cardHTML(c, { full: true, num: all.indexOf(c) + 1, total: all.length })}<span class="rv-badge ${dup ? 'dup' : ''}">${dup ? 'Doublon' : 'Nouvelle'}</span></div></div></div>`;
-    $('#dots').innerHTML = items.map((_, k) => `<i class="${k < i ? 'done' : k === i ? 'cur' : ''}"></i>`).join('');
-    $('#hint').textContent = `Carte ${i + 1} sur ${items.length} · touche pour la retourner`;
-    $('#banner').innerHTML = '';
-    $('#rays').className = 'rays';
-    $('#top').onclick = onTop;
-  };
-  const onTop = async () => {
-    if (busy) return; busy = true;
-    const top = $('#top'); if (!top) { busy = false; return; }
-    const { c } = items[i];
-    if (!flipped) {
-      flipped = true; top.classList.add('on');
-      await sleep(320); fx(c.rarity);
-      if (c.rarity === 'legendaire') $('#banner').innerHTML = cut('Légendaire', 'mid');
-      $('#hint').textContent = i === items.length - 1 ? 'Touche pour voir le résumé' : 'Touche pour la carte suivante';
-      await sleep(c.rarity === 'legendaire' ? 1100 : 350);
-      busy = false;
-    } else {
-      top.classList.add('gone'); await sleep(450);
-      i++; busy = false; drawTop();
-    }
-  };
-  const showSummary = () => {
-    $('#rays')?.classList.remove('on', 'purple');
-    body.innerHTML = `<div class="st-center wide"><div class="banner">${cut('Ton booster', 'mid')}</div>
-      <div class="sum">${items.map(({ c, dup }) => `<div class="sum-item" data-act="card" data-id="${esc(c.id)}">${cardHTML(c, { num: all.indexOf(c) + 1, total: all.length })}<span class="rv-badge ${dup ? 'dup' : ''}">${dup ? 'Doublon' : 'Nouvelle'}</span></div>`).join('')}</div>
-      <p class="type" style="color:var(--yellow);margin:0">${esc(nextBoosterText())} Les cartes sont déjà ajoutées à ton album.</p>
-      <div class="row" style="justify-content:center"><a class="btn alt" href="#/album" data-act="closestage">Voir mon album</a><button class="btn ghost light" data-act="closestage">Fermer</button></div></div>`;
-  };
-  showPack();
-}
-function closeStage() { S.lock = false; const st = $('#stage'); st.hidden = true; st.innerHTML = ''; refresh(true); }
-
-/* ============================== Carte du jour ============================== */
-function dailyCard() {
-  const cards = visibleCards(); if (!cards.length) return null;
-  if (S.dayCard) return S.dayCard;
-  // Rotation automatique si aucune carte n'est programmée pour aujourd'hui.
-  return cards[dayNumber() % cards.length];
-}
-
-/* ============================== Bibliothèque pédagogique des animateurs ============================== */
-const animatorState = { query: '', theme: 'tous', age: 'redef' };
-const AGE_LABELS = { redef: 'Redef', pionniers: 'Pionniers', jac: 'JAC' };
-const ficheThemes = () => [...new Map(FICHES_JUIVES.map(f => [f.theme_num, f.theme_name])).entries()].sort((a,b)=>a[0]-b[0]);
-function ficheContentBlock(block) {
-  const content = (block.contenu || []).map(c => c.type === 'bullets'
-    ? `<ul>${(c.items || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`
-    : `<p>${esc(c.text || '')}</p>`).join('');
-  return `<section class="fiche-section"><h4>${esc(block.titre || '')}</h4>${content}</section>`;
-}
-function ficheCard(f) {
-  const level = f[animatorState.age] || f.redef || {};
-  const note = f.note_animateur || {};
-  const history = (f.histoire?.paragraphes || []).map(x => `<p>${esc(x)}</p>`).join('');
-  return `<article class="block fiche-card" id="fiche-page-${f.theme_num}-${f.page_num}"><div class="fiche-meta"><span class="chip">Thème ${f.theme_num} · ${esc(f.theme_name)}</span><span class="muted type">Page ${f.page_num}/${f.pages_total}</span></div><h3 class="serif">${esc(f.titre)}</h3>${f.sous_titre ? `<p class="muted">${esc(f.sous_titre)}</p>` : ''}<details><summary>Ouvrir la page de contenu</summary>
-    ${note.points_cles?.length ? `<div class="fiche-section"><h4>Repères pour l’animateur</h4><ul>${note.points_cles.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${note.morale ? `<p><span class="fiche-label">À retenir :</span> ${esc(note.morale)}</p>` : ''}</div>` : ''}
-    ${history ? `<div class="fiche-section"><h4>Histoire et mise en contexte</h4>${history}${f.histoire?.question_pivot ? `<p class="fiche-question"><span class="fiche-label">Question pivot :</span> ${esc(f.histoire.question_pivot)}</p>` : ''}</div>` : ''}
-    <div class="fiche-section"><h4>Contenu · ${AGE_LABELS[animatorState.age]}</h4>${(level.questions || []).length ? `<h5>Questions pour lancer l’échange</h5><ol>${level.questions.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>` : ''}${(level.sections || []).map(ficheContentBlock).join('')}</div>
-    ${f.citation?.texte ? `<blockquote class="fiche-quote">« ${esc(f.citation.texte)} »<cite>${esc(f.citation.source || '')}</cite></blockquote>` : ''}
-    </details></article>`;
-}
-const ACTIVITY_SHEET_LAYOUT = {
-  title: { left: '5.6%', top: '17.3%', width: '37.5%', height: '2.5%' },
-  age: { left: '46.8%', top: '17.3%', width: '19.1%', height: '2.5%' },
-  duration: { left: '70.1%', top: '17.3%', width: '17.9%', height: '2.5%' },
-  objectives: { left: '11.4%', top: '24.6%', width: '82.5%', height: '5.7%' },
-  theme: { left: '11.4%', top: '34.5%', width: '34.1%', height: '5.8%' },
-  place: { left: '53.4%', top: '34.5%', width: '40.5%', height: '5.8%' },
-  materials: { left: '7.5%', top: '48.1%', width: '37.2%', height: '20.2%' },
-  steps: { left: '51.2%', top: '47.6%', width: '42.9%', height: '20.5%' },
-  roles: { left: '11.4%', top: '73.9%', width: '82.5%', height: '5.4%' },
-  safety: { left: '11.4%', top: '83.6%', width: '36.1%', height: '8.5%' },
-  assessment: { left: '54.2%', top: '83.6%', width: '40.2%', height: '8.5%' }
-};
-function activityPrepDraft() {
-  try { return JSON.parse(localStorage.getItem('dejj-activity-prep') || '{}') || {}; } catch { return {}; }
-}
-function activityPrepValues(form) {
-  return Object.fromEntries([...form.querySelectorAll('[data-prep-field]')].map(el => [el.name, String(el.value || '')]));
-}
-async function downloadActivityTemplate(button) {
-  if (!button) return;
-  const original = button.textContent;
-  button.disabled = true;
-  button.textContent = 'Téléchargement…';
-  try {
-    const response = await fetch(assetUrl('fiche-activite-dejj.pdf'), { cache: 'no-store' });
-    if (!response.ok) throw new Error(`PDF indisponible (${response.status})`);
-    const blob = await response.blob();
-    const objectUrl = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
-    const link = document.createElement('a');
-    link.href = objectUrl;
-    link.download = 'fiche-activite-dejj.pdf';
-    link.rel = 'noopener';
-    link.style.display = 'none';
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 30000);
-    const status = $('#prep-saved');
-    if (status) { status.textContent = 'PDF vierge téléchargé ✓'; status.classList.add('is-saved'); }
-    toast('Le PDF vierge a été téléchargé.');
-  } catch (error) {
-    console.error('activity template download failed', error);
-    const fallback = assetUrl('fiche-activite-dejj.pdf');
-    window.open(fallback, '_blank', 'noopener,noreferrer');
-    toast('Le téléchargement direct a échoué : le PDF vierge a été ouvert dans un nouvel onglet.');
-  } finally {
-    button.disabled = false;
-    button.textContent = original;
-  }
-}
-async function saveActivityDraft(form) {
-  const data = activityPrepValues(form);
-  try { localStorage.setItem('dejj-activity-prep', JSON.stringify(data)); } catch {}
-  if (!DEMO && db && S.user?.uid) {
-    try {
-      await setDoc(doc(db, 'users', S.user.uid, 'activitySheets', 'current'), { ...data, updatedAt: serverTimestamp() }, { merge: true });
-      return { data, cloud: true };
-    } catch (error) {
-      console.warn('activity sheet Firestore save failed', error?.code || error?.message || error);
-      return { data, cloud: false, error };
-    }
-  }
-  return { data, cloud: false };
-}
-function activityPrepField(name, label, type = 'text', rows = 2) {
-  const d = activityPrepDraft();
-  const value = esc(d[name] || '');
-  const p = ACTIVITY_SHEET_LAYOUT[name];
-  const style = `left:${p.left};top:${p.top};width:${p.width};height:${p.height};`;
-  const control = type === 'textarea'
-    ? `<textarea id="prep-${name}" name="${name}" rows="${rows}" data-prep-field>${value}</textarea>`
-    : `<input id="prep-${name}" name="${name}" type="${type}" value="${value}" data-prep-field>`;
-  return `<label class="activity-sheet-slot slot-${name}" style="${style}"><span class="activity-sheet-label">${label}</span>${control}</label>`;
-}
-function pageAnimateurs() {
-  if (!S.user) return `<span class="kicker">Créer un compte pour continuer</span>${cut('Boîte à outils des animateurs','big')}<section class="block"><p>Crée un compte gratuit ou connecte-toi pour accéder aux fiches d’activités et aux pages de contenu juif.</p><a class="btn" href="#/compte">Créer un compte / Se connecter</a></section>`;
-  const q = norm(animatorState.query);
-  const selectedTheme = animatorState.theme;
-  const items = FICHES_JUIVES.filter(f => (selectedTheme === 'tous' || String(f.theme_num) === selectedTheme) && (!q || norm([f.titre,f.sous_titre,f.theme_name,...(f.note_animateur?.points_cles||[]),...(f[animatorState.age]?.questions||[])].join(' ')).includes(q)));
-  const themes = ficheThemes();
-  return `<span class="kicker">Espace équipe · bibliothèque pédagogique</span><h2 class="cut big animator-page-title" aria-label="Boîte à outils des animateurs">${['Boîte','à','outils','des','animateurs'].map(w=>'<span class="cut-word">'+[...w].map(ch=>'<span>'+esc(ch)+'</span>').join('')+'</span>').join(' ')}</h2>
-    <p class="serif" style="font-size:1.08rem;max-width:52rem">La boîte à outils distingue les activités à préparer des pages de contenu juif. Ces pages sont proposées le matin aux enfants qui ne souhaitent pas participer à la tephila.</p>
-    <section class="block animator-activities"><span class="kicker">Priorité · activités</span><h2 class="serif">Préparer une activité</h2><p>La fiche d’activité sert à concevoir une activité à part entière. Elle reste indépendante des pages de contenu juif : on ne transforme pas une page en activité et une activité n’est pas une page de contenu.</p></section>
-    <details class="block animator-downloads activity-prep-print" style="margin:1rem 0"><summary class="activity-prep-summary"><strong>Fiche officielle DEJJ</strong><span>Ouvrir pour préparer ou imprimer une activité</span></summary>
-      <p>Renseigne la fiche puis télécharge-la remplie en PDF sur le modèle officiel. Le brouillon reste aussi enregistré sur cet appareil.</p><button class="btn ghost activity-pdf-link" type="button" data-act="download-activity-template">Télécharger le PDF vierge</button>
-      <form id="activity-prep-form" class="activity-prep-form">
-        <div class="activity-sheet" role="group" aria-label="Fiche d’activité DEJJ">
-          <img class="activity-sheet-art" src="${esc(assetUrl('fiche-activite-dejj.jpg'))}" alt="Aperçu de la fiche officielle d’activité DEJJ">
-          ${activityPrepField('title','Nom de l’activité')}
-          ${activityPrepField('age','Tranche d’âge')}
-          ${activityPrepField('duration','Durée','text')}
-          ${activityPrepField('objectives','Objectif(s)','textarea',3)}
-          ${activityPrepField('theme','Thème / message','textarea',3)}
-          ${activityPrepField('place','Lieu','textarea',3)}
-          ${activityPrepField('materials','Matériel / ressources nécessaires','textarea',9)}
-          ${activityPrepField('steps','Déroulement / étapes','textarea',5)}
-          ${activityPrepField('roles','Rôle de l’animateur','textarea',2)}
-          ${activityPrepField('safety','Points de vigilance / adaptations','textarea',3)}
-          ${activityPrepField('assessment','Évaluation / critères de réussite','textarea',3)}
-        </div>
-        <div class="form-actions prep-actions">
-          <button class="btn" type="button" data-act="save-activity">Télécharger la fiche remplie en PDF</button>
-          <button class="btn alt" type="button" data-act="print-activity">Imprimer la fiche</button>
-          <button class="btn ghost" type="button" data-act="clear-activity">Effacer la fiche</button>
-          <span class="prep-saved" id="prep-saved" role="status" aria-live="polite">Enregistrement automatique sur cet appareil</span>
-        </div>
-      </form>
-    </details>
-
-    <section class="block jewish-pages-intro" style="margin:2rem 0 1rem"><span class="kicker">Ressources distinctes · pas des activités</span><h2 class="serif">Pages de contenu juif</h2><p>Le matin, tu peux proposer une de ces pages aux enfants qui ne souhaitent pas participer à la tephila. Elles apportent un contenu à lire ou à découvrir avec l’animateur ; elles ne sont pas des activités et ne servent pas à remplir la fiche d’activité.</p><p>Choisis un thème et un niveau (Redef, Pionniers ou JAC), puis ouvre une page pour consulter son contenu et les repères destinés à l’animateur.</p></section>
-    <section class="block fiche-examples"><h3 class="serif">Exemples de pages à proposer</h3><div class="fiche-example-list">${FICHES_JUIVES.slice(0,3).map(f => `<button class="btn ghost" type="button" data-act="open-jewish-page" data-target="fiche-page-${f.theme_num}-${f.page_num}">${esc(f.titre)} · ${esc(f.theme_name)}</button>`).join("")}</div></section>
-    <section class="block fiche-tools"><form id="fiche-search" class="fiche-search"><label for="fiche-q">Rechercher dans les pages de contenu</label><div class="row"><input id="fiche-q" type="search" value="${esc(animatorState.query)}" placeholder="Ex. Chabbat, Israël, tsédaka…"><button class="btn" type="submit">Rechercher</button></div></form>
-    <div class="fiche-filters"><label for="fiche-theme">Thème</label><select id="fiche-theme"><option value="tous">Tous les thèmes</option>${themes.map(([n,t])=>`<option value="${n}" ${selectedTheme===String(n)?'selected':''}>${esc(t.replace(/_/g,' '))}</option>`).join('')}</select>
-    <label for="fiche-age">Niveau</label><select id="fiche-age">${Object.entries(AGE_LABELS).map(([v,l])=>`<option value="${v}" ${animatorState.age===v?'selected':''}>${l}</option>`).join('')}</select></div></section>
-    <p class="type muted">${items.length} page${items.length>1?'s':''} affichée${items.length>1?'s':''} sur ${FICHES_JUIVES.length} · ${themes.length} thèmes</p>
-    <div class="fiche-grid">${items.map(ficheCard).join('') || '<div class="empty">Aucune fiche ne correspond à cette recherche. Essaie un autre mot-clé ou un autre thème.</div>'}</div>`;
-}
-
-/* ============================== Chabbat ============================== */
-const shabbatCacheKey = (del) => 'dejj-shabbat-' + del;
-const shabbatCities = () => (S.cfgChabbat?.cities?.length ? S.cfgChabbat.cities : Object.entries(DELS).map(([name, geonameid]) => ({ name, geonameid })));
-const cityId = (name) => (shabbatCities().find((c) => c.name === name) || {}).geonameid || DELS[name] || DELS.Marseille;
-
-async function fetchShabbat(del, { force = false } = {}) {
-  const key = shabbatCacheKey(del);
-  const cfg = S.cfgChabbat || {};
-  const cached = (() => { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch { return null; } })();
-  if (!force && cached && Date.now() - cached.t < 6 * 36e5) return { ...cached.out, cached: true, age: Date.now() - cached.t };
-  const params = new URLSearchParams({ cfg: 'json', geonameid: String(cityId(del)), M: cfg.havdalah === 'off' ? 'off' : 'on', lg: 's', tzid: CITY_TZ });
-  if (cfg.candleMinutes) params.set('b', String(cfg.candleMinutes));
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 9000);
-  try {
-    const r = await fetch(`https://www.hebcal.com/shabbat?${params}`, { signal: ctrl.signal, cache: 'no-store' });
-    if (!r.ok) throw new Error('hebcal HTTP ' + r.status);
-    const j = await r.json();
-    const it = j.items || [];
-    const c = it.find((i) => i.category === 'candles');
-    const h = it.find((i) => i.category === 'havdalah');
-    const p = it.find((i) => i.category === 'parashat');
-    if (!c && !h) throw new Error('réponse Hebcal sans horaire');
-    const out = {
-      candles: c?.date || null, havdalah: h?.date || null,
-      parasha: p ? String(p.title).replace(/^Parashat\s+/i, '') : '', hebrew: p?.hebrew || '', link: p?.link || '',
-      place: j.location?.title || del, fetchedAt: new Date().toISOString()
-    };
-    localStorage.setItem(key, JSON.stringify({ t: Date.now(), out }));
-    return out;
-  } catch (e) {
-    console.warn('shabbat', e);
-    if (cached) return { ...cached.out, cached: true, stale: true, age: Date.now() - cached.t };
-    return { error: e.name === 'AbortError' ? 'Délai dépassé' : (e.message || 'réseau indisponible') };
-  } finally { clearTimeout(timer); }
-}
-const hhmm = (iso) => (iso ? new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: CITY_TZ }) : null);
-const dayOf = (iso) => (iso ? cap(new Date(iso).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: CITY_TZ })) : '');
-
-function shabbatBlock(d, { mini = false, city = '' } = {}) {
-  if (!d) return '<p>Chargement…</p>';
-  if (d.error) return `<p class="err">Horaires indisponibles pour le moment (${esc(d.error)}). Aucun horaire n’est affiché pour ne pas risquer une erreur : réessaie en te connectant à Internet ou consulte le calendrier de ta communauté.</p><button class="btn btn-small alt" data-act="shabbat-reload">Réessayer</button>`;
-  const inTime = hhmm(d.candles), outTime = hhmm(d.havdalah);
-  return `${d.parasha ? `<p class="serif" style="font-size:1.1rem;margin:0 0 .4rem">Paracha <b>${esc(d.parasha)}</b> ${esc(d.hebrew)}</p>` : ''}
-    <div class="times">
-      <div class="time-box"><small>Allumage des bougies</small><b>${esc(inTime || '—')}</b><small>${esc(dayOf(d.candles))}</small></div>
-      <div class="time-box"><small>Havdala</small><b>${esc(outTime || '—')}</b><small>${esc(dayOf(d.havdalah))}</small></div>
-    </div>
-    <p class="muted" style="font-size:.8rem">${esc(city || d.place || '')} · données horaires : Hebcal (CC BY 4.0)${d.stale ? ' · données enregistrées (hors ligne)' : ''}. Vérifie auprès de ta communauté en cas de doute.</p>`;
-}
-
-function pageChabbat() {
-  const cities = shabbatCities();
-  if (!cities.some((c) => c.name === S.del)) S.del = cities[0]?.name || 'Marseille';
-  return `<span class="kicker">Horaires automatiques</span>${cut('Chabbat', 'big')}
-  <div class="tabs" style="margin-top:1rem">${cities.map((c) => `<button class="${S.del === c.name ? 'on' : ''}" data-act="del" data-v="${esc(c.name)}">${esc(c.name)}</button>`).join('')}</div>
-  <div class="grid g2">
-    <section class="block dark"><span class="kicker" style="background:var(--yellow);color:var(--navy)">${esc(S.del)}</span><div id="js-shabbat" style="margin-top:.8rem">Chargement des horaires…</div></section>
-    <section class="block"><span class="kicker">Paracha de la semaine</span><div id="js-parasha" style="margin-top:.8rem">Chargement…</div></section>
-  </div>
-  <p class="muted" style="margin-top:1rem">Horaires calculés automatiquement selon la ville, la date et le fuseau horaire Europe/Paris (données horaires : Hebcal (CC BY 4.0)). En cas d’indisponibilité, un message clair s’affiche : aucune heure n’est inventée. <button class="btn btn-small alt" data-act="shabbat-reload">Actualiser</button></p>`;
-}
-
-async function hydrateChabbat() {
-  const boxes = [...document.querySelectorAll('#js-shabbat, #js-shabbat-mobile, #js-shabbat-desktop')];
-  if (boxes.length) {
-    const del = S.del;
-    boxes.forEach((box) => { box.innerHTML = '<p>Chargement…</p>'; });
-    const d = await fetchShabbat(del);
-    if (del !== S.del) return;
-    boxes.forEach((box) => {
-      if (box.isConnected) box.innerHTML = shabbatBlock(d, { mini: box.dataset.mini === '1', city: del });
-    });
-  }
-  const pb = $('#js-parasha');
-  if (pb) {
-    const del = S.del;
-    const d = await fetchShabbat(del);
-    const el = $('#js-parasha'); if (!el) return;
-    if (d.error || !d.parasha) { el.innerHTML = `<p>${d.error ? `Paracha indisponible (${esc(d.error)}).` : 'Paracha indisponible pour le moment.'}</p>`; return; }
-    let story = null;
-    if (db) { try { const s = await getDoc(doc(db, 'parashot', norm(d.parasha))); if (s.exists()) story = s.data(); } catch (e) { /* lecture publique facultative */ } }
-    const el2 = $('#js-parasha'); if (!el2) return;
-    el2.innerHTML = `<h3 class="serif" style="font-size:1.6rem">${esc(d.parasha)} ${esc(d.hebrew)}</h3>
-      ${story && story.story ? `<p class="story">${esc(story.story).replace(/\n/g, '<br>')}</p>${story.source ? `<p class="muted">Source : ${esc(story.source)}</p>` : ''}`
-        : norm(d.parasha) === 'vayechi' ? `<p class="story">Yaakov passe ses dernières années en Égypte auprès de sa famille. Avant de mourir, il demande à Yossef de l’enterrer auprès de ses ancêtres en Canaan, puis bénit ses petits-fils Ephraïm et Menaché. Il rassemble ensuite ses fils pour leur transmettre ses dernières paroles.</p><p class="story">Après sa mort, Yossef tient sa promesse et accompagne la famille pour l’enterrement. La paracha se termine avec la mort de Yossef en Égypte et son souhait que ses ossements soient emportés lors du retour futur en Terre d’Israël.</p><p class="muted"><b>À retenir :</b> la transmission, la fidélité aux promesses et l’unité familiale.</p>` : `<p class="muted">Le résumé de cette paracha sera bientôt ajouté par l’équipe.</p>`}
-      <p class="muted">Résumé pédagogique rédigé par DEJJ Community.</p>`;
-  }
-}
-
-async function hydrate() {
-  hydrateChabbat();
-  if (route().startsWith('#/admin') && (can('animateur'))) {
-    if (DEMO && !(S.adm.docs || []).length) loadAdmin(S.adm.tab); else hydrateAdmin();
-  }}
-
-/* ============================== Espace membre ============================== */
-function photoField(v = '', name = 'image') {
-  return `<label class="f">Photo d’origine (fichier personnel ou visuel officiel)</label>
-    <div class="photo-row">
-      ${v ? `<img src="${esc(v)}" alt="Aperçu de la photo sélectionnée" class="photo-prev">` : '<span class="photo-prev empty-prev">?</span>'}
-      <div style="flex:1;min-width:190px">
-        <input type="file" accept="image/*" data-photo-input="${esc(name)}" aria-label="Choisir une photo">
-        <input name="${esc(name)}" id="f-${esc(name)}" value="${esc(v)}" placeholder="Choisir un fichier ou coller une URL publique" style="margin-top:.35rem">
-        <small class="muted">Choisis une image depuis ton appareil. Elle sera automatiquement allégée et enregistrée avec la carte ou l’événement, sans Firebase Storage. Pour une image très lourde, utilise plutôt une URL ou un chemin GitHub.</small>
-      </div>
-    </div>`;
-}
-
-
-function legalLayout(title, body) {
-  return `<article class="block legal-page"><h1 class="serif">${title}</h1>${body}<p class="legal-links"><a href="#/mentions-legales">Mentions légales</a> · <a href="#/confidentialite">Confidentialité</a> · <a href="#/cgu">Conditions d’utilisation</a></p></article>`;
-}
-function pageLegalMentions() {
-  return legalLayout('Mentions légales', `
-    <h2>Éditeur</h2>
-    <p><b>Responsable déclaré :</b> Evi Edery</p>
-    <p><b>Contact :</b> <a href="mailto:ederyevi@gmail.com">ederyevi@gmail.com</a></p>
-    <p><b>Adresse postale :</b> 65 rue Dragon, 13006 Marseille, France.</p>
-    <p>DEJJ Community est un projet personnel destiné aux animateurs et responsables du DEJJ. Il ne s’agit pas d’un service officiel du DEJJ tant qu’une validation écrite de l’association n’a pas été obtenue.</p>
-    <h2>Hébergement et services techniques</h2>
-    <p>Le site est publié via Cloudflare Pages. L’authentification, la base de données et les notifications utilisent Firebase/Google. Les polices web sont fournies par Google Fonts.</p>
-    <h2>Propriété intellectuelle</h2>
-    <p>Les logos, textes, photos, cartes et contenus appartiennent à leurs auteurs ou titulaires de droits. Toute réutilisation externe nécessite leur autorisation ou une licence applicable.</p>
-  `);
-}
-function pagePrivacy() {
-  return legalLayout('Politique de confidentialité', `
-    <p>Cette politique explique les données utilisées par DEJJ Community.</p>
-    <h2>Responsable du traitement</h2>
-    <p>Evi Edery — <a href="mailto:ederyevi@gmail.com">ederyevi@gmail.com</a>.</p>
-    <h2>Données collectées</h2>
-    <p>Lors de la création d’un compte : prénom, nom, e-mail, délégation, âge déclaré, ancienneté d’animation et projet de formation. L’application peut aussi enregistrer les inscriptions aux événements, les cartes obtenues, les brouillons de fiches et, uniquement après activation, un jeton de notification.</p>
-    <h2>Finalités et bases</h2>
-    <p>Ces données servent à créer le compte, afficher les fonctions réservées aux animateurs, gérer les inscriptions, enregistrer la collection et envoyer les alertes demandées. Les données nécessaires au service sont traitées pour l’exécution du service ; les notifications reposent sur l’autorisation de l’utilisateur.</p>
-    <h2>Durée et suppression</h2>
-    <p>Les données du compte sont conservées tant que le compte existe. Chaque utilisateur peut demander la suppression depuis son profil ; les données du compte et ses sous-collections sont alors supprimées. Les journaux techniques éventuellement conservés par les prestataires suivent leurs propres délais légaux et techniques.</p>
-    <h2>Destinataires et transferts</h2>
-    <p>Les données peuvent être traitées par Firebase/Google et Cloudflare pour fournir l’hébergement, l’authentification, Firestore et les notifications. Aucun fichier n’est vendu ni utilisé pour de la publicité personnalisée.</p>
-    <h2>Droits</h2>
-    <p>Tu peux demander l’accès, la rectification, la suppression ou la limitation du traitement à <a href="mailto:ederyevi@gmail.com">ederyevi@gmail.com</a>. Tu peux également saisir la CNIL.</p>
-    <h2>Mineurs</h2>
-    <p>L’inscription est réservée aux personnes âgées d’au moins 15 ans. L’âge est demandé à l’inscription ; une personne de moins de 15 ans ne peut pas créer de compte.</p>
-  `);
-}
-function pageTerms() {
-  return legalLayout('Conditions d’utilisation', `
-    <p>DEJJ Community fournit des outils internes pour les animateurs et responsables : agenda, inscriptions, fiches, ressources, Chabbat et collection de cartes.</p>
-    <h2>Compte</h2>
-    <p>L’utilisateur doit fournir des informations exactes, garder son mot de passe confidentiel et demander la suppression de son compte s’il ne souhaite plus utiliser le service.</p>
-    <h2>Utilisation autorisée</h2>
-    <p>Les listes de participants et les ressources internes ne doivent pas être copiées, diffusées ou utilisées en dehors du cadre prévu. Les contenus historiques provenant de tiers restent soumis à leurs droits.</p>
-    <h2>Disponibilité</h2>
-    <p>Le service est fourni sans garantie de disponibilité permanente. Les horaires de Chabbat doivent être vérifiés auprès de la communauté locale.</p>
-    <h2>Contact</h2>
-    <p>Pour toute question : <a href="mailto:ederyevi@gmail.com">ederyevi@gmail.com</a>.</p>
-  `);
-}
-
-function pageAccount() {
-  if (!S.user) {
-    const reg = S.authMode === 'register';
-    const cities = shabbatCities().map((c) => c.name);
-    return `<div class="auth block tape"><span class="kicker">${reg ? 'Rejoindre' : 'Bon retour'}</span>${cut(reg ? 'Inscription' : 'Connexion', 'mid')}
-      ${!CONFIGURED && !DEMO ? '<p class="err">Firebase n’est pas encore configuré (firebase-config.js).</p>' : ''}
-      ${DEMO ? `<div class="demo-box"><b>Mode démo</b><p>Choisis un compte de test (aucune donnée réelle) :</p>
-        <div class="row"><button class="btn btn-small" type="button" data-act="demosignin" data-v="member">Membre</button><button class="btn btn-small navy" type="button" data-act="demosignin" data-v="admin">Administrateur</button></div></div>` : ''}
-      <form data-form="auth">
-        ${reg ? `<label class="f" for="a-first-name">Prénom</label><input id="a-first-name" name="firstName" required maxlength="60" autocomplete="given-name">
-        <label class="f" for="a-last-name">Nom de famille</label><input id="a-last-name" name="lastName" required maxlength="80" autocomplete="family-name">
-        <label class="f" for="a-age">Âge</label><input id="a-age" name="age" type="number" min="15" max="120" required inputmode="numeric" autocomplete="bday-year">
-        <p class="muted age-notice">L’inscription est réservée aux personnes âgées de 15 ans ou plus.</p>
-        <label class="f" for="a-del">Délégation</label><select id="a-del" name="delegation" required><option value="" selected disabled>Choisir une délégation</option>${cities.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join('')}</select>
-        <label class="f" for="a-animator-since">Depuis combien de temps es-tu animateur ?</label><select id="a-animator-since" name="animatorSince" required>
-          <option value="" selected disabled>Choisir une réponse</option><option value="not-yet">Je ne suis pas encore animateur</option><option value="under-1">Moins d’un an</option><option value="1-3">Entre 1 et 3 ans</option><option value="over-3">Plus de 3 ans</option>
-        </select>
-        <label class="f" for="a-training">Formation envisagée</label><select id="a-training" name="trainingPlan" required>
-          <option value="none">Aucune pour le moment</option><option value="maayan">Je vais passer Maayan</option>
-        </select>` : ''}
-        <label class="f" for="a-mail">E-mail</label><input id="a-mail" name="email" type="email" required autocomplete="email">
-        <label class="f" for="a-pw">Mot de passe</label><input id="a-pw" name="password" type="password" required minlength="6" autocomplete="${reg ? 'new-password' : 'current-password'}">
-        <label class="chk legal-consent"><input type="checkbox" name="legalConsent" required> J’ai lu et j’accepte les <a href="#/confidentialite">règles de confidentialité</a> et les <a href="#/cgu">conditions d’utilisation</a>.</label>
-        <p class="muted" style="font-size:.82rem">Les données servent au fonctionnement de l’application. Les animateurs et responsables voient ton nom et ta délégation ; les e-mails restent réservés aux administrateurs.</p>
-        <p class="err" id="auth-err" hidden></p>
-        <div class="form-actions"><button class="btn" type="submit">${reg ? 'Créer mon compte' : 'Me connecter'}</button>
-          <button class="btn ghost" type="button" data-act="authmode">${reg ? 'J’ai déjà un compte' : 'Créer un compte'}</button></div>
-        ${!reg ? '<p><button class="btn ghost btn-small" type="button" data-act="resetpw" style="box-shadow:none;padding-left:0">Mot de passe oublié</button></p>' : ''}
-      </form></div>`;
-  }
-  const p = S.profile || {};
-  const cards = visibleCards();
-  const owned = cards.filter((c) => S.collection.has(c.id));
-  const dups = [...S.collection.values()].reduce((s, c) => s + Math.max(0, (Number(c.count) || 1) - 1), 0);
-  const pct = cards.length ? Math.round((owned.length / cards.length) * 100) : 0;
-  const myEvents = S.events.filter((e) => evStats(e).myStatus === 'yes' || evStats(e).myStatus === 'wait');
-  return `<span class="kicker">Mon espace</span>${cut('Mon compte', 'big')}
-  <div class="grid g2" style="margin-top:1rem">
-    <section class="block">
-      <h3 class="serif" style="font-size:1.5rem">${esc(p.name || S.user.email)}</h3>
-      <p class="type">${esc(S.user.email)}</p>
-      <p><span class="chip ${isAdmin() ? 'o' : ''}">${esc(ROLES[myRole()]?.label || 'Membre')}</span> <span class="chip y">${esc(p.delegation || S.del)}</span>${p.photoURL ? '' : ''}</p>
-      <form data-form="profile">
-        <label class="f" for="pf-name">Prénom ou pseudo</label><input id="pf-name" name="name" value="${esc(p.name || '')}" required maxlength="60">
-        <label class="f" for="pf-del">Délégation</label><select id="pf-del" name="delegation">${shabbatCities().map((c) => `<option ${(p.delegation || S.del) === c.name ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
-        ${photoField(p.photoURL || '', 'photoURL')}
-        ${('Notification' in window && Notification.permission === 'granted') ? '' : `<h4 class="type" style="margin:1rem 0 .3rem">Préférences d’alertes</h4>
-        <label class="chk"><input type="checkbox" name="notifyEvents" ${p.notifyEvents !== false ? 'checked' : ''}> Rappels d’événements (J-7, J-3, jour J)</label>
-        <label class="chk"><input type="checkbox" name="notifyCards" ${p.notifyCards !== false ? 'checked' : ''}> Nouvelle carte et carte du jour</label>
-        <label class="chk"><input type="checkbox" name="notifyContent" ${p.notifyContent !== false ? 'checked' : ''}> Nouveaux contenus (anecdotes et quiz)</label>`}
-        <div class="form-actions"><button class="btn" type="submit">Enregistrer</button><button class="btn navy" type="button" data-act="logout">Se déconnecter</button></div>
-      </form>
-      <hr>
-      <h3 class="serif">Supprimer mon compte</h3>
-      <p class="muted">Cette action supprime ton profil, tes inscriptions, tes cartes enregistrées, tes fiches et tes jetons de notification. Elle est définitive.</p>
-      <button class="btn danger" type="button" data-act="delete-account">Supprimer définitivement mon compte</button>
-    </section>
-    <section class="block alt">
-      <h3 class="serif">Mes statistiques</h3>
-      <div class="stats"><div><b>${owned.length}</b><small>cartes découvertes</small></div><div><b>${pct} %</b><small>album complété</small></div><div><b>${dups}</b><small>doublons</small></div><div><b>${myEvents.length}</b><small>événements</small></div></div>
-      <h3 class="serif" style="margin-top:1.2rem">Mes inscriptions</h3>
-      ${myEvents.length ? myEvents.map((e) => { const st = evStats(e); return `<div class="admin-item"><span><b>${esc(e.title)}</b><br><small class="muted">${esc(fmtDay(toDate(e.date)))} · ${esc(st.myStatus === 'wait' ? `liste d’attente (n°${st.waitRank})` : 'confirmé')}</small></span><button class="btn btn-small navy" data-act="rsvp" data-id="${esc(e.id)}" data-ans="no">Me désister</button></div>`; }).join('') : '<p class="muted">Aucune inscription pour le moment.</p>'}
-      <h3 class="serif" style="margin-top:1.2rem">Alertes et installation</h3>
-      <p>Les alertes de l’application (rappels, nouveautés) s’affichent dans la cloche. Pour recevoir les alertes sur l’appareil, active-les ici.</p>
-      <button class="btn btn-small" data-act="askperm">Activer les alertes locales</button>
-      <p class="muted" style="font-size:.85rem">Les notifications push quand l’application est fermée demandent Firebase Cloud Messaging et un serveur d’envoi (gratuit dans l’offre Spark pour un volume normal, voir Admin Règles &amp; limites).</p>
-      <p class="muted">Installer sur téléphone : menu du navigateur « Ajouter à l’écran d’accueil ».</p>
-      <a class="btn btn-small alt" href="#/album">Mon album</a>
-    </section>
-  </div>`;
-}
-
-/* ============================== Notifications ============================== */
-function notifications() {
-  const list = [];
-  if (!S.user) return list;
-  const p = S.profile || {};
-  const today0 = new Date(); today0.setHours(0, 0, 0, 0);
-  if (p.notifyEvents !== false) {
-    upcomingEvents().forEach((ev) => {
-      const st = evStats(ev);
-      if (st.myStatus !== 'yes' && st.myStatus !== 'wait') return;
-      const d = toDate(ev.date); const e0 = new Date(d); e0.setHours(0, 0, 0, 0);
-      const diff = Math.round((e0 - today0) / 864e5);
-      const label = { 7: 'J-7', 3: 'J-3', 0: 'Aujourd’hui', 1: 'Demain' }[diff];
-      if (label) list.push({ key: `ev-${ev.id}-${diff}`, icon: '📅', text: `${label} : ${ev.title} (${fmtTime(d)})`, href: '#/agenda' });
-    });
-    const seenEv = Number(localStorage.getItem('dejj-seen-events') || 0);
-    if (seenEv) S.events.forEach((ev) => { const c = toDate(ev.createdAt); if (c && c.getTime() > seenEv) list.push({ key: `new-${ev.id}`, icon: '🆕', text: `Nouvel événement : ${ev.title}`, href: '#/agenda' }); });
-  }
-  if (p.notifyCards !== false) {
-    if (canOpenBooster()) list.push({ key: `boost-${localDay()}`, icon: '🎴', text: 'Ton booster gratuit du jour est disponible.', href: '#/boosters' });
-    const dc = dailyCard(); if (dc) list.push({ key: `card-${localDay()}-${dc.id}`, icon: '▣', text: `Carte du jour : ${dc.name}`, href: '#/' });
-  }
-  if (p.notifyContent !== false) {
-    const an = anecdoteOfDay(); if (an) list.push({ key: `an-${localDay()}-${an.id}`, icon: '📖', text: `Anecdote du jour : ${an.title}`, href: '#/' });
-  }
-  return list;
-}
-function fireBrowserNotifs() {
-  if (!('Notification' in window) || Notification.permission !== 'granted') return;
-  const done = (() => { try { return JSON.parse(localStorage.getItem('dejj-notified') || '[]'); } catch { return []; } })();
-  const fresh = notifications().filter((n) => !done.includes(n.key));
-  if (!fresh.length) return;
-  fresh.forEach((n) => {
-    navigator.serviceWorker?.getRegistration()
-      .then((reg) => (reg ? reg.showNotification('DEJJ Community', { body: n.text, icon: 'icon.svg', badge: 'icon.svg', tag: n.key })
-        : new Notification('DEJJ Community', { body: n.text, icon: 'icon.svg' })))
-      .catch(() => {});
-    done.push(n.key);
-  });
-  localStorage.setItem('dejj-notified', JSON.stringify(done.slice(-120)));
-}
-async function askPermission() {
-  if (!('Notification' in window)) return toast('Les alertes ne sont pas disponibles sur ce navigateur.');
-  const r = await Notification.requestPermission();
-  toast(r === 'granted' ? 'Alertes activées sur cet appareil.' : 'Alertes refusées.');
-  if (r === 'granted') {
-    // L’accord système active les trois catégories d’alertes et masque leurs réglages individuels.
-    const allAlerts = { notifyEvents: true, notifyCards: true, notifyContent: true };
-    if (S.profile) S.profile = { ...S.profile, ...allAlerts };
-    if (DEMO && D?.users?.[S.user?.uid]) {
-      Object.assign(D.users[S.user.uid], allAlerts); demoPersist();
-    } else if (db && S.user) {
-      try { await updateDoc(doc(db, 'users', S.user.uid), allAlerts); }
-      catch (e) { console.warn('Préférences d’alertes', e?.code || e?.message); }
-    }
-    fireBrowserNotifs(); registerPushToken();
-  }
-  refresh(true);
-}
-// Push réel (facultatif) : nécessite FCM + clé VAPID + un serveur d'envoi. Voir Admin Règles & limites.
-async function registerPushToken() {
-  const vapidKey = S.cfgApp?.vapidKey;
-  if (!vapidKey || !app || !S.user || !('serviceWorker' in navigator)) return;
-  try {
-    const { getMessaging, getToken } = await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js');
-    const messaging = getMessaging(app);
-    const reg = await navigator.serviceWorker.ready;
-    const token = await getToken(messaging, { vapidKey, serviceWorkerRegistration: reg });
-    if (token) await setDoc(doc(db, 'users', S.user.uid, 'pushTokens', token.slice(0, 60)), { token, at: serverTimestamp(), ua: navigator.userAgent.slice(0, 120) }, { merge: true });
-  } catch (e) { console.warn('push', e?.code || e?.message); }
-}
-
-/* ============================== Administration ============================== */
-const F = (n, l, t = 'text', o = {}) => ({ n, l, t, ...o });
-const CITY_OPTS = () => [['', 'Toutes'], ...shabbatCities().map((c) => [c.name, c.name])];
-const TABS = {
-  events: {
-    label: 'Événements', coll: 'events', min: 'responsable', stamp: true,
-    title: (d) => d.title, sub: (d) => (toDate(d.date) ? `${localDay(toDate(d.date))} · ${d.place || ''}${d.capacity ? ` · ${d.capacity} places` : ' · illimité'}` : ''),
-    sort: (a, b) => (toDate(b.date) || 0) - (toDate(a.date) || 0),
-    fields: [F('title', 'Titre'), F('date', 'Date et heure de début', 'datetime'), F('endDate', 'Fin (facultatif)', 'datetime', { opt: 1 }),
-      F('place', 'Lieu'), F('delegation', 'Délégation', 'select', { options: CITY_OPTS(), opt: 1 }),
-      F('capacity', 'Places (0 = illimité, liste d’attente possible)', 'number', { def: 0 }),
-      F('animators', 'Animateurs (facultatif, un nom par ligne)', 'lines', { rows: 3, opt: 1 }),
-      F('registrationOpen', 'Activer les inscriptions sur l’application', 'bool', { def: true }),
-      F('registrationUrl', 'Lien externe d’inscription (facultatif)', 'text', { opt: 1, ph: 'https://…' }),
-      F('description', 'Description (visible sur la fiche)', 'textarea'),
-      F('image', 'Visuel (photo)', 'photo', { opt: 1 }),
-      F('published', 'Publié', 'bool', { def: true })]
-  },
-  rsvps: { label: 'Inscriptions', coll: 'events', min: 'animateur', special: 'rsvps' },
-  news: {
-    label: 'Actualités', coll: 'news', min: 'responsable', stamp: true, title: (d) => d.title, sub: (d) => `${(d.body || '').slice(0, 55)} · ${d.durationDays || 7} jours`,
-    sort: (a, b) => (toDate(b.createdAt) || 0) - (toDate(a.createdAt) || 0),
-    fields: [F('title', 'Titre'), F('body', 'Texte', 'textarea', { rows: 6 }), F('durationDays', 'Durée de publication (en jours)', 'number', { def: 7 }), F('published', 'Publié', 'bool', { def: true })]
-  },
-  cards: {
-    label: 'Cartes', coll: 'cards', min: 'admin', id: { label: 'Identifiant (sans espace, ex. animateur-boucles)', from: 'name' },
-    title: (d) => d.name, sub: (d) => `${RAR[d.rarity]?.label || ''} · ${d.collection || ''}${d.published === false ? ' · masquée' : ''}${d.inPack === false ? ' · hors booster' : ''}`,
-    sort: (a, b) => (a.order ?? 999) - (b.order ?? 999),
-    fields: [F('name', 'Nom (à confirmer par l’auteur de la fiche)'), F('nickname', 'Surnom ou totem', 'text', { opt: 1 }),
-      F('role', 'Fonction', 'text', { opt: 1, ph: 'ex. Animatrice, Vice-présidente, Fondateur' }),
-      F('category', 'Catégorie', 'select', { options: [['', '—'], ...Object.entries(CATS)] }),
-      F('anecdote', '1 · Anecdote (mise en avant sur la carte)', 'textarea', { rows: 4, required: true }),
-      F('career', '2 · Parcours (une étape par ligne, ex. 2019 : Animatrice)', 'lines', { rows: 5, opt: 1 }),
-      F('joinYear', '3 · Année d’arrivée au DEJJ (uniquement si confirmée)', 'number', { opt: 1, ok: 1 }),
-      F('years', 'Période affichée si année inconnue (ex. 1921-2007)', 'text', { opt: 1 }),
-      F('quote', 'Citation exacte (facultatif)', 'textarea', { rows: 2, opt: 1 }), F('quoteBy', 'Auteur de la citation', 'text', { opt: 1 }),
+ …10221 tokens truncated…F('quoteBy', 'Auteur de la citation', 'text', { opt: 1 }),
       F('rarity', 'Rareté', 'select', { options: Object.entries(RAR).map(([k, v]) => [k, v.label]) }),
       F('collection', 'Collection (ex. Légendes du DEJJ, Animateurs, Souvenirs)', 'text', { def: 'Animateurs' }),
       F('order', 'Ordre d’affichage dans la collection', 'number', { opt: 1, ok: 1 }),
@@ -1977,7 +1331,7 @@ function adminMembers() {
   const users = (S.adm.docs || []).filter((u) => !q || norm(`${u.name} ${isAdmin() ? u.email : ''} ${u.delegation}`).includes(q));
   const count = (r) => (S.adm.docs || []).filter((u) => (u.role || 'member') === r).length;
   const tenureLabel = { 'not-yet': 'Pas encore animateur', 'under-1': 'Moins d’un an', '1-3': '1 à 3 ans', 'over-3': 'Plus de 3 ans' };
-  const trainingLabel = { none: 'Aucune formation prévue', maayan: 'Maayan prévu', bafa: 'Maayan prévu', both: 'Maayan prévu' };
+  const trainingLabel = { none: 'Aucune formation prévue', bafa: 'BAFA prévu', maayan: 'Maayan prévu', both: 'BAFA et Maayan prévus' };
   return `<div class="block"><h3 class="serif">Rôles et autorisations</h3>
     <p class="muted">Les rôles sont appliqués par les règles Firestore, pas seulement par l’interface : masquer un bouton ne suffit pas.</p>
     <div class="grid g2" style="margin-top:.6rem">${Object.entries(ROLES).map(([k, v]) => `<div class="role-card"><b>${esc(v.label)}</b> <span class="chip">${count(k)}</span><p>${esc(v.desc)}</p></div>`).join('')}</div></div>
@@ -2143,13 +1497,6 @@ async function saveAdmin(form) {
     data.expiresAt = new Date(Date.now() + days * 86400000);
   }
   let id = S.adm.edit?.id;
-  if (S.adm.tab === 'events') {
-    if (!(data.date instanceof Date) || Number.isNaN(data.date.getTime())) {
-      return toast('Date de début invalide.');
-    }
-    if (!S.adm.edit) data.published = true;
-    data.published = data.published === true;
-  }
   if (!id) {
     if (cfg.id) {
       let raw = String(fd.get('__id') || '').trim();
@@ -2171,16 +1518,8 @@ async function saveAdmin(form) {
   try {
     await setDoc(doc(db, cfg.coll, id), data, { merge: true });
     toast('Enregistré.');
-    // Invalide le cache de l’onglet : loadAdmin() ignorait le rechargement
-    // quand loadedTab était déjà « events », laissant le nouvel événement invisible.
-    S.adm = { ...S.adm, loadedTab: null };
     await loadAdmin();
-  } catch (e) {
-    console.error('Échec saveAdmin', { tab: S.adm.tab, uid: S.user?.uid, role: myRole(), code: e.code, message: e.message, error: e });
-    toast(e.code === 'permission-denied'
-      ? `Firestore a refusé l’écriture. Rôle détecté : ${ROLES[myRole()]?.label || myRole()} ; requis : ${ROLES[cfg.min]?.label || cfg.min}.`
-      : 'Échec de l’enregistrement : ' + (e.code || e.message));
-  }
+  } catch (e) { console.error(e); toast('Échec de l’enregistrement : ' + (e.code || e.message)); }
 }
 
 const participantRows = (ev) => {
@@ -2348,7 +1687,8 @@ async function uploadPhoto(file, fieldName) {
   const row = input.closest('.photo-row');
   const status = row?.querySelector('small.muted');
   if (status) status.textContent = 'Préparation de l’image…';
-  toast('Préparation de la photo…');  try {
+  toast('Préparation de la photo…');
+  try {
     const sourceUrl = URL.createObjectURL(file);
     const img = await new Promise((resolve, reject) => {
       const image = new Image();
@@ -2467,25 +1807,7 @@ document.addEventListener('click', async (e) => {
         if (!page) throw new Error('La fiche officielle ne contient aucune page.');
         const { width: pageWidth, height: pageHeight } = page.getSize();
         const font = await pdf.embedFont(StandardFonts.Helvetica);
-        const fieldSizes = { title: 12, age: 12, duration: 12, objectives: 11.5, theme: 11.5, place: 11.5, materials: 11, steps: 11, roles: 11.5, safety: 11, assessment: 11 };
-        const fieldLineLimits = { title: 1, age: 1, duration: 1, objectives: 4, theme: 4, place: 4, materials: 10, steps: 9, roles: 3, safety: 4, assessment: 4 };
-        // Efface les lignes de guidage dans les seules zones de réponse du PDF officiel.
-        // Les titres, pictogrammes, numéros et contours bleus restent visibles.
-        const cleanZones = [
-          [5.6, 18.8, 37.5, 0.8], [46.8, 18.8, 19.1, 0.8], [70.1, 18.8, 17.9, 0.8],
-          [7.5, 47.7, 37.2, 20.3], [51.2, 47.7, 42.9, 20.3],
-          [11.4, 73.8, 82.5, 3.5], [11.4, 83.6, 36.1, 6], [54.2, 83.6, 40.2, 6]
-        ];
-        for (const [left, top, width, height] of cleanZones) {
-          page.drawRectangle({
-            x: pageWidth * left / 100,
-            y: pageHeight * (100 - top - height) / 100,
-            width: pageWidth * width / 100,
-            height: pageHeight * height / 100,
-            color: rgb(1, 1, 1)
-          });
-        }
-        let clippedFields = false;
+        const fieldSizes = { title: 10.5, age: 10.5, duration: 10.5, objectives: 9.5, theme: 9.5, place: 9.5, materials: 8.8, steps: 8.8, roles: 9.2, safety: 8.6, assessment: 8.6 };
         for (const [key, box] of Object.entries(ACTIVITY_SHEET_LAYOUT)) {
           const raw = String(data[key] || '').replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/…/g, '...');
           const x = pageWidth * parseFloat(box.left) / 100;
@@ -2496,34 +1818,26 @@ document.addEventListener('click', async (e) => {
           const maxWidth = Math.max(8, boxWidth - inset * 2);
           const fontSize = fieldSizes[key] || 8;
           const lineHeight = fontSize * 1.25;
-          // Le PDF officiel contient déjà ses cadres bleus. Ne pas redessiner de boîtes
-          // par-dessus : cela crée des rectangles décalés et masque les rubriques voisines.
+          page.drawRectangle({
+            x,
+            y: pageHeight - top - maxHeight,
+            width: boxWidth,
+            height: maxHeight,
+            borderColor: rgb(0.10, 0.24, 0.43),
+            borderWidth: 0.9
+          });
           if (!raw.trim()) continue;
-          const geometricLines = Math.max(1, Math.floor(maxHeight / lineHeight));
-          const maxLines = Math.min(geometricLines, fieldLineLimits[key] || 1);
+          const maxLines = Math.max(1, Math.floor(maxHeight / lineHeight));
           const wrapped = [];
           for (const paragraph of raw.split(/\r?\n/)) {
             let line = '';
             for (const word of paragraph.split(/\s+/)) {
               const next = line ? line + ' ' + word : word;
-              if (font.widthOfTextAtSize(next, fontSize) <= maxWidth) {
-                line = next;
-                continue;
-              }
-              if (line) { wrapped.push(line); line = ''; }
-              // Coupe aussi les mots/chaînes sans espaces, sinon un texte collé
-              // peut dépasser du cadre et empiéter sur la rubrique voisine.
-              let chunk = '';
-              for (const char of word) {
-                const candidate = chunk + char;
-                if (font.widthOfTextAtSize(candidate, fontSize) <= maxWidth || !chunk) chunk = candidate;
-                else { wrapped.push(chunk); chunk = char; }
-              }
-              line = chunk;
+              if (font.widthOfTextAtSize(next, fontSize) <= maxWidth || !line) line = next;
+              else { wrapped.push(line); line = word; }
             }
             if (line) wrapped.push(line);
           }
-          if (wrapped.length > maxLines) clippedFields = true;
           wrapped.slice(0, maxLines).forEach((line, index) => {
             page.drawText(line, { x: x + inset, y: pageHeight - top - fontSize - index * lineHeight - inset, size: fontSize, font, color: rgb(0.06, 0.17, 0.35), maxWidth });
           });
@@ -2540,13 +1854,8 @@ document.addEventListener('click', async (e) => {
         link.click();
         link.remove();
         window.setTimeout(() => URL.revokeObjectURL(objectUrl), 30000);
-        if (status) {
-          status.textContent = clippedFields
-            ? 'PDF téléchargé. Certaines rubriques dépassent les lignes imprimées : le brouillon complet reste enregistré sur cet appareil.'
-            : (saved.cloud ? 'PDF rempli téléchargé · brouillon enregistré dans ton compte ✓' : 'PDF rempli téléchargé · brouillon conservé sur cet appareil ✓');
-          status.classList.add('is-saved');
-        }
-        toast(clippedFields ? 'PDF téléchargé. Des textes dépassent les lignes prévues ; le brouillon complet est conservé.' : 'Le PDF rempli avec la fiche DEJJ a été téléchargé.');
+        if (status) { status.textContent = saved.cloud ? 'PDF rempli téléchargé · brouillon enregistré dans ton compte ✓' : 'PDF rempli téléchargé · brouillon conservé sur cet appareil ✓'; status.classList.add('is-saved'); }
+        toast('Le PDF rempli avec la fiche DEJJ a été téléchargé.');
       } catch (error) {
         if (status) { status.textContent = 'Brouillon enregistré ici, mais le PDF n’a pas pu être créé'; status.classList.remove('is-saved'); }
         toast(error?.message || 'Échec de la création du PDF. Réessaie avec une connexion internet.');
@@ -2643,7 +1952,6 @@ document.addEventListener('click', async (e) => {
     }
     case 'authmode': S.authMode = S.authMode === 'login' ? 'register' : 'login'; render(); break;
     case 'logout': if (auth) await signOut(auth); go('#/'); break;
-    case 'delete-account': await deleteOwnAccount(); break;
     case 'resetpw': {
       const mail = $('#a-mail')?.value;
       if (!mail) return showAuthErr('Saisis ton e-mail puis clique sur « Mot de passe oublié ».');
@@ -2781,7 +2089,7 @@ function authMsg(e) {
     'auth/wrong-password': 'Mot de passe incorrect.', 'auth/email-already-in-use': 'Cet e-mail est déjà utilisé.',
     'auth/weak-password': 'Mot de passe trop court (6 caractères minimum).', 'auth/invalid-email': 'E-mail invalide.',
     'auth/too-many-requests': 'Trop d’essais, réessaie plus tard.', 'auth/network-request-failed': 'Problème de connexion.',
-    'auth/unauthorized-domain': 'Domaine non autorisé : ajoute dejj-community.pages.dev dans Firebase Authentication → Paramètres → Domaines autorisés.'
+    'auth/unauthorized-domain': 'Domaine non autorisé : ajoute-le dans Firebase Authentication Paramètres Domaines autorisés (ederyevi-dot.github.io).'
   };
   return m[e.code] || ('Erreur : ' + (e.code || e.message));
 }
@@ -2851,14 +2159,11 @@ document.addEventListener('submit', async (e) => {
       if (S.authMode === 'register') {
         const firstName = String(fd.get('firstName')).trim();
         const lastName = String(fd.get('lastName')).trim();
-        const age = Number(fd.get('age'));
-        if (!Number.isInteger(age) || age < 15 || age > 120) return showAuthErr('L’inscription est réservée aux personnes âgées de 15 ans ou plus.');
-        if (fd.get('legalConsent') !== 'on') return showAuthErr('Tu dois accepter les règles de confidentialité et les conditions d’utilisation.');
         const name = `${firstName} ${lastName}`;
         const delegation = String(fd.get('delegation'));
         const animatorSince = String(fd.get('animatorSince'));
         const trainingPlan = String(fd.get('trainingPlan'));
-        S.pendingProfile = { name, firstName, lastName, age, delegation, animatorSince, trainingPlan };
+        S.pendingProfile = { name, firstName, lastName, delegation, animatorSince, trainingPlan };
         const cred = await createUserWithEmailAndPassword(auth, email, pw);
         await updateProfile(cred.user, { displayName: name }).catch(() => {});
         toast('Bienvenue au DEJJ ! Ton compte est créé (rôle membre).');
@@ -2869,9 +2174,7 @@ document.addEventListener('submit', async (e) => {
     const data = {
       name: String(fd.get('name')).trim(), delegation: String(fd.get('delegation')),
       photoURL: String(fd.get('photoURL') || '').trim(),
-      ...(f.elements.namedItem('notifyEvents') ? { notifyEvents: fd.get('notifyEvents') === 'on' } : {}),
-      ...(f.elements.namedItem('notifyCards') ? { notifyCards: fd.get('notifyCards') === 'on' } : {}),
-      ...(f.elements.namedItem('notifyContent') ? { notifyContent: fd.get('notifyContent') === 'on' } : {})
+      notifyEvents: fd.get('notifyEvents') === 'on', notifyCards: fd.get('notifyCards') === 'on', notifyContent: fd.get('notifyContent') === 'on'
     };
     if (DEMO) {
       D.users[S.user.uid] = { ...D.users[S.user.uid], ...data };
@@ -2883,11 +2186,7 @@ document.addEventListener('submit', async (e) => {
       S.del = data.delegation; localStorage.setItem('dejj-del', data.delegation);
       toast('Profil enregistré.'); refresh(true);
     } catch (er) { toast('Échec : ' + (er.code || er.message)); }
-  } else if (kind === 'admin') {
-    const cfg = TABS[S.adm.tab];
-    if (!cfg || !can(cfg.min)) return toast(`Enregistrement refusé : rôle ${ROLES[myRole()]?.label || myRole()} ; requis : ${ROLES[cfg?.min]?.label || cfg?.min || 'inconnu'}.`);
-    await saveAdmin(f);
-  }
+  } else if (kind === 'admin') saveAdmin(f);
   else if (kind === 'booster') {
     if (!isAdmin()) return toast('Réservé à l’administrateur.');
     const perCard = {}, packOdds = {};
@@ -2922,34 +2221,22 @@ document.addEventListener('submit', async (e) => {
 /* ============================== Données en temps réel ============================== */
 const unsubs = [];
 function listen(name, coll, mapFn) {
-  // Les règles Firestore conditionnent la lecture publique des événements à published=true.
-  // Une requête collection() sans filtre est rejetée en bloc dès qu’un événement masqué existe.
-  const source = coll === 'events'
-    ? query(collection(db, coll), where('published', '==', true))
-    : collection(db, coll);
-  unsubs.push(onSnapshot(source, (snap) => {
+  unsubs.push(onSnapshot(collection(db, coll), (snap) => {
     S[name] = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     if (mapFn) mapFn();
     if (name === 'events') syncEventStats();
     refresh();
   }, (er) => {
-    console.error('Firestore listener failed', { collection: coll, code: er.code, message: er.message });
-    if (coll === 'events') {
-      S.events = [];
-      const banner = $('#cfg-banner');
-      if (banner) {
-        banner.hidden = false;
-        banner.textContent = 'Événements indisponibles : ' + (er.code || er.message);
-      }
-      refresh(true);
-    } else if (er.code === 'permission-denied' && !DEMO) {
+    console.warn(coll, er.code);
+    if (er.code === 'permission-denied' && !DEMO) {
       const b = $('#cfg-banner');
       if (b && b.hidden) {
         b.hidden = false;
-        b.innerHTML = 'Bibliothèque non publiable en lecture (règles Firestore à publier). <a href="?demo=1">Essayer le mode démo</a>';
+        b.innerHTML = `Bibliothèque non publiable en lecture (règles Firestore à publier). <a href="?demo=1">Essayer le mode démo</a>`;
       }
     }
-  }));}
+  }));
+}
 function startPublic() {
   listen('events', 'events');
   listen('news', 'news', () => S.news.sort((a, b) => (toDate(b.createdAt) || 0) - (toDate(a.createdAt) || 0)));
@@ -3009,35 +2296,6 @@ function startUser(uid) {
   // (voir loadRsvpNames), pour ne jamais exposer les données personnelles aux autres membres.
 }
 
-
-async function deleteOwnAccount() {
-  if (!S.user) return toast('Aucun compte connecté.');
-  if (!confirm('Supprimer définitivement ton compte et tes données ? Cette action est irréversible.')) return;
-  if (DEMO) {
-    const uid = S.user.uid;
-    delete D.users[uid]; delete D.collections[uid]; delete D.myRsvps[uid];
-    Object.keys(D.boosters || {}).filter((k) => k.startsWith(uid + '_')).forEach((k) => delete D.boosters[k]);
-    demoPersist(); S.user = null; startDemoData(); go('#/'); return toast('Compte supprimé.');
-  }
-  if (!db || !auth?.currentUser || !deleteUser) return toast('Suppression indisponible : reconnecte-toi puis réessaie.');
-  const uid = S.user.uid;
-  try {
-    for (const sub of ['collection', 'rsvps', 'pushTokens', 'activitySheets']) {
-      const snap = await getDocs(collection(db, 'users', uid, sub));
-      await Promise.all(snap.docs.map((item) => deleteDoc(item.ref)));
-    }
-    const logs = await getDocs(query(collection(db, 'boosters'), where('uid', '==', uid)));
-    await Promise.all(logs.docs.map((item) => deleteDoc(item.ref)));
-    await deleteDoc(doc(db, 'users', uid));
-    await deleteUser(auth.currentUser);
-    toast('Compte supprimé.');
-    go('#/');
-  } catch (er) {
-    console.error('delete-account', er);
-    toast(er.code === 'auth/requires-recent-login' ? 'Reconnecte-toi avant de supprimer ton compte.' : 'Suppression impossible : ' + (er.message || er.code));
-  }
-}
-
 async function ensureProfile(user) {
   if (!db) return;
   const ref = doc(db, 'users', user.uid);
@@ -3046,7 +2304,7 @@ async function ensureProfile(user) {
   const p = S.pendingProfile || {};
   const profile = {
     name: p.name || user.displayName || (user.email || '').split('@')[0], email: user.email || '',
-    firstName: p.firstName || '', lastName: p.lastName || '', age: Number(p.age || 0),
+    firstName: p.firstName || '', lastName: p.lastName || '',
     delegation: p.delegation || S.del, role: 'member', photoURL: '',
     animatorSince: p.animatorSince || '', trainingPlan: p.trainingPlan || 'none',
     notifyEvents: true, notifyCards: true, notifyContent: true,
@@ -3171,3 +2429,4 @@ setInterval(() => {
 
 // Pré-chauffe des horaires de Chabbat (mise en cache 6 h)
 if (CONFIGURED && db) fetchShabbat(S.del).then(() => { const el = $('#js-shabbat'); if (el) refresh(true); }).catch(() => {});
+
