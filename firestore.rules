@@ -21,18 +21,6 @@ service cloud.firestore {
       return request.time.year() * 10000 + request.time.month() * 100 + request.time.day();
     }
     function ownerUser(uid) { return /databases/$(database)/documents/users/$(uid); }
-    function dailyBoosterPath(uid) { return /databases/$(database)/documents/boosters/$(uid + '_' + today()); }
-    function dailyBooster(uid) { return getAfter(dailyBoosterPath(uid)).data; }
-    function hasValidDailyBooster(uid, cardId, amount) {
-      return existsAfter(dailyBoosterPath(uid))
-        && dailyBooster(uid).uid == uid
-        && dailyBooster(uid).day == today()
-        && dailyBooster(uid).adminOpening != true
-        && dailyBooster(uid).cards is list
-        && cardId in dailyBooster(uid).cards
-        && dailyBooster(uid).counts is map
-        && dailyBooster(uid).counts.get(cardId, 0) == amount;
-    }
 
     // ---------------------- Profils ----------------------
     match /users/{uid} {
@@ -44,8 +32,7 @@ service cloud.firestore {
         && request.resource.data.role == 'member'
         && request.resource.data.lastBoosterDay == 0
         && request.resource.data.keys().hasOnly([
-             'name', 'email', 'firstName', 'lastName', 'delegation', 'role', 'photoURL',
-             'animatorSince', 'trainingPlan', 'createdAt', 'lastBoosterDay',
+             'name', 'email', 'delegation', 'role', 'photoURL', 'createdAt', 'lastBoosterDay',
              'notifyEvents', 'notifyCards', 'notifyContent'
            ]);
 
@@ -57,12 +44,7 @@ service cloud.firestore {
              .hasOnly(['name', 'delegation', 'photoURL', 'notifyEvents', 'notifyCards', 'notifyContent', 'lastBoosterDay'])
         && (
           !request.resource.data.diff(resource.data).affectedKeys().hasAny(['lastBoosterDay'])
-          || (request.resource.data.lastBoosterDay == today()
-            && resource.data.get('lastBoosterDay', 0) < today()
-            && existsAfter(dailyBoosterPath(uid))
-            && dailyBooster(uid).uid == uid
-            && dailyBooster(uid).day == today()
-            && dailyBooster(uid).adminOpening != true)
+          || (request.resource.data.lastBoosterDay == today() && resource.data.get('lastBoosterDay', 0) < today())
         );
 
       // L'administrateur peut tout modifier (dont les rôles) et supprimer un compte de données.
@@ -80,16 +62,15 @@ service cloud.firestore {
           && (isAdmin() || (
             getAfter(ownerUser(uid)).data.get('lastBoosterDay', 0) == today()
             && get(ownerUser(uid)).data.get('lastBoosterDay', 0) < today()
-            && hasValidDailyBooster(uid, cardId, request.resource.data.count)
           ));
 
         allow update: if signedIn() && request.auth.uid == uid
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count', 'lastAt'])
           && request.resource.data.count > resource.data.count
+          && request.resource.data.count <= resource.data.count + 20
           && (isAdmin() || (
             getAfter(ownerUser(uid)).data.get('lastBoosterDay', 0) == today()
             && get(ownerUser(uid)).data.get('lastBoosterDay', 0) < today()
-            && hasValidDailyBooster(uid, cardId, request.resource.data.count - resource.data.count)
           ));
 
         allow delete: if isAdmin();
@@ -123,14 +104,21 @@ service cloud.firestore {
     // ---------------------- Journal des boosters ----------------------
     // Un document par membre et par jour : empêche une seconde ouverture, même depuis un autre appareil.
     match /boosters/{logId} {
-      function isMine() { return signedIn() && (logId == request.auth.uid + '_' + today() || logId.matches('^' + request.auth.uid + '_[0-9]{8}_admin_.*
+      function isMine() { return signedIn() && logId.split('_')[0] == request.auth.uid; }
+      allow read: if isMine() || isAdmin();
+      allow create: if isMine()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.day == today()
+        && !exists(/databases/$(database)/documents/boosters/$(logId))
+        && (isAdmin() || get(ownerUser(request.auth.uid)).data.get('lastBoosterDay', 0) < today());
       allow update, delete: if isAdmin();
     }
 
     // ---------------------- Contenus publics ----------------------
     // Lecture publique des contenus publiés (published != false). Écriture par rôle.
     match /events/{id} {
-      allow read: if resource.data.get('published', true) != false || isAnimateur();
+      // Public queries are constrained to the same boolean value used by the app.
+      allow read: if resource.data.get('published', false) == true || isAnimateur();
       allow create, update: if isResponsable()
         && request.resource.data.get('published', false) is bool;
       allow delete: if isResponsable();
@@ -220,10 +208,7 @@ service cloud.firestore {
     }
     function validPublicStatsCreate(eventId) {
       let next = rsvpAfterAnswer(eventId);
-      let eventPath = /databases/$(database)/documents/events/$(eventId);
-      let capacity = exists(eventPath) ? get(eventPath).data.get('capacity', 0) : 0;
-      return exists(eventPath) && validStatsShape() && next in ['yes', 'no', 'wait']
-        && (capacity == null || capacity <= 0 || request.resource.data.yes <= capacity)
+      return validStatsShape() && next in ['yes', 'no', 'wait']
         && request.resource.data.yes == answerCount(next, 'yes')
         && request.resource.data.no == answerCount(next, 'no')
         && request.resource.data.wait == answerCount(next, 'wait');
@@ -231,10 +216,7 @@ service cloud.firestore {
     function validPublicStatsUpdate(eventId) {
       let prev = rsvpBeforeAnswer(eventId);
       let next = rsvpAfterAnswer(eventId);
-      let eventPath = /databases/$(database)/documents/events/$(eventId);
-      let capacity = exists(eventPath) ? get(eventPath).data.get('capacity', 0) : 0;
-      return exists(eventPath) && validStatsShape()
-        && (capacity == null || capacity <= 0 || request.resource.data.yes <= capacity)
+      return validStatsShape()
         && request.resource.data.yes == resource.data.get('yes', 0) + answerCount(next, 'yes') - answerCount(prev, 'yes')
         && request.resource.data.no == resource.data.get('no', 0) + answerCount(next, 'no') - answerCount(prev, 'no')
         && request.resource.data.wait == resource.data.get('wait', 0) + answerCount(next, 'wait') - answerCount(prev, 'wait');
@@ -268,165 +250,4 @@ service cloud.firestore {
     }
   }
 }
-)); }
-      allow read: if isMine() || isAdmin();
-      allow create: if isMine()
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.day == today()
-        && request.resource.data.cards is list
-        && request.resource.data.cards.size() >= 1
-        && request.resource.data.cards.size() <= 20
-        && request.resource.data.counts is map
-        && request.resource.data.counts.keys().hasOnly(request.resource.data.cards)
-        && request.resource.data.keys().hasOnly(['uid', 'day', 'cards', 'counts', 'model', 'packSize', 'adminOpening', 'createdAt'])
-        && !exists(/databases/$(database)/documents/boosters/$(logId))
-        && (isAdmin() || (
-          logId == request.auth.uid + '_' + today()
-          && request.resource.data.adminOpening == false
-          && request.resource.data.packSize is int
-          && request.resource.data.packSize >= 1 && request.resource.data.packSize <= 20
-          && get(ownerUser(request.auth.uid)).data.get('lastBoosterDay', 0) < today()
-        ));
-      allow update, delete: if isAdmin();
-    }
 
-    // ---------------------- Contenus publics ----------------------
-    // Lecture publique des contenus publiés (published != false). Écriture par rôle.
-    match /events/{id} {
-      allow read: if resource.data.get('published', true) != false || isAnimateur();
-      allow create, update: if isResponsable();
-      allow delete: if isResponsable();
-    }
-    match /news/{id} {
-      allow read: if resource.data.get('published', true) != false || isAnimateur();
-      allow write: if isResponsable();
-    }
-    match /anecdotes/{id} {
-      allow read: if resource.data.get('published', true) != false || isAnimateur();
-      allow write: if isResponsable();
-    }
-    match /quiz/{id} {
-      allow read: if resource.data.get('published', true) != false || isAnimateur();
-      allow write: if isResponsable();
-    }
-    match /words/{id} {
-      allow read: if true;              // pas de données personnelles
-      allow write: if isResponsable();
-    }
-    match /daily/{id} {
-      allow read: if true;
-      allow write: if isResponsable();
-    }
-    match /parashot/{id} {
-      allow read: if resource.data.get('published', true) != false || isAnimateur();
-      allow write: if isResponsable();
-    }
-    // Cartes : la collection complète est publique (comme un album qu'on feuillette),
-    // l'écriture est réservée à l'administrateur (photos, anecdotes, raretés).
-    match /cards/{id} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-    // Réglages : lecture publique (probabilités, villes de Chabbat), écriture admin.
-    match /config/{id} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    // ---------------------- Inscriptions aux événements ----------------------
-    // events/{eventId}/rsvps/{uid} : une seule inscription par membre (l'ID du document = son uid).
-    match /events/{eventId}/rsvps/{uid} {
-      allow read: if signedIn() && (request.auth.uid == uid || isAnimateur());
-      // Aucun champ libre (notamment e-mail ou téléphone) dans les inscriptions consultables par l'équipe.
-      allow create, update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['uid', 'eventId', 'answer', 'createdAt'])
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.eventId == eventId
-        && request.resource.data.answer in ['yes', 'no', 'wait']
-        && request.resource.data.createdAt is timestamp;
-      allow delete: if signedIn() && (request.auth.uid == uid || isResponsable());
-    }
-
-    // Noms des participants : lisibles SEULEMENT par les animateurs et au-dessus
-    // (les autres membres ne voient que les compteurs agrégés de `stats/public`).
-    match /events/{eventId}/names/{uid} {
-      allow read: if isAnimateur();
-      // Le nom ne peut être écrit que dans le même lot qu'une inscription correspondante.
-      allow create, update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['name', 'delegation', 'answer', 'createdAt'])
-        && request.resource.data.name == profile().get('name', '')
-        && request.resource.data.delegation == profile().get('delegation', '')
-        && request.resource.data.answer in ['yes', 'no', 'wait']
-        && getAfter(/databases/$(database)/documents/events/$(eventId)/rsvps/$(uid)).data.answer == request.resource.data.answer;
-      // Suppression autorisée uniquement si le document d'inscription est supprimé dans le même lot.
-      allow delete: if signedIn() && request.auth.uid == uid
-        && !existsAfter(/databases/$(database)/documents/events/$(eventId)/rsvps/$(uid));
-    }
-
-    // Compteurs agrégés : seules les variations correspondant à l'inscription du membre courant sont autorisées.
-    function rsvpBeforeAnswer(eventId) {
-      let p = /databases/$(database)/documents/events/$(eventId)/rsvps/$(request.auth.uid);
-      return exists(p) ? get(p).data.get('answer', '') : '';
-    }
-    function rsvpAfterAnswer(eventId) {
-      let p = /databases/$(database)/documents/events/$(eventId)/rsvps/$(request.auth.uid);
-      return existsAfter(p) ? getAfter(p).data.get('answer', '') : '';
-    }
-    function answerCount(answer, expected) { return answer == expected ? 1 : 0; }
-    function validStatsShape() {
-      return request.resource.data.keys().hasOnly(['yes', 'no', 'wait'])
-        && request.resource.data.keys().hasAll(['yes', 'no', 'wait'])
-        && request.resource.data.yes is int && request.resource.data.yes >= 0
-        && request.resource.data.no is int && request.resource.data.no >= 0
-        && request.resource.data.wait is int && request.resource.data.wait >= 0;
-    }
-    function validPublicStatsCreate(eventId) {
-      let next = rsvpAfterAnswer(eventId);
-      let eventPath = /databases/$(database)/documents/events/$(eventId);
-      let capacity = exists(eventPath) ? get(eventPath).data.get('capacity', 0) : 0;
-      return exists(eventPath) && validStatsShape() && next in ['yes', 'no', 'wait']
-        && (capacity == null || capacity <= 0 || request.resource.data.yes <= capacity)
-        && request.resource.data.yes == answerCount(next, 'yes')
-        && request.resource.data.no == answerCount(next, 'no')
-        && request.resource.data.wait == answerCount(next, 'wait');
-    }
-    function validPublicStatsUpdate(eventId) {
-      let prev = rsvpBeforeAnswer(eventId);
-      let next = rsvpAfterAnswer(eventId);
-      let eventPath = /databases/$(database)/documents/events/$(eventId);
-      let capacity = exists(eventPath) ? get(eventPath).data.get('capacity', 0) : 0;
-      return exists(eventPath) && validStatsShape()
-        && (capacity == null || capacity <= 0 || request.resource.data.yes <= capacity)
-        && request.resource.data.yes == resource.data.get('yes', 0) + answerCount(next, 'yes') - answerCount(prev, 'yes')
-        && request.resource.data.no == resource.data.get('no', 0) + answerCount(next, 'no') - answerCount(prev, 'no')
-        && request.resource.data.wait == resource.data.get('wait', 0) + answerCount(next, 'wait') - answerCount(prev, 'wait');
-    }
-
-    match /events/{eventId}/stats/{docId} {
-      allow read: if docId == 'public';
-      allow create: if signedIn() && docId == 'public' && validPublicStatsCreate(eventId);
-      allow update: if signedIn() && docId == 'public'
-        && validPublicStatsUpdate(eventId)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['yes', 'no', 'wait']);
-      allow delete: if isResponsable();
-    }
-
-    // Compteurs publics lus en une seule requête par l'application : collection rsvps/{eventId} → stats.
-    match /rsvps/{eventId} {
-      allow read: if signedIn() || resource.data.get('public', true) == true;
-      allow write: if false; // écriture uniquement via events/{id}/stats/public
-    }
-
-    // Requêtes de groupe (collectionGroup) : uniquement pour les animateurs et au-dessus (noms),
-    // et pour les compteurs publics.
-    match /{path=**}/names/{id} {
-      allow read: if isAnimateur();
-    }
-    match /{path=**}/stats/{id} {
-      allow read: if id == 'public';
-    }
-    match /{path=**}/rsvps/{id} {
-      allow read: if isAnimateur() || (signedIn() && resource.data.uid == request.auth.uid);
-    }
-  }
-}
