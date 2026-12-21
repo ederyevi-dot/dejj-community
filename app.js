@@ -2781,7 +2781,7 @@ function authMsg(e) {
     'auth/wrong-password': 'Mot de passe incorrect.', 'auth/email-already-in-use': 'Cet e-mail est déjà utilisé.',
     'auth/weak-password': 'Mot de passe trop court (6 caractères minimum).', 'auth/invalid-email': 'E-mail invalide.',
     'auth/too-many-requests': 'Trop d’essais, réessaie plus tard.', 'auth/network-request-failed': 'Problème de connexion.',
-    'auth/unauthorized-domain': 'Domaine non autorisé : ajoute-le dans Firebase Authentication Paramètres Domaines autorisés (ederyevi-dot.github.io).'
+    'auth/unauthorized-domain': 'Domaine non autorisé : ajoute dejj-community.pages.dev dans Firebase Authentication → Paramètres → Domaines autorisés.'
   };
   return m[e.code] || ('Erreur : ' + (e.code || e.message));
 }
