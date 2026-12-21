@@ -269,6 +269,50 @@ const MOBILE_NAV = [
 ];
 const route = () => location.hash || '#/';
 
+const SEO_BASE = 'https://dejj-community.pages.dev';
+const SEO_ROUTES = {
+  '#/': { title: 'DEJJ Community – Un mouvement pour tous', description: 'Découvrez DEJJ Community : événements, activités, cartes à collectionner, Chabbat et mémoire du mouvement.', path: '/' },
+  '#/agenda': { title: 'Agenda DEJJ Community – Activités et événements', description: 'Consultez les prochains événements et activités du DEJJ, leurs horaires, lieux et inscriptions.', path: '/agenda/' },
+  '#/chabbat': { title: 'Chabbat à Marseille – Horaires et paracha | DEJJ Community', description: 'Retrouvez les horaires de Chabbat à Marseille, la paracha de la semaine et des ressources de vie juive.', path: '/chabbat/' },
+  '#/saga': { title: 'Histoire du DEJJ – Archives et témoignages', description: 'Découvrez l’histoire du DEJJ depuis 1949 à travers ses archives, témoignages et anecdotes.', path: '/saga/' },
+  '#/animateurs': { title: 'Boîte à outils des animateurs | DEJJ Community', description: 'Ressources pédagogiques, fiches d’activités et contenus juifs pour les animateurs du DEJJ.', path: '/animateurs/' },
+  '#/album': { title: 'Album de cartes DEJJ Community', description: 'Consultez votre collection de cartes DEJJ Community.', path: '/album/', private: true },
+  '#/compte': { title: 'Mon compte | DEJJ Community', description: 'Connectez-vous à votre espace personnel DEJJ Community.', path: '/compte/', private: true },
+  '#/admin': { title: 'Administration | DEJJ Community', description: 'Espace d’administration DEJJ Community.', path: '/admin/', private: true }
+};
+function seoMeta(name, content) {
+  let el = document.head.querySelector(`meta[name="${name}"]`);
+  if (!el) { el = document.createElement('meta'); el.setAttribute('name', name); document.head.appendChild(el); }
+  el.setAttribute('content', content);
+}
+function seoProperty(property, content) {
+  let el = document.head.querySelector(`meta[property="${property}"]`);
+  if (!el) { el = document.createElement('meta'); el.setAttribute('property', property); document.head.appendChild(el); }
+  el.setAttribute('content', content);
+}
+function updateSeo(currentRoute = route()) {
+  const key = currentRoute.startsWith('#/admin') ? '#/admin' : currentRoute;
+  const seo = SEO_ROUTES[key] || SEO_ROUTES['#/'];
+  const canonical = `${SEO_BASE}${seo.path}`;
+  document.title = seo.title;
+  seoMeta('description', seo.description);
+  seoMeta('robots', seo.private ? 'noindex,nofollow' : 'index,follow,max-image-preview:large');
+  seoProperty('og:title', seo.title);
+  seoProperty('og:description', seo.description);
+  seoProperty('og:url', canonical);
+  seoProperty('og:type', 'website');
+  seoProperty('og:site_name', 'DEJJ Community');
+  seoProperty('og:locale', 'fr_FR');
+  seoProperty('og:image', `${SEO_BASE}/logo-tagline.png`);
+  seoProperty('og:image:alt', 'Logo DEJJ Community — Un mouvement pour tous');
+  seoMeta('twitter:title', seo.title);
+  seoMeta('twitter:description', seo.description);
+  let link = document.head.querySelector('link[rel="canonical"]');
+  if (!link) { link = document.createElement('link'); link.rel = 'canonical'; document.head.appendChild(link); }
+  link.href = canonical;
+}
+
+
 function renderNav() {
   const r = route();
   const items = NAV.slice();
@@ -308,6 +352,7 @@ window.addEventListener('hashchange', () => { closeModal(); refresh(true); windo
 
 function render() {
   const r = route();
+  updateSeo(r);
   const v = $('#view');
   let html;
   if (r === '#/agenda') html = pageAgenda();
@@ -371,7 +416,7 @@ function cardHTML(c, { full = false, count = 0, lock = false, tilt = true, num =
   const career = (c.career || c.timeline || []).filter(Boolean).slice(0, full ? 4 : 3);
   const anecdote = (c.anecdote || c.quote || '').trim();
   const quoteOnly = !c.anecdote && c.quote;
-  const seal = c.seal === false || lock ? '' : `<span class="tcg-seal" title="DEJJ · Un mouvement pour tous"><img src="logo-flame.png" alt="" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'DEJJ'}))"></span>`;
+  const seal = c.seal === false || lock ? '' : `<span class="tcg-seal" title="DEJJ · Un mouvement pour tous"><img src="logo-flame.png" alt="Logo DEJJ" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'DEJJ'}))"></span>`;
   const ageBadge = s && s.year && !lock ? `<span class="tcg-sen" title="Année d’arrivée confirmée">DEJJ<b>${esc(String(s.year))}</b></span>` : '';
   const careerHtml = lock ? '<ul class="tcg-path"><li class="tcg-hide">Parcours à découvrir</li></ul>' : career.length
     ? `<ul class="tcg-path">${career.map((t) => {
@@ -398,7 +443,7 @@ function cardHTML(c, { full = false, count = 0, lock = false, tilt = true, num =
       ${careerHtml}
       ${s ? `<div class="tcg-age"><small>${s.year ? 'Ancienneté' : 'Période'}</small><b>${esc(s.main)}</b></div>` : `<div class="tcg-age"><small>Ancienneté</small><b>À confirmer</b></div>`}
       <div class="tcg-foot">
-        <span class="lab"><img src="logo-flame.png" alt="" onerror="this.remove()">${esc(c.collection || 'DEJJ')}</span>
+        <span class="lab"><img src="logo-flame.png" alt="Logo DEJJ" onerror="this.remove()">${esc(c.collection || 'DEJJ')}</span>
         <span class="num">${total ? `${String(num || 1).padStart(3, '0')}/${String(total).padStart(3, '0')}` : RAR[r].label}</span>
       </div>
     </div>
@@ -570,7 +615,7 @@ function eventRow(ev) {
   const chip = st.myStatus === 'yes' ? '<span class="chip g">Tu participes</span>'
     : st.myStatus === 'wait' ? '<span class="chip y">Liste d’attente</span>'
       : st.myStatus === 'no' ? '<span class="chip">Absent</span>' : '';
-  const img = ev.image ? `<span class="ev-thumb"><img src="${esc(ev.image)}" alt="" loading="lazy"></span>` : '';
+  const img = ev.image ? `<span class="ev-thumb"><img src="${esc(ev.image)}" alt="${esc(ev.title || 'Image de l’événement')}" loading="lazy"></span>` : '';
   return `<button class="event" style="display:grid;grid-template-columns:${ev.image ? '60px 64px minmax(0,1fr)' : '60px minmax(0,1fr)'};align-items:center;background:#fff;gap:12px;border-radius:12px" data-act="event" data-id="${esc(ev.id)}">
     ${img}
     <div class="datebox"><small>${esc(d.toLocaleDateString('fr-FR', { month: 'short' }))}</small><b>${d.getDate()}</b><small>${esc(d.toLocaleDateString('fr-FR', { weekday: 'short' }))}</small></div>
@@ -644,7 +689,7 @@ function pageHome() {
     ${evs.length ? `<section class="mobile-home-section">
       <div class="mobile-section-head"><h2>Événements à la une</h2><a href="#/agenda">Voir l’agenda</a></div>
       <button class="mobile-featured-event" data-act="event" data-id="${esc(featured.id)}">
-        ${featured.image ? `<img class="mobile-featured-image" src="${esc(featured.image)}" alt="" loading="lazy">` : `<div class="mobile-featured-image mobile-event-placeholder">${icon('calendar')}</div>`}
+        ${featured.image ? `<img class="mobile-featured-image" src="${esc(featured.image)}" alt="${esc(featured.title || 'Image de l’événement')}" loading="lazy">` : `<div class="mobile-featured-image mobile-event-placeholder">${icon('calendar')}</div>`}
         <span class="mobile-featured-copy">
           <strong>${esc(featured.title)}</strong>
           <small>${esc(featuredDate.toLocaleDateString('fr-FR',{day:'numeric',month:'long'}))}${featured.place ? ' · '+esc(featured.place) : ''}</small>
@@ -660,7 +705,7 @@ function pageHome() {
       <div class="mobile-section-head"><h2>Mon album & cartes</h2><a href="#/album">Ouvrir l’album</a></div>
       <div class="mobile-collection-summary"><span>${icon('album')}</span><strong>${S.collection?.size || 0} / ${all.length}</strong><small>cartes débloquées</small><a href="#/boosters">Ouvrir un booster </a></div>
       <div class="mobile-card-strip">
-        ${ownedCards.length ? ownedCards.map((c) => `<button class="mobile-card-tile" data-act="card" data-id="${esc(c.id)}">${cardImage(c) ? `<img src="${esc(cardImage(c))}" alt="" loading="lazy">` : '<span class="mobile-card-placeholder">DEJJ</span>'}<strong>${esc(c.name || 'Carte DEJJ')}</strong></button>`).join('') : '<p class="mobile-empty">Tes premières cartes t’attendent dans les boosters.</p>'}
+        ${ownedCards.length ? ownedCards.map((c) => `<button class="mobile-card-tile" data-act="card" data-id="${esc(c.id)}">${cardImage(c) ? `<img src="${esc(cardImage(c))}" alt="Carte DEJJ : ${esc(c.name || 'sans nom')}" loading="lazy">` : '<span class="mobile-card-placeholder">DEJJ</span>'}<strong>${esc(c.name || 'Carte DEJJ')}</strong></button>`).join('') : '<p class="mobile-empty">Tes premières cartes t’attendent dans les boosters.</p>'}
       </div>
     </section>
 
@@ -696,7 +741,7 @@ function pageHome() {
         <a class="btn desktop-gold-btn" href="#/boosters">${S.user && canOpenBooster() ? 'Ouvrir mon booster' : 'Voir les boosters'}</a>
         <a class="btn desktop-outline-btn" href="#/agenda">Voir l’agenda</a>
       </div>
-      <div class="desktop-hero-mark" aria-label="Logos DEJJ"><div class="desktop-hero-logo-stack" aria-hidden="true"><img src="logo-flame.png" alt=""><img src="logo-flame.png" alt=""><img src="logo-flame.png" alt=""><img src="logo-flame.png" alt=""><img src="logo-flame.png" alt=""></div><span><b>DEJJ</b><small>Un mouvement pour tous</small></span></div>
+      <div class="desktop-hero-mark" aria-label="Logos DEJJ"><div class="desktop-hero-logo-stack" aria-hidden="true"><img src="logo-flame.png" alt="Logo DEJJ"><img src="logo-flame.png" alt="Logo DEJJ"><img src="logo-flame.png" alt="Logo DEJJ"><img src="logo-flame.png" alt="Logo DEJJ"><img src="logo-flame.png" alt="Logo DEJJ"></div><span><b>DEJJ</b><small>Un mouvement pour tous</small></span></div>
     </section>
 
     <div class="desktop-feature-grid">
@@ -706,7 +751,7 @@ function pageHome() {
         </div>
         ${an ? `
           <h3>${esc(an.year || '')} · ${esc(an.title)}</h3>
-          ${an.image || an.photo || an.imageUrl ? `<img class="desktop-saga-image" src="${esc(an.image || an.photo || an.imageUrl)}" alt="" loading="lazy">` : ''}
+          ${an.image || an.photo || an.imageUrl ? `<img class="desktop-saga-image" src="${esc(an.image || an.photo || an.imageUrl)}" alt="${esc(an.title || 'Anecdote historique du DEJJ')}" loading="lazy">` : ''}
           <p>${esc(an.body || an.summary || '')}</p>
           ${sagaUrl.startsWith('http') ? `<a class="desktop-text-link" href="${esc(sagaUrl)}" target="_blank" rel="noopener noreferrer">Lire dans DEJJ La Saga</a>` : `<a class="desktop-text-link" href="#/saga">Découvrir DEJJ La Saga</a>`}
           ${an.category ? `<span class="desktop-tag desktop-saga-tag">${esc(an.category)} · Archives DEJJ</span>` : ''}
@@ -850,7 +895,7 @@ function renderModal() {
     const pct = st.capN ? Math.min(100, Math.round((st.confirmed.length / st.capN) * 100)) : 0;
     const canSee = canSeeRsvps() && S.user;
     inner = `<button class="x" data-act="close" aria-label="Fermer">✕</button>
-      ${ev.image ? `<img src="${esc(ev.image)}" alt="" class="ev-hero">` : ''}
+      ${ev.image ? `<img src="${esc(ev.image)}" alt="${esc(ev.title || 'Image de l’événement')}" class="ev-hero">` : ''}
       <span class="kicker">${esc(fmtDay(d))} · ${fmtTime(d)}${ev.endDate ? ` ${fmtTime(toDate(ev.endDate))}` : ''}</span>
       <h2 class="serif" style="font-size:1.8rem;margin:.5rem 0">${esc(ev.title)}</h2>
       <p class="type">${esc(ev.place || 'Lieu à préciser')}${ev.delegation ? ` · ${esc(ev.delegation)}` : ''}</p>
@@ -1030,7 +1075,7 @@ async function openBooster() {
 
 /* ---------- Paquet et ouverture façon Pokémon TCG ---------- */
 function packHTML(id = '') {
-  const logo = '<img src="logo-flame.png" alt="" draggable="false">';
+  const logo = '<img src="logo-flame.png" alt="Logo DEJJ" draggable="false">';
   const panel = (side, design) => `<div class="djPanel ${side}"><i class="djFold top"></i><div class="djPrint"><div class="djDesign">${design}</div>${side === 'back' ? '<i class="djWeld"></i>' : ''}</div><i class="djFold"></i></div>`;
   return `<div class="djFoil" id="${id}" tabindex="0" role="group" aria-label="Booster DEJJ Community. Glisse ou utilise les flèches pour le tourner à 360 degrés.">
     <div class="djRotor" aria-hidden="true">
@@ -1356,7 +1401,7 @@ function pageAnimateurs() {
       <p>Renseigne la fiche puis télécharge-la remplie en PDF sur le modèle officiel. Le brouillon reste aussi enregistré sur cet appareil.</p><a class="btn ghost activity-pdf-link" href="/fiche-activite-dejj.pdf" download="fiche-activite-dejj.pdf">Télécharger le PDF vierge</a>
       <form id="activity-prep-form" class="activity-prep-form">
         <div class="activity-sheet" role="group" aria-label="Fiche d’activité DEJJ">
-          <img class="activity-sheet-art" src="/fiche-activite-dejj.jpg" alt="">
+          <img class="activity-sheet-art" src="/fiche-activite-dejj.jpg" alt="Aperçu de la fiche officielle d’activité DEJJ">
           ${activityPrepField('title','Nom de l’activité')}
           ${activityPrepField('age','Tranche d’âge')}
           ${activityPrepField('duration','Durée','text')}
@@ -1487,7 +1532,7 @@ async function hydrate() {
 function photoField(v = '', name = 'image') {
   return `<label class="f">Photo d’origine (fichier personnel ou visuel officiel)</label>
     <div class="photo-row">
-      ${v ? `<img src="${esc(v)}" alt="" class="photo-prev">` : '<span class="photo-prev empty-prev">?</span>'}
+      ${v ? `<img src="${esc(v)}" alt="Aperçu de la photo sélectionnée" class="photo-prev">` : '<span class="photo-prev empty-prev">?</span>'}
       <div style="flex:1;min-width:190px">
         <input type="file" accept="image/*" data-photo-input="${esc(name)}" aria-label="Choisir une photo">
         <input name="${esc(name)}" id="f-${esc(name)}" value="${esc(v)}" placeholder="Choisir un fichier ou coller une URL publique" style="margin-top:.35rem">
@@ -2242,7 +2287,7 @@ async function uploadPhoto(file, fieldName) {
     const prev = row?.querySelector('.photo-prev');
     if (prev) {
       if (prev.tagName === 'IMG') prev.src = dataUrl;
-      else prev.outerHTML = `<img src="${esc(dataUrl)}" alt="" class="photo-prev">`;
+      else prev.outerHTML = `<img src="${esc(dataUrl)}" alt="Aperçu de la photo sélectionnée" class="photo-prev">`;
     }
     if (status) status.textContent = `Photo prête (${Math.round(blob.size / 1024)} Ko). Elle sera enregistrée quand tu cliqueras sur « Enregistrer » ou « Ajouter ».`;
     toast('Photo prête. Enregistre maintenant la carte ou l’événement.');
