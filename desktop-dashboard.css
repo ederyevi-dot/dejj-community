@@ -553,3 +553,21 @@ button.event .row .chip {white-space:normal;}
   button.event > .ev-thumb {width:58px;height:72px;}
   button.event h3 {font-size:1rem!important;}
 }
+
+
+/* V38 — garde-fou après la feuille desktop */
+.kicker,.mobile-eyebrow,.desktop-eyebrow,.saga-eyebrow,
+.hero::before,.hero::after,.saga-hero::before,.saga-hero::after,
+.spark,.tcg-spark,.tcg-holo,.tcg-glare,.tcg-sym,.pk-stars,
+.status-dot,.online-dot,.pulse,.blink,.mobile-news-dot,
+.curve,.wave,.hero-curve{display:none!important}
+.serif,h1 em,h2 em,h3 em{font-family:var(--f-body)!important;font-style:normal!important}
+.home-mobile .mobile-home-section,
+.home-desktop .desktop-panel,
+.home-desktop .desktop-news,
+.saga-timeline .saga-chapter,
+.saga-source{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+.official-event,.timeline-item,.saga-testimony,.fiche-section,
+.jewish-pages-intro,.saga-chapter,.history-dejj,
+.card-details .cd-block.anecdote,.card-details blockquote{border-left:0!important}
+.btn::before,.btn::after,.desktop-text-link::after,.desktop-agenda-link::after{content:none!important}
