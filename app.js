@@ -997,15 +997,15 @@ async function openBooster() {
     if (!adminOpening && logSnap.exists()) throw new Error('already');
     if (!adminOpening && (userSnap.data()?.lastBoosterDay || 0) >= day) throw new Error('already');
     const batch = writeBatch(db);
-    batch.set(logRef, { uid, day, cards: [...tally.keys()], counts: Object.fromEntries(tally), model, packSize: pack.length, adminOpening, createdAt: serverTimestamp() });
+    batch.set(logRef, { uid, day, cards: [...tally.keys()], counts: Object.fromEntries(tally), model, packSize: pack.length, adminOpening, createdAt: Timestamp.now() });
     if (!adminOpening) batch.update(userRef, { lastBoosterDay: day });
     cardIds.forEach((id, index) => {
       const n = tally.get(id);
       const current = cardSnaps[index].exists() ? cardSnaps[index].data() : null;
-      const update = { count: (Number(current?.count) || 0) + n, lastAt: serverTimestamp() };
+      const update = { count: (Number(current?.count) || 0) + n, lastAt: Timestamp.now() };
       if (!current) {
         update.cardId = id;
-        update.firstAt = serverTimestamp();
+        update.firstAt = Timestamp.now();
       } else {
         if (current.cardId !== undefined) update.cardId = current.cardId;
         if (current.firstAt !== undefined) update.firstAt = current.firstAt;
