@@ -1423,7 +1423,7 @@ function activityPrepField(name, label, type = 'text', rows = 2) {
   return `<label class="activity-sheet-slot slot-${name}" style="${style}"><span class="activity-sheet-label">${label}</span>${control}</label>`;
 }
 function pageAnimateurs() {
-  if (!can('animateur')) return `<span class="kicker">Espace réservé à l’équipe</span>${cut('Boîte à outils des animateurs','big')}<section class="block"><p>Cette bibliothèque est réservée aux animateurs, responsables et administrateurs. Connecte-toi avec un compte autorisé pour consulter les fiches.</p><a class="btn" href="#/compte">Connexion / Mon compte</a></section>`;
+  if (!S.user) return `<span class="kicker">Créer un compte pour continuer</span>${cut('Boîte à outils des animateurs','big')}<section class="block"><p>Crée un compte gratuit ou connecte-toi pour accéder aux fiches d’activités et aux pages de contenu juif.</p><a class="btn" href="#/compte">Créer un compte / Se connecter</a></section>`;
   const q = norm(animatorState.query);
   const selectedTheme = animatorState.theme;
   const items = FICHES_JUIVES.filter(f => (selectedTheme === 'tous' || String(f.theme_num) === selectedTheme) && (!q || norm([f.titre,f.sous_titre,f.theme_name,...(f.note_animateur?.points_cles||[]),...(f[animatorState.age]?.questions||[])].join(' ')).includes(q)));
