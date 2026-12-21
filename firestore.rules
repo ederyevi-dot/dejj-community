@@ -22,6 +22,18 @@ service cloud.firestore {
     }
     function ownerUser(uid) { return /databases/$(database)/documents/users/$(uid); }
     function dailyBoosterPath(uid) { return /databases/$(database)/documents/boosters/$(uid + '_' + today()); }
+    function eventPath(eventId) { return /databases/$(database)/documents/events/$(eventId); }
+    function eventIsPublished(eventId) {
+      let p = eventPath(eventId);
+      return exists(p) && get(p).data.get('published', true) == true;
+    }
+    function eventIsOpen(eventId) {
+      let p = eventPath(eventId);
+      return eventIsPublished(eventId) && get(p).data.get('registrationOpen', true) == true;
+    }
+    function ownRsvpPath(eventId) {
+      return /databases/$(database)/documents/events/$(eventId)/rsvps/$(request.auth.uid);
+    }
     function validPack(log) {
       return log.uid == request.auth.uid
         && log.day == today()
@@ -30,19 +42,32 @@ service cloud.firestore {
         && log.cards is list && log.cards.size() >= 1 && log.cards.size() <= 3
         && log.counts is map
         && log.counts.keys().hasOnly(log.cards)
-        && ((log.cards.size() == 1 && log.counts.get(log.cards[0], 0) == 3)
+        && ((log.cards.size() == 1
+            && log.cards[0] is string
+            && log.counts.get(log.cards[0], 0) is int
+            && log.counts.get(log.cards[0], 0) == 3)
           || (log.cards.size() == 2
+            && log.cards[0] is string && log.cards[1] is string
+            && log.cards[0] != log.cards[1]
+            && log.counts.get(log.cards[0], 0) is int
+            && log.counts.get(log.cards[1], 0) is int
             && log.counts.get(log.cards[0], 0) >= 1
             && log.counts.get(log.cards[1], 0) >= 1
             && log.counts.get(log.cards[0], 0) + log.counts.get(log.cards[1], 0) == 3)
           || (log.cards.size() == 3
+            && log.cards[0] is string && log.cards[1] is string && log.cards[2] is string
+            && log.cards[0] != log.cards[1] && log.cards[0] != log.cards[2] && log.cards[1] != log.cards[2]
+            && log.counts.get(log.cards[0], 0) is int
+            && log.counts.get(log.cards[1], 0) is int
+            && log.counts.get(log.cards[2], 0) is int
             && log.counts.get(log.cards[0], 0) == 1
             && log.counts.get(log.cards[1], 0) == 1
             && log.counts.get(log.cards[2], 0) == 1));
     }
     function validDailyBoosterForCard(uid, cardId, amount) {
       let p = dailyBoosterPath(uid);
-      return existsAfter(p)
+      return cardId is string && amount is int && amount >= 1 && amount <= 3
+        && existsAfter(p)
         && getAfter(p).data.uid == uid
         && getAfter(p).data.day == today()
         && getAfter(p).data.adminOpening == false
@@ -59,6 +84,8 @@ service cloud.firestore {
       // Création : rôle « member » obligatoire, quota de booster à zéro.
       allow create: if signedIn() && request.auth.uid == uid
         && request.resource.data.role == 'member'
+        && request.auth.token.email is string
+        && request.resource.data.email == request.auth.token.email
         && request.resource.data.lastBoosterDay == 0
         && request.resource.data.keys().hasOnly([
              'name', 'email', 'firstName', 'lastName', 'delegation', 'role', 'photoURL',
@@ -92,6 +119,7 @@ service cloud.firestore {
           && (isAdmin() || (
             getAfter(ownerUser(uid)).data.get('lastBoosterDay', 0) == today()
             && get(ownerUser(uid)).data.get('lastBoosterDay', 0) < today()
+            && validDailyBoosterForCard(uid, cardId, request.resource.data.count)
           ));
 
         allow update: if signedIn() && request.auth.uid == uid
@@ -101,6 +129,7 @@ service cloud.firestore {
           && (isAdmin() || (
             getAfter(ownerUser(uid)).data.get('lastBoosterDay', 0) == today()
             && get(ownerUser(uid)).data.get('lastBoosterDay', 0) < today()
+            && validDailyBoosterForCard(uid, cardId, request.resource.data.count - resource.data.count)
           ));
 
         allow delete: if isAdmin();
@@ -111,6 +140,7 @@ service cloud.firestore {
         allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
         // Une copie d'inscription ne contient que les champs strictement nécessaires.
         allow create, update: if signedIn() && request.auth.uid == uid
+          && eventIsOpen(eventId)
           && request.resource.data.keys().hasOnly(['eventId', 'answer', 'createdAt'])
           && request.resource.data.eventId == eventId
           && request.resource.data.answer in ['yes', 'no', 'wait']
@@ -218,6 +248,7 @@ service cloud.firestore {
       allow read: if signedIn() && (request.auth.uid == uid || isAnimateur());
       // Aucun champ libre (notamment e-mail ou téléphone) dans les inscriptions consultables par l'équipe.
       allow create, update: if signedIn() && request.auth.uid == uid
+        && eventIsOpen(eventId)
         && request.resource.data.keys().hasOnly(['uid', 'eventId', 'answer', 'createdAt'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.eventId == eventId
@@ -232,6 +263,7 @@ service cloud.firestore {
       allow read: if isAnimateur();
       // Le nom ne peut être écrit que dans le même lot qu'une inscription correspondante.
       allow create, update: if signedIn() && request.auth.uid == uid
+        && eventIsOpen(eventId)
         && request.resource.data.keys().hasOnly(['name', 'delegation', 'answer', 'createdAt'])
         && request.resource.data.name == profile().get('name', '')
         && request.resource.data.delegation == profile().get('delegation', '')
@@ -277,8 +309,12 @@ service cloud.firestore {
 
     match /events/{eventId}/stats/{docId} {
       allow read: if docId == 'public';
-      allow create: if signedIn() && docId == 'public' && validPublicStatsCreate(eventId);
+      allow create: if signedIn() && docId == 'public'
+        && eventIsOpen(eventId)
+        && validPublicStatsCreate(eventId);
       allow update: if signedIn() && docId == 'public'
+        && (eventIsOpen(eventId)
+          || (eventIsPublished(eventId) && exists(ownRsvpPath(eventId)) && !existsAfter(ownRsvpPath(eventId))))
         && validPublicStatsUpdate(eventId)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['yes', 'no', 'wait']);
       allow delete: if isResponsable();
