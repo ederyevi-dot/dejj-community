@@ -2482,7 +2482,7 @@ document.addEventListener('click', async (e) => {
       const printRoot = document.createElement('div');
       printRoot.id = 'dejj-activity-print';
       printRoot.style.display = 'none';
-      printRoot.innerHTML = '<main class="dejj-print-sheet"><img src="' + safe(new URL('/fiche-activite-dejj.jpg', location.origin).href) + '" alt="">' + content + '</main>';
+      printRoot.innerHTML = '<main class="dejj-print-sheet"><img src="' + safe(new URL('/fiche-activite-dejj.jpg', location.origin).href) + '" alt="Modèle officiel de fiche d’activité DEJJ">' + content + '</main>';
       document.head.appendChild(printStyles);
       document.body.appendChild(printRoot);
       const image = printRoot.querySelector('img');
