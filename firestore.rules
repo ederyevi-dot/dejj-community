@@ -86,9 +86,11 @@ service cloud.firestore {
         && request.resource.data.role == 'member'
         && request.auth.token.email is string
         && request.resource.data.email == request.auth.token.email
+        && request.resource.data.age is int
+        && request.resource.data.age >= 15 && request.resource.data.age <= 120
         && request.resource.data.lastBoosterDay == 0
         && request.resource.data.keys().hasOnly([
-             'name', 'email', 'firstName', 'lastName', 'delegation', 'role', 'photoURL',
+             'name', 'email', 'firstName', 'lastName', 'age', 'delegation', 'role', 'photoURL',
              'animatorSince', 'trainingPlan', 'createdAt', 'lastBoosterDay',
              'notifyEvents', 'notifyCards', 'notifyContent'
            ]);
@@ -105,7 +107,12 @@ service cloud.firestore {
         );
 
       // L'administrateur peut tout modifier (dont les rôles) et supprimer un compte de données.
-      allow update, delete: if isAdmin();
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.email == resource.data.email
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['name', 'delegation', 'photoURL', 'notifyEvents', 'notifyCards', 'notifyContent', 'lastBoosterDay']);
+      allow delete: if signedIn() && (request.auth.uid == uid || isAdmin());
 
       // --- Collection personnelle (album) ---
       match /collection/{cardId} {
@@ -132,7 +139,7 @@ service cloud.firestore {
             && validDailyBoosterForCard(uid, cardId, request.resource.data.count - resource.data.count)
           ));
 
-        allow delete: if isAdmin();
+        allow delete: if signedIn() && (request.auth.uid == uid || isAdmin());
       }
 
       // Copie privée des inscriptions du membre (évite les index composites et les lectures croisées).
@@ -176,7 +183,7 @@ service cloud.firestore {
     // Un document par membre et par jour : empêche une seconde ouverture, même depuis un autre appareil.
     match /boosters/{logId} {
       function isMine() { return signedIn() && logId.matches('^' + request.auth.uid + '_[0-9]{8}(_admin_[0-9]+_[a-z0-9]+)?$'); }
-      allow read: if isMine() || isAdmin();
+      allow read: if isMine() || isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['uid','day','cards','counts','model','packSize','adminOpening','createdAt'])
         && request.resource.data.uid == request.auth.uid
@@ -194,7 +201,8 @@ service cloud.firestore {
               && request.resource.data.packSize == 3
               && logId == request.auth.uid + '_' + today()
               && get(ownerUser(request.auth.uid)).data.get('lastBoosterDay', 0) < today()));
-      allow update, delete: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
     }
 
     // ---------------------- Contenus publics ----------------------
