@@ -3158,6 +3158,7 @@ body{background:#f4f7fb!important;color:var(--ink)}
   .opening-cards{width:min(38vw,132px);top:17%}
 }
 @media(prefers-reduced-motion:reduce){
+  .djFoil.tear .djCrimp:not(.end){animation:none;opacity:0}
   .opening-cards.emerging{animation:none;opacity:1;clip-path:none;transform:translateX(-50%) translateY(-34%)}
   .djFoil.tear .djMouth{animation:none;opacity:.98;transform:translateZ(8cqw) scaleY(1)}
   .djFoil.tear .djTearFlap{animation:none;opacity:.94;transform:translateY(-5cqw) rotateZ(-8deg)}
