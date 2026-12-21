@@ -1366,6 +1366,38 @@ function activityPrepDraft() {
 function activityPrepValues(form) {
   return Object.fromEntries([...form.querySelectorAll('[data-prep-field]')].map(el => [el.name, String(el.value || '')]));
 }
+async function downloadActivityTemplate(button) {
+  if (!button) return;
+  const original = button.textContent;
+  button.disabled = true;
+  button.textContent = 'Téléchargement…';
+  try {
+    const response = await fetch(assetUrl('fiche-activite-dejj.pdf'), { cache: 'no-store' });
+    if (!response.ok) throw new Error(`PDF indisponible (${response.status})`);
+    const blob = await response.blob();
+    const objectUrl = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
+    const link = document.createElement('a');
+    link.href = objectUrl;
+    link.download = 'fiche-activite-dejj.pdf';
+    link.rel = 'noopener';
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 30000);
+    const status = $('#prep-saved');
+    if (status) { status.textContent = 'PDF vierge téléchargé ✓'; status.classList.add('is-saved'); }
+    toast('Le PDF vierge a été téléchargé.');
+  } catch (error) {
+    console.error('activity template download failed', error);
+    const fallback = assetUrl('fiche-activite-dejj.pdf');
+    window.open(fallback, '_blank', 'noopener,noreferrer');
+    toast('Le téléchargement direct a échoué : le PDF vierge a été ouvert dans un nouvel onglet.');
+  } finally {
+    button.disabled = false;
+    button.textContent = original;
+  }
+}
 async function saveActivityDraft(form) {
   const data = activityPrepValues(form);
   try { localStorage.setItem('dejj-activity-prep', JSON.stringify(data)); } catch {}
@@ -1400,7 +1432,7 @@ function pageAnimateurs() {
     <p class="serif" style="font-size:1.08rem;max-width:52rem">La boîte à outils distingue les activités à préparer des pages de contenu juif. Ces pages sont proposées le matin aux enfants qui ne souhaitent pas participer à la tephila.</p>
     <section class="block animator-activities"><span class="kicker">Priorité · activités</span><h2 class="serif">Préparer une activité</h2><p>La fiche d’activité sert à concevoir une activité à part entière. Elle reste indépendante des pages de contenu juif : on ne transforme pas une page en activité et une activité n’est pas une page de contenu.</p></section>
     <details class="block animator-downloads activity-prep-print" style="margin:1rem 0"><summary class="activity-prep-summary"><strong>Fiche officielle DEJJ</strong><span>Ouvrir pour préparer ou imprimer une activité</span></summary>
-      <p>Renseigne la fiche puis télécharge-la remplie en PDF sur le modèle officiel. Le brouillon reste aussi enregistré sur cet appareil.</p><a class="btn ghost activity-pdf-link" href="${esc(assetUrl('fiche-activite-dejj.pdf'))}" download="fiche-activite-dejj.pdf">Télécharger le PDF vierge</a>
+      <p>Renseigne la fiche puis télécharge-la remplie en PDF sur le modèle officiel. Le brouillon reste aussi enregistré sur cet appareil.</p><button class="btn ghost activity-pdf-link" type="button" data-act="download-activity-template">Télécharger le PDF vierge</button>
       <form id="activity-prep-form" class="activity-prep-form">
         <div class="activity-sheet" role="group" aria-label="Fiche d’activité DEJJ">
           <img class="activity-sheet-art" src="${esc(assetUrl('fiche-activite-dejj.jpg'))}" alt="Aperçu de la fiche officielle d’activité DEJJ">
@@ -2333,6 +2365,9 @@ document.addEventListener('click', async (e) => {
   if (!t) { if (e.target.id === 'modal') closeModal(); return; }
   const a = t.dataset.act, id = t.dataset.id;
   switch (a) {
+    case 'download-activity-template':
+      await downloadActivityTemplate(t);
+      break;
     case 'jump-saga': {
       document.getElementById(t.dataset.target)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       break;
