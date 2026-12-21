@@ -525,11 +525,19 @@ function isMarseilleEvent(e) {
     ? /marseille|bouches[- ]du[- ]rh[oô]ne|\b13\d{3}\b|\b13\b/i.test(where)
     : where.includes(String(S.del || '').toLowerCase());
 }
+function eventDate(e) {
+  const date = toDate(e?.date);
+  return date instanceof Date && Number.isFinite(date.getTime()) ? date : null;
+}
 function upcomingEvents() {
   const now = Date.now() - 3 * 36e5;
   return S.events
-    .filter((e) => e.published !== false && isMarseilleEvent(e) && toDate(e.date) && toDate(e.date).getTime() >= now)
-    .sort((a, b) => toDate(a.date) - toDate(b.date));
+    .map((event) => ({ event, date: eventDate(event) }))
+    // Les événements publiés sont communs à l'agenda : la délégation est affichée
+    // dans la fiche, mais ne doit pas masquer un événement public à l'accueil.
+    .filter(({ event, date }) => event.published === true && date && date.getTime() >= now)
+    .sort((a, b) => a.date - b.date)
+    .map(({ event }) => event);
 }
 
 // Compteurs publics par événement (document events/{id}/stats/public) : aucune donnée personnelle.
@@ -805,8 +813,11 @@ function newsItem(n) {
 function pageAgenda() {
   const evs = upcomingEvents();
   const past = S.events
-    .filter((e) => e.published !== false && isMarseilleEvent(e) && !evs.includes(e) && toDate(e.date))
-    .sort((a, b) => toDate(b.date) - toDate(a.date)).slice(0, 6);
+    .map((event) => ({ event, date: eventDate(event) }))
+    .filter(({ event, date }) => event.published === true && date && !evs.includes(event))
+    .sort((a, b) => b.date - a.date)
+    .slice(0, 6)
+    .map(({ event }) => event);
   let html = `<span class="kicker">Calendrier · Marseille</span>${cut('Agenda', 'big')}`;
   if (!S.user) html += `<div class="block" style="margin-top:1rem"><p>Connecte-toi pour t’inscrire aux événements et voir les places restantes.</p><a class="btn" href="#/compte">Connexion</a></div>`;
   if (!evs.length) html += '<div class="empty" style="margin-top:1rem">Aucun événement à venir.</div>';
