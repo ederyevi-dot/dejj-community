@@ -21,6 +21,35 @@ service cloud.firestore {
       return request.time.year() * 10000 + request.time.month() * 100 + request.time.day();
     }
     function ownerUser(uid) { return /databases/$(database)/documents/users/$(uid); }
+    function dailyBoosterPath(uid) { return /databases/$(database)/documents/boosters/$(uid + '_' + today()); }
+    function validPack(log) {
+      return log.uid == request.auth.uid
+        && log.day == today()
+        && log.adminOpening == false
+        && log.packSize == 3
+        && log.cards is list && log.cards.size() >= 1 && log.cards.size() <= 3
+        && log.counts is map
+        && log.counts.keys().hasOnly(log.cards)
+        && ((log.cards.size() == 1 && log.counts.get(log.cards[0], 0) == 3)
+          || (log.cards.size() == 2
+            && log.counts.get(log.cards[0], 0) >= 1
+            && log.counts.get(log.cards[1], 0) >= 1
+            && log.counts.get(log.cards[0], 0) + log.counts.get(log.cards[1], 0) == 3)
+          || (log.cards.size() == 3
+            && log.counts.get(log.cards[0], 0) == 1
+            && log.counts.get(log.cards[1], 0) == 1
+            && log.counts.get(log.cards[2], 0) == 1));
+    }
+    function validDailyBoosterForCard(uid, cardId, amount) {
+      let p = dailyBoosterPath(uid);
+      return existsAfter(p)
+        && getAfter(p).data.uid == uid
+        && getAfter(p).data.day == today()
+        && getAfter(p).data.adminOpening == false
+        && getAfter(p).data.packSize == 3
+        && cardId in getAfter(p).data.cards
+        && getAfter(p).data.counts.get(cardId, 0) == amount;
+    }
 
     // ---------------------- Profils ----------------------
     match /users/{uid} {
@@ -32,7 +61,8 @@ service cloud.firestore {
         && request.resource.data.role == 'member'
         && request.resource.data.lastBoosterDay == 0
         && request.resource.data.keys().hasOnly([
-             'name', 'email', 'delegation', 'role', 'photoURL', 'createdAt', 'lastBoosterDay',
+             'name', 'email', 'firstName', 'lastName', 'delegation', 'role', 'photoURL',
+             'animatorSince', 'trainingPlan', 'createdAt', 'lastBoosterDay',
              'notifyEvents', 'notifyCards', 'notifyContent'
            ]);
 
@@ -58,19 +88,21 @@ service cloud.firestore {
         allow create: if signedIn() && request.auth.uid == uid
           && request.resource.data.cardId == cardId
           && request.resource.data.count is int
-          && request.resource.data.count >= 1 && request.resource.data.count <= 20
+          && request.resource.data.count >= 1 && request.resource.data.count <= 3
           && (isAdmin() || (
             getAfter(ownerUser(uid)).data.get('lastBoosterDay', 0) == today()
             && get(ownerUser(uid)).data.get('lastBoosterDay', 0) < today()
+            && validDailyBoosterForCard(uid, cardId, request.resource.data.count)
           ));
 
         allow update: if signedIn() && request.auth.uid == uid
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count', 'lastAt'])
           && request.resource.data.count > resource.data.count
-          && request.resource.data.count <= resource.data.count + 20
+          && request.resource.data.count <= resource.data.count + 3
           && (isAdmin() || (
             getAfter(ownerUser(uid)).data.get('lastBoosterDay', 0) == today()
             && get(ownerUser(uid)).data.get('lastBoosterDay', 0) < today()
+            && validDailyBoosterForCard(uid, cardId, request.resource.data.count - resource.data.count)
           ));
 
         allow delete: if isAdmin();
@@ -99,18 +131,40 @@ service cloud.firestore {
           && request.resource.data.ua.size() <= 120;
         allow delete: if signedIn() && request.auth.uid == uid;
       }
+
+      match /activitySheets/{sheetId} {
+        allow read: if signedIn() && request.auth.uid == uid;
+        allow create, update: if signedIn() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly([
+            'title','age','duration','objectives','theme','place','materials','steps',
+            'roles','safety','assessment','updatedAt'
+          ])
+          && request.resource.data.updatedAt is timestamp;
+        allow delete: if signedIn() && request.auth.uid == uid;
+      }
     }
 
     // ---------------------- Journal des boosters ----------------------
     // Un document par membre et par jour : empêche une seconde ouverture, même depuis un autre appareil.
     match /boosters/{logId} {
-      function isMine() { return signedIn() && logId.split('_')[0] == request.auth.uid; }
+      function isMine() { return signedIn() && logId.matches('^' + request.auth.uid + '_[0-9]{8}(_admin_[0-9]+_[a-z0-9]+)?$'); }
       allow read: if isMine() || isAdmin();
-      allow create: if isMine()
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid','day','cards','counts','model','packSize','adminOpening','createdAt'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.day == today()
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.cards is list
+        && request.resource.data.counts is map
         && !exists(/databases/$(database)/documents/boosters/$(logId))
-        && (isAdmin() || get(ownerUser(request.auth.uid)).data.get('lastBoosterDay', 0) < today());
+        && ((isAdmin() && request.resource.data.adminOpening == true
+              && logId.matches('^' + request.auth.uid + '_[0-9]{8}_admin_[0-9]+_[a-z0-9]+$')
+              && request.resource.data.packSize == 3
+              && request.resource.data.cards.size() >= 1 && request.resource.data.cards.size() <= 3)
+          || (!isAdmin()
+              && logId == request.auth.uid + '_' + today()
+              && validPack(request.resource.data)
+              && get(ownerUser(request.auth.uid)).data.get('lastBoosterDay', 0) < today()));
       allow update, delete: if isAdmin();
     }
 
