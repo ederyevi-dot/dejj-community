@@ -8,7 +8,7 @@ import { FICHES_JUIVES } from './fiches-juives.js';
 // fonctionne sans aucun appel réseau. En production, les modules officiels sont récupérés au démarrage.
 let app = null, auth = null, db = null;
 let initializeApp, getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-  signOut, sendPasswordResetEmail, updateProfile,
+  signOut, sendPasswordResetEmail, updateProfile, deleteUser,
   getFirestore, collection, collectionGroup, doc, getDoc, getDocs, setDoc, deleteDoc, updateDoc,
   onSnapshot, writeBatch, runTransaction, increment, serverTimestamp, Timestamp, query, where, orderBy, limit;
 
@@ -27,7 +27,7 @@ if (CONFIGURED && !DEMO) {
       import(base + 'firebase-app-check.js')
     ]);
     ({ initializeApp } = mApp);
-    ({ getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } = mAuth);
+    ({ getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile, deleteUser } = mAuth);
     ({ getFirestore, collection, collectionGroup, doc, getDoc, getDocs, setDoc, deleteDoc, updateDoc, onSnapshot,
        writeBatch, runTransaction, increment, serverTimestamp, Timestamp, query, where, orderBy, limit } = mStore);
     app = initializeApp(firebaseConfig);
@@ -280,7 +280,10 @@ const SEO_ROUTES = {
   '#/animateurs': { title: 'Boîte à outils des animateurs | DEJJ Community', description: 'Ressources pédagogiques, fiches d’activités et contenus juifs pour les animateurs du DEJJ.', path: '/animateurs/' },
   '#/album': { title: 'Album de cartes DEJJ Community', description: 'Consultez votre collection de cartes DEJJ Community.', path: '/album/', private: true },
   '#/compte': { title: 'Mon compte | DEJJ Community', description: 'Connectez-vous à votre espace personnel DEJJ Community.', path: '/compte/', private: true },
-  '#/admin': { title: 'Administration | DEJJ Community', description: 'Espace d’administration DEJJ Community.', path: '/admin/', private: true }
+  '#/admin': { title: 'Administration | DEJJ Community', description: 'Espace d’administration DEJJ Community.', path: '/admin/', private: true },
+  '#/mentions-legales': { title: 'Mentions légales | DEJJ Community', description: 'Identité et hébergement de DEJJ Community.', path: '/mentions-legales/' },
+  '#/confidentialite': { title: 'Confidentialité | DEJJ Community', description: 'Politique de confidentialité et gestion des données personnelles.', path: '/confidentialite/' },
+  '#/cgu': { title: 'Conditions d’utilisation | DEJJ Community', description: 'Conditions d’utilisation de DEJJ Community.', path: '/cgu/' }
 };
 function seoMeta(name, content) {
   let el = document.head.querySelector(`meta[name="${name}"]`);
@@ -364,6 +367,9 @@ function render() {
   else if (r === '#/animateurs') html = pageAnimateurs();
   else if (r === '#/infos') { location.replace('#/'); html = pageHome(); }
   else if (r === '#/chabbat') html = pageChabbat();
+  else if (r === '#/mentions-legales') html = pageLegalMentions();
+  else if (r === '#/confidentialite') html = pagePrivacy();
+  else if (r === '#/cgu') html = pageTerms();
   else if (r === '#/compte') html = pageAccount();
   else if (r.startsWith('#/admin')) html = pageAdmin();
   else html = pageHome();
@@ -1575,6 +1581,56 @@ function photoField(v = '', name = 'image') {
     </div>`;
 }
 
+
+function legalLayout(title, body) {
+  return `<article class="block legal-page"><h1 class="serif">${title}</h1>${body}<p class="legal-links"><a href="#/mentions-legales">Mentions légales</a> · <a href="#/confidentialite">Confidentialité</a> · <a href="#/cgu">Conditions d’utilisation</a></p></article>`;
+}
+function pageLegalMentions() {
+  return legalLayout('Mentions légales', `
+    <h2>Éditeur</h2>
+    <p><b>Responsable déclaré :</b> Evi Edery</p>
+    <p><b>Contact :</b> <a href="mailto:ederyevi@gmail.com">ederyevi@gmail.com</a></p>
+    <p><b>Adresse postale :</b> à compléter avant toute ouverture publique.</p>
+    <p>DEJJ Community est un projet personnel destiné aux animateurs et responsables du DEJJ. Il ne s’agit pas d’un service officiel du DEJJ tant qu’une validation écrite de l’association n’a pas été obtenue.</p>
+    <h2>Hébergement et services techniques</h2>
+    <p>Le site est publié via Cloudflare Pages. L’authentification, la base de données et les notifications utilisent Firebase/Google. Les polices web sont fournies par Google Fonts.</p>
+    <h2>Propriété intellectuelle</h2>
+    <p>Les logos, textes, photos, cartes et contenus appartiennent à leurs auteurs ou titulaires de droits. Toute réutilisation externe nécessite leur autorisation ou une licence applicable.</p>
+  `);
+}
+function pagePrivacy() {
+  return legalLayout('Politique de confidentialité', `
+    <p>Cette politique explique les données utilisées par DEJJ Community.</p>
+    <h2>Responsable du traitement</h2>
+    <p>Evi Edery — <a href="mailto:ederyevi@gmail.com">ederyevi@gmail.com</a>.</p>
+    <h2>Données collectées</h2>
+    <p>Lors de la création d’un compte : prénom, nom, e-mail, délégation, âge déclaré, ancienneté d’animation et projet de formation. L’application peut aussi enregistrer les inscriptions aux événements, les cartes obtenues, les brouillons de fiches et, uniquement après activation, un jeton de notification.</p>
+    <h2>Finalités et bases</h2>
+    <p>Ces données servent à créer le compte, afficher les fonctions réservées aux animateurs, gérer les inscriptions, enregistrer la collection et envoyer les alertes demandées. Les données nécessaires au service sont traitées pour l’exécution du service ; les notifications reposent sur l’autorisation de l’utilisateur.</p>
+    <h2>Durée et suppression</h2>
+    <p>Les données du compte sont conservées tant que le compte existe. Chaque utilisateur peut demander la suppression depuis son profil ; les données du compte et ses sous-collections sont alors supprimées. Les journaux techniques éventuellement conservés par les prestataires suivent leurs propres délais légaux et techniques.</p>
+    <h2>Destinataires et transferts</h2>
+    <p>Les données peuvent être traitées par Firebase/Google et Cloudflare pour fournir l’hébergement, l’authentification, Firestore et les notifications. Aucun fichier n’est vendu ni utilisé pour de la publicité personnalisée.</p>
+    <h2>Droits</h2>
+    <p>Tu peux demander l’accès, la rectification, la suppression ou la limitation du traitement à <a href="mailto:ederyevi@gmail.com">ederyevi@gmail.com</a>. Tu peux également saisir la CNIL.</p>
+    <h2>Mineurs</h2>
+    <p>L’inscription est réservée aux personnes âgées d’au moins 15 ans. L’âge est demandé à l’inscription ; une personne de moins de 15 ans ne peut pas créer de compte.</p>
+  `);
+}
+function pageTerms() {
+  return legalLayout('Conditions d’utilisation', `
+    <p>DEJJ Community fournit des outils internes pour les animateurs et responsables : agenda, inscriptions, fiches, ressources, Chabbat et collection de cartes.</p>
+    <h2>Compte</h2>
+    <p>L’utilisateur doit fournir des informations exactes, garder son mot de passe confidentiel et demander la suppression de son compte s’il ne souhaite plus utiliser le service.</p>
+    <h2>Utilisation autorisée</h2>
+    <p>Les listes de participants et les ressources internes ne doivent pas être copiées, diffusées ou utilisées en dehors du cadre prévu. Les contenus historiques provenant de tiers restent soumis à leurs droits.</p>
+    <h2>Disponibilité</h2>
+    <p>Le service est fourni sans garantie de disponibilité permanente. Les horaires de Chabbat doivent être vérifiés auprès de la communauté locale.</p>
+    <h2>Contact</h2>
+    <p>Pour toute question : <a href="mailto:ederyevi@gmail.com">ederyevi@gmail.com</a>.</p>
+  `);
+}
+
 function pageAccount() {
   if (!S.user) {
     const reg = S.authMode === 'register';
@@ -1586,6 +1642,8 @@ function pageAccount() {
       <form data-form="auth">
         ${reg ? `<label class="f" for="a-first-name">Prénom</label><input id="a-first-name" name="firstName" required maxlength="60" autocomplete="given-name">
         <label class="f" for="a-last-name">Nom de famille</label><input id="a-last-name" name="lastName" required maxlength="80" autocomplete="family-name">
+        <label class="f" for="a-age">Âge</label><input id="a-age" name="age" type="number" min="15" max="120" required inputmode="numeric" autocomplete="bday-year">
+        <p class="muted age-notice">L’inscription est réservée aux personnes âgées de 15 ans ou plus.</p>
         <label class="f" for="a-del">Délégation</label><select id="a-del" name="delegation" required><option value="" selected disabled>Choisir une délégation</option>${cities.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join('')}</select>
         <label class="f" for="a-animator-since">Depuis combien de temps es-tu animateur ?</label><select id="a-animator-since" name="animatorSince" required>
           <option value="" selected disabled>Choisir une réponse</option><option value="not-yet">Je ne suis pas encore animateur</option><option value="under-1">Moins d’un an</option><option value="1-3">Entre 1 et 3 ans</option><option value="over-3">Plus de 3 ans</option>
@@ -1595,7 +1653,8 @@ function pageAccount() {
         </select>` : ''}
         <label class="f" for="a-mail">E-mail</label><input id="a-mail" name="email" type="email" required autocomplete="email">
         <label class="f" for="a-pw">Mot de passe</label><input id="a-pw" name="password" type="password" required minlength="6" autocomplete="${reg ? 'new-password' : 'current-password'}">
-        <p class="muted" style="font-size:.82rem">En créant un compte, tu acceptes l’enregistrement de ton prénom, de ton nom de famille, de ton e-mail, de ta délégation, de ton ancienneté et de tes projets de formation pour le fonctionnement de l’application. Ces réponses sont réservées aux administrateurs ; les animateurs et responsables voient ton nom et ta délégation.</p>
+        <label class="chk legal-consent"><input type="checkbox" name="legalConsent" required> J’ai lu et j’accepte les <a href="#/confidentialite">règles de confidentialité</a> et les <a href="#/cgu">conditions d’utilisation</a>.</label>
+        <p class="muted" style="font-size:.82rem">Les données servent au fonctionnement de l’application. Les animateurs et responsables voient ton nom et ta délégation ; les e-mails restent réservés aux administrateurs.</p>
         <p class="err" id="auth-err" hidden></p>
         <div class="form-actions"><button class="btn" type="submit">${reg ? 'Créer mon compte' : 'Me connecter'}</button>
           <button class="btn ghost" type="button" data-act="authmode">${reg ? 'J’ai déjà un compte' : 'Créer un compte'}</button></div>
@@ -1624,6 +1683,10 @@ function pageAccount() {
         <label class="chk"><input type="checkbox" name="notifyContent" ${p.notifyContent !== false ? 'checked' : ''}> Nouveaux contenus (anecdotes et quiz)</label>`}
         <div class="form-actions"><button class="btn" type="submit">Enregistrer</button><button class="btn navy" type="button" data-act="logout">Se déconnecter</button></div>
       </form>
+      <hr>
+      <h3 class="serif">Supprimer mon compte</h3>
+      <p class="muted">Cette action supprime ton profil, tes inscriptions, tes cartes enregistrées, tes fiches et tes jetons de notification. Elle est définitive.</p>
+      <button class="btn danger" type="button" data-act="delete-account">Supprimer définitivement mon compte</button>
     </section>
     <section class="block alt">
       <h3 class="serif">Mes statistiques</h3>
@@ -2580,6 +2643,7 @@ document.addEventListener('click', async (e) => {
     }
     case 'authmode': S.authMode = S.authMode === 'login' ? 'register' : 'login'; render(); break;
     case 'logout': if (auth) await signOut(auth); go('#/'); break;
+    case 'delete-account': await deleteOwnAccount(); break;
     case 'resetpw': {
       const mail = $('#a-mail')?.value;
       if (!mail) return showAuthErr('Saisis ton e-mail puis clique sur « Mot de passe oublié ».');
@@ -2787,11 +2851,14 @@ document.addEventListener('submit', async (e) => {
       if (S.authMode === 'register') {
         const firstName = String(fd.get('firstName')).trim();
         const lastName = String(fd.get('lastName')).trim();
+        const age = Number(fd.get('age'));
+        if (!Number.isInteger(age) || age < 15 || age > 120) return showAuthErr('L’inscription est réservée aux personnes âgées de 15 ans ou plus.');
+        if (fd.get('legalConsent') !== 'on') return showAuthErr('Tu dois accepter les règles de confidentialité et les conditions d’utilisation.');
         const name = `${firstName} ${lastName}`;
         const delegation = String(fd.get('delegation'));
         const animatorSince = String(fd.get('animatorSince'));
         const trainingPlan = String(fd.get('trainingPlan'));
-        S.pendingProfile = { name, firstName, lastName, delegation, animatorSince, trainingPlan };
+        S.pendingProfile = { name, firstName, lastName, age, delegation, animatorSince, trainingPlan };
         const cred = await createUserWithEmailAndPassword(auth, email, pw);
         await updateProfile(cred.user, { displayName: name }).catch(() => {});
         toast('Bienvenue au DEJJ ! Ton compte est créé (rôle membre).');
@@ -2942,6 +3009,35 @@ function startUser(uid) {
   // (voir loadRsvpNames), pour ne jamais exposer les données personnelles aux autres membres.
 }
 
+
+async function deleteOwnAccount() {
+  if (!S.user) return toast('Aucun compte connecté.');
+  if (!confirm('Supprimer définitivement ton compte et tes données ? Cette action est irréversible.')) return;
+  if (DEMO) {
+    const uid = S.user.uid;
+    delete D.users[uid]; delete D.collections[uid]; delete D.myRsvps[uid];
+    Object.keys(D.boosters || {}).filter((k) => k.startsWith(uid + '_')).forEach((k) => delete D.boosters[k]);
+    demoPersist(); S.user = null; startDemoData(); go('#/'); return toast('Compte supprimé.');
+  }
+  if (!db || !auth?.currentUser || !deleteUser) return toast('Suppression indisponible : reconnecte-toi puis réessaie.');
+  const uid = S.user.uid;
+  try {
+    for (const sub of ['collection', 'rsvps', 'pushTokens', 'activitySheets']) {
+      const snap = await getDocs(collection(db, 'users', uid, sub));
+      await Promise.all(snap.docs.map((item) => deleteDoc(item.ref)));
+    }
+    const logs = await getDocs(query(collection(db, 'boosters'), where('uid', '==', uid)));
+    await Promise.all(logs.docs.map((item) => deleteDoc(item.ref)));
+    await deleteDoc(doc(db, 'users', uid));
+    await deleteUser(auth.currentUser);
+    toast('Compte supprimé.');
+    go('#/');
+  } catch (er) {
+    console.error('delete-account', er);
+    toast(er.code === 'auth/requires-recent-login' ? 'Reconnecte-toi avant de supprimer ton compte.' : 'Suppression impossible : ' + (er.message || er.code));
+  }
+}
+
 async function ensureProfile(user) {
   if (!db) return;
   const ref = doc(db, 'users', user.uid);
@@ -2950,7 +3046,7 @@ async function ensureProfile(user) {
   const p = S.pendingProfile || {};
   const profile = {
     name: p.name || user.displayName || (user.email || '').split('@')[0], email: user.email || '',
-    firstName: p.firstName || '', lastName: p.lastName || '',
+    firstName: p.firstName || '', lastName: p.lastName || '', age: Number(p.age || 0),
     delegation: p.delegation || S.del, role: 'member', photoURL: '',
     animatorSince: p.animatorSince || '', trainingPlan: p.trainingPlan || 'none',
     notifyEvents: true, notifyCards: true, notifyContent: true,
