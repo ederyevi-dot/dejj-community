@@ -2723,7 +2723,13 @@ document.addEventListener('submit', async (e) => {
 /* ============================== Données en temps réel ============================== */
 const unsubs = [];
 function listen(name, coll, mapFn) {
-  unsubs.push(onSnapshot(collection(db, coll), (snap) => {
+  // Les règles Firestore autorisent la lecture publique uniquement des contenus
+  // publiés. Une requête sans filtre est rejetée dès qu'un brouillon existe.
+  const publicCollections = new Set(['events', 'news', 'anecdotes', 'quiz', 'parashot']);
+  const source = publicCollections.has(coll)
+    ? query(collection(db, coll), where('published', '==', true))
+    : collection(db, coll);
+  unsubs.push(onSnapshot(source, (snap) => {
     S[name] = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     if (mapFn) mapFn();
     if (name === 'events') syncEventStats();
@@ -2815,6 +2821,18 @@ async function ensureProfile(user) {
   await setDoc(ref, profile);
   S.profile = { id: user.uid, ...profile };
 }
+async function ensureProfileWithRetry(user) {
+  let lastError;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try { await ensureProfile(user); return; }
+    catch (error) {
+      lastError = error;
+      if (!['permission-denied', 'unavailable', 'deadline-exceeded'].includes(error?.code) || attempt === 2) throw error;
+      await sleep(1200 * (attempt + 1));
+    }
+  }
+  throw lastError;
+}
 
 function startDemoUser() {
   if (!D) demoLoad();
@@ -2860,7 +2878,7 @@ if (CONFIGURED && !DEMO) {
   onAuthStateChanged(auth, async (user) => {
     S.user = user;
     if (user) {
-      try { await ensureProfile(user); } catch (e) { console.error(e); toast('Profil indisponible : vérifie les règles Firestore.'); }
+      try { await ensureProfileWithRetry(user); } catch (e) { console.error(e); toast('Profil indisponible : vérifie les règles Firestore ou App Check.'); }
       startUser(user.uid);
       if (!localStorage.getItem('dejj-seen-events')) localStorage.setItem('dejj-seen-events', String(Date.now()));
     } else {
