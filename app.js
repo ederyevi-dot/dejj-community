@@ -832,8 +832,9 @@ function renderModal() {
     const d = toDate(ev.date); const st = evStats(ev);
     let actions = '';
     const registrationEnabled = ev.registrationOpen !== false;
+    const registrationUrl = safeExternalUrl(ev.registrationUrl);
     if (!registrationEnabled) actions = '<p class="muted">Les inscriptions ne sont pas ouvertes pour cet événement.</p>';
-    else if (ev.registrationUrl && safeExternalUrl(ev.registrationUrl)) actions = `<a class="btn" href="${esc(safeExternalUrl(ev.registrationUrl))}" target="_blank" rel="noopener noreferrer">S’inscrire</a>`;
+    else if (registrationUrl) actions = `<a class="btn" href="${esc(registrationUrl)}" target="_blank" rel="noopener noreferrer">S’inscrire</a>`;
     else if (ev.registrationUrl) actions = '<p class="muted">Lien d’inscription indisponible : adresse HTTPS invalide.</p>';
     else if (!S.user) actions = '<a class="btn" href="#/compte">Connecte-toi pour participer</a>';
     else if (st.capN) {
