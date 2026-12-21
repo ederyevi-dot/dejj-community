@@ -515,16 +515,6 @@ function nextBoosterText() {
 }
 
 /* ============================== Page : Accueil ============================== */
-function isMarseilleEvent(e) {
-  const selected = norm(S.del || 'Marseille');
-  const eventDelegation = norm(e.delegation || e.city || '');
-  if (eventDelegation) return eventDelegation === selected;
-  const where = [e.location, e.place, e.address, e.region].filter(Boolean).join(' ').toLowerCase();
-  if (!where) return true;
-  return selected === 'marseille'
-    ? /marseille|bouches[- ]du[- ]rh[oô]ne|\b13\d{3}\b|\b13\b/i.test(where)
-    : where.includes(String(S.del || '').toLowerCase());
-}
 function eventDate(e) {
   const date = toDate(e?.date);
   return date instanceof Date && Number.isFinite(date.getTime()) ? date : null;
