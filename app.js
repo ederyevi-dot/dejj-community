@@ -1980,7 +1980,13 @@ async function saveAdmin(form) {
     data.expiresAt = new Date(Date.now() + days * 86400000);
   }
   let id = S.adm.edit?.id;
-  if (S.adm.tab === 'events' && !S.adm.edit) data.published = true;
+  if (S.adm.tab === 'events') {
+    if (!(data.date instanceof Date) || Number.isNaN(data.date.getTime())) {
+      return toast('Date de début invalide.');
+    }
+    if (!S.adm.edit) data.published = true;
+    data.published = data.published === true;
+  }
   if (!id) {
     if (cfg.id) {
       let raw = String(fd.get('__id') || '').trim();
@@ -2756,16 +2762,23 @@ function listen(name, coll, mapFn) {
     if (name === 'events') syncEventStats();
     refresh();
   }, (er) => {
-    console.warn(coll, er.code);
-    if (er.code === 'permission-denied' && !DEMO) {
+    console.error('Firestore listener failed', { collection: coll, code: er.code, message: er.message });
+    if (coll === 'events') {
+      S.events = [];
+      const banner = $('#cfg-banner');
+      if (banner) {
+        banner.hidden = false;
+        banner.textContent = 'Événements indisponibles : ' + (er.code || er.message);
+      }
+      refresh(true);
+    } else if (er.code === 'permission-denied' && !DEMO) {
       const b = $('#cfg-banner');
       if (b && b.hidden) {
         b.hidden = false;
-        b.innerHTML = `Bibliothèque non publiable en lecture (règles Firestore à publier). <a href="?demo=1">Essayer le mode démo</a>`;
+        b.innerHTML = 'Bibliothèque non publiable en lecture (règles Firestore à publier). <a href="?demo=1">Essayer le mode démo</a>';
       }
     }
-  }));
-}
+  }));}
 function startPublic() {
   listen('events', 'events');
   listen('news', 'news', () => S.news.sort((a, b) => (toDate(b.createdAt) || 0) - (toDate(a.createdAt) || 0)));
