@@ -69,6 +69,8 @@ const safeInternalHref = (value) => {
   const v = String(value ?? '').trim();
   return /^#\/[a-z0-9/_-]*$/i.test(v) ? v : '';
 };
+// Résout les fichiers statiques depuis le dossier réel de l’application, y compris sous /dejj-community/.
+const assetUrl = (path) => new URL(String(path || '').replace(/^\/+/, ''), document.baseURI).href;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const pad = (n) => String(n).padStart(2, '0');
 const localDay = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -1398,10 +1400,10 @@ function pageAnimateurs() {
     <p class="serif" style="font-size:1.08rem;max-width:52rem">La boîte à outils distingue les activités à préparer des pages de contenu juif. Ces pages sont proposées le matin aux enfants qui ne souhaitent pas participer à la tephila.</p>
     <section class="block animator-activities"><span class="kicker">Priorité · activités</span><h2 class="serif">Préparer une activité</h2><p>La fiche d’activité sert à concevoir une activité à part entière. Elle reste indépendante des pages de contenu juif : on ne transforme pas une page en activité et une activité n’est pas une page de contenu.</p></section>
     <details class="block animator-downloads activity-prep-print" style="margin:1rem 0"><summary class="activity-prep-summary"><strong>Fiche officielle DEJJ</strong><span>Ouvrir pour préparer ou imprimer une activité</span></summary>
-      <p>Renseigne la fiche puis télécharge-la remplie en PDF sur le modèle officiel. Le brouillon reste aussi enregistré sur cet appareil.</p><a class="btn ghost activity-pdf-link" href="/fiche-activite-dejj.pdf" download="fiche-activite-dejj.pdf">Télécharger le PDF vierge</a>
+      <p>Renseigne la fiche puis télécharge-la remplie en PDF sur le modèle officiel. Le brouillon reste aussi enregistré sur cet appareil.</p><a class="btn ghost activity-pdf-link" href="${esc(assetUrl('fiche-activite-dejj.pdf'))}" download="fiche-activite-dejj.pdf">Télécharger le PDF vierge</a>
       <form id="activity-prep-form" class="activity-prep-form">
         <div class="activity-sheet" role="group" aria-label="Fiche d’activité DEJJ">
-          <img class="activity-sheet-art" src="/fiche-activite-dejj.jpg" alt="Aperçu de la fiche officielle d’activité DEJJ">
+          <img class="activity-sheet-art" src="${esc(assetUrl('fiche-activite-dejj.jpg'))}" alt="Aperçu de la fiche officielle d’activité DEJJ">
           ${activityPrepField('title','Nom de l’activité')}
           ${activityPrepField('age','Tranche d’âge')}
           ${activityPrepField('duration','Durée','text')}
@@ -2360,7 +2362,7 @@ document.addEventListener('click', async (e) => {
           document.head.appendChild(script);
         });
         const { PDFDocument, StandardFonts, rgb } = window.PDFLib;
-        const templateResponse = await fetch('/fiche-activite-dejj.pdf');
+        const templateResponse = await fetch(assetUrl('fiche-activite-dejj.pdf'));
         if (!templateResponse.ok) throw new Error('Le PDF vierge DEJJ est introuvable.');
         const pdf = await PDFDocument.load(new Uint8Array(await templateResponse.arrayBuffer()));
         const page = pdf.getPages()[0];
@@ -2482,7 +2484,7 @@ document.addEventListener('click', async (e) => {
       const printRoot = document.createElement('div');
       printRoot.id = 'dejj-activity-print';
       printRoot.style.display = 'none';
-      printRoot.innerHTML = '<main class="dejj-print-sheet"><img src="' + safe(new URL('/fiche-activite-dejj.jpg', location.origin).href) + '" alt="Modèle officiel de fiche d’activité DEJJ">' + content + '</main>';
+      printRoot.innerHTML = '<main class="dejj-print-sheet"><img src="' + esc(assetUrl('fiche-activite-dejj.jpg')) + '" alt="Modèle officiel de fiche d’activité DEJJ">' + content + '</main>';
       document.head.appendChild(printStyles);
       document.body.appendChild(printRoot);
       const image = printRoot.querySelector('img');
