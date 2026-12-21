@@ -988,6 +988,7 @@ async function openBooster() {
   try {
     const logRef = doc(db, 'boosters', logId);
     const userRef = doc(db, 'users', uid);
+    console.info('booster transaction payload', { uid, day, cards: [...tally.keys()], counts: Object.fromEntries(tally), packSize: pack.length, adminOpening });
     await runTransaction(db, async (tx) => {
       const cardIds = [...tally.keys()];
       const cardRefs = cardIds.map((id) => doc(db, 'users', uid, 'collection', id));
