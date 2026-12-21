@@ -1313,6 +1313,23 @@ const ACTIVITY_SHEET_LAYOUT = {
 function activityPrepDraft() {
   try { return JSON.parse(localStorage.getItem('dejj-activity-prep') || '{}') || {}; } catch { return {}; }
 }
+function activityPrepValues(form) {
+  return Object.fromEntries([...form.querySelectorAll('[data-prep-field]')].map(el => [el.name, String(el.value || '')]));
+}
+async function saveActivityDraft(form) {
+  const data = activityPrepValues(form);
+  try { localStorage.setItem('dejj-activity-prep', JSON.stringify(data)); } catch {}
+  if (!DEMO && db && S.user?.uid) {
+    try {
+      await setDoc(doc(db, 'users', S.user.uid, 'activitySheets', 'current'), { ...data, updatedAt: serverTimestamp() }, { merge: true });
+      return { data, cloud: true };
+    } catch (error) {
+      console.warn('activity sheet Firestore save failed', error?.code || error?.message || error);
+      return { data, cloud: false, error };
+    }
+  }
+  return { data, cloud: false };
+}
 function activityPrepField(name, label, type = 'text', rows = 2) {
   const d = activityPrepDraft();
   const value = esc(d[name] || '');
@@ -2280,12 +2297,12 @@ document.addEventListener('click', async (e) => {
     case 'save-activity': {
       const form = $('#activity-prep-form');
       if (!form) break;
-      const data = Object.fromEntries([...form.querySelectorAll('[data-prep-field]')].map(el => [el.name, el.value]));
+      const saved = await saveActivityDraft(form);
+      const data = saved.data;
       const status = $('#prep-saved');
-      try { localStorage.setItem('dejj-activity-prep', JSON.stringify(data)); } catch {}
       const button = t;
       button.disabled = true;
-      if (status) { status.textContent = 'Création du PDF rempli…'; status.classList.remove('is-saved'); }
+      if (status) { status.textContent = saved.cloud ? 'Brouillon enregistré dans ton compte · création du PDF…' : 'Brouillon enregistré sur cet appareil · création du PDF…'; status.classList.remove('is-saved'); }
       try {
         if (!window.PDFLib) await new Promise((resolve, reject) => {
           const script = document.createElement('script');
@@ -2378,7 +2395,7 @@ document.addEventListener('click', async (e) => {
         if (status) {
           status.textContent = clippedFields
             ? 'PDF téléchargé. Certaines rubriques dépassent les lignes imprimées : le brouillon complet reste enregistré sur cet appareil.'
-            : 'PDF rempli téléchargé · brouillon conservé sur cet appareil ✓';
+            : (saved.cloud ? 'PDF rempli téléchargé · brouillon enregistré dans ton compte ✓' : 'PDF rempli téléchargé · brouillon conservé sur cet appareil ✓');
           status.classList.add('is-saved');
         }
         toast(clippedFields ? 'PDF téléchargé. Des textes dépassent les lignes prévues ; le brouillon complet est conservé.' : 'Le PDF rempli avec la fiche DEJJ a été téléchargé.');
@@ -2393,15 +2410,16 @@ document.addEventListener('click', async (e) => {
     case 'print-activity': {
       const form = $('#activity-prep-form');
       if (!form) break;
-      let data = Object.fromEntries([...form.querySelectorAll('[data-prep-field]')].map(el => [el.name, el.value]));
+      let data = activityPrepValues(form);
       let chosen = null; try { chosen = JSON.parse(localStorage.getItem('dejj-selected-content') || 'null'); } catch {}
       if (chosen && confirm('Préremplir le titre, le thème et le niveau avec la page de contenu choisie ?')) {
         for (const [key,value] of Object.entries({title:chosen.title,theme:chosen.theme,age:chosen.level})) {
           const field = form.elements.namedItem(key); if (field) field.value = value || '';
         }
-        data = Object.fromEntries([...form.querySelectorAll('[data-prep-field]')].map(el => [el.name, el.value]));
+        data = activityPrepValues(form);
       }
-      try { localStorage.setItem('dejj-activity-prep', JSON.stringify(data)); } catch {}
+      await saveActivityDraft(form);
+      data = activityPrepValues(form);
       const safe = value => String(value || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
       const content = Object.keys(ACTIVITY_SHEET_LAYOUT).map(key => {
         const p = ACTIVITY_SHEET_LAYOUT[key];
