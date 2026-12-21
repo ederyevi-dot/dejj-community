@@ -2745,3 +2745,16 @@ button,input,select,textarea{font-size:1.05rem;}
 body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;}
 main#view{flex:1 0 auto;width:100%;box-sizing:border-box;}
 footer.foot{margin-top:auto;flex-shrink:0;}
+
+/* Pages publiques pré-rendues pour les moteurs et le partage social. */
+.seo-page{max-width:760px;margin:clamp(2rem,8vw,6rem) auto;padding:2.5rem 1.5rem;color:#102b5c;background:#fffdf7;border:1px solid #d8c99e;border-radius:18px;box-shadow:0 12px 40px rgba(16,43,92,.12)}
+.seo-page h1{font-family:Anton,Arial,sans-serif;font-size:clamp(2.2rem,6vw,4rem);letter-spacing:.02em;margin:.25rem 0 1rem;color:#102b5c}
+.seo-page p,.seo-page li{font-size:1.08rem;line-height:1.65;color:#263957}
+.seo-page .kicker{font-family:Special Elite,serif;text-transform:uppercase;letter-spacing:.08em;color:#b48622;font-size:.9rem}
+.seo-page .btn{display:inline-block;background:#102b5c;color:#fff;text-decoration:none;padding:.75rem 1.1rem;border-radius:10px;font-weight:700}
+.seo-page a:not(.btn){color:#102b5c;font-weight:700}
+.seo-fallback{max-width:760px;margin:3rem auto;padding:2rem 1.5rem;color:#102b5c;background:#fffdf7;border:1px solid #d8c99e;border-radius:18px}
+.seo-fallback h1{font-family:var(--f-title);font-size:clamp(2.4rem,7vw,5rem);margin:.2rem 0 1rem}
+.seo-fallback p{font-size:1.08rem;line-height:1.6}
+.seo-fallback nav{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.25rem}
+.seo-fallback nav a{padding:.65rem .9rem;border:1px solid var(--navy);border-radius:10px;font-weight:700;text-decoration:none}
