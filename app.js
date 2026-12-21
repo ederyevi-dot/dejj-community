@@ -1239,17 +1239,23 @@ function showStage(pack, wasNew) {
     flash(); sparks(80, col, 1.6); sparks(34, '#ffffff', 1.2); ring(col); shake('shake2'); $('#rays')?.classList.add('on');
   };
   const showPack = () => {
-    body.innerHTML = `<div class="st-center pack-opening-scene"><div class="pk-cards-under" aria-hidden="true"><i></i><i></i><i></i></div>${packHTML('pack')}<p class="hint">Tourne le sachet à 360°, puis déchire la bande du haut pour révéler les 3 cartes.</p><button class="btn ghost btn-small" type="button" data-act="toggle-pack-spin" data-pack="pack" aria-pressed="false">Pause rotation</button><button class="btn" id="tear">Déchirer et ouvrir</button></div>`;
+    body.innerHTML = `<div class="st-center pack-opening-scene"><div class="opening-cards" aria-hidden="true">${items.map((_, index) => `<div class="opening-card opening-card-${index + 1}">${backHTML()}</div>`).join('')}</div>${packHTML('pack')}<p class="hint">Tourne le sachet, puis déchire la soudure du haut pour sortir les cartes.</p><button class="btn ghost btn-small" type="button" data-act="toggle-pack-spin" data-pack="pack" aria-pressed="false">Pause rotation</button><button class="btn" id="tear">Déchirer et ouvrir</button></div>`;
     let started = false;
     const start = async () => {
       if (started) return; started = true;
       const pk = $('#pack'); const tb = $('#tear'); if (tb) tb.disabled = true;
-      const h = $('.hint', body); if (h) h.textContent = '';
+      const h = $('.hint', body);
+      const cards = $('.opening-cards', body);
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      pk.classList.add('charge'); await sleep(reduceMotion ? 0 : 650);
-      pk.classList.remove('charge'); pk.classList.add('tear'); body.querySelector('.pk-cards-under')?.classList.add('emerge');
-      sparks(18, '#ffdca0', .75); await sleep(900);
-      pk.classList.add('out'); await sleep(500);
+      if (h) h.textContent = 'Le sachet se resserre…';
+      pk.classList.add('charge'); await sleep(reduceMotion ? 0 : 620);
+      pk.classList.remove('charge'); pk.classList.add('tear');
+      if (h) h.textContent = 'La soudure supérieure se déchire…';
+      if (!reduceMotion) await sleep(260);
+      cards?.classList.add('emerging');
+      if (h) h.textContent = 'Les trois cartes sortent du sachet…';
+      await sleep(reduceMotion ? 180 : 1650);
+      pk.classList.add('out'); await sleep(reduceMotion ? 0 : 450);
       showDeck();
     };
     enablePackRotation($('#pack'));
