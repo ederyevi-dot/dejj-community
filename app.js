@@ -989,30 +989,31 @@ async function openBooster() {
     const logRef = doc(db, 'boosters', logId);
     const userRef = doc(db, 'users', uid);
     console.info('booster transaction payload', { uid, day, cards: [...tally.keys()], counts: Object.fromEntries(tally), packSize: pack.length, adminOpening });
-    await runTransaction(db, async (tx) => {
-      const cardIds = [...tally.keys()];
-      const cardRefs = cardIds.map((id) => doc(db, 'users', uid, 'collection', id));
-      const [logSnap, userSnap, ...cardSnaps] = await Promise.all([
-        tx.get(logRef), tx.get(userRef), ...cardRefs.map((ref) => tx.get(ref))
-      ]);
-      if (!adminOpening && logSnap.exists()) throw new Error('already');
-      if (!adminOpening && (userSnap.data()?.lastBoosterDay || 0) >= day) throw new Error('already');
-      tx.set(logRef, { uid, day, cards: [...tally.keys()], counts: Object.fromEntries(tally), model, packSize: pack.length, adminOpening, createdAt: serverTimestamp() });
-      if (!adminOpening) tx.update(userRef, { lastBoosterDay: day });
-      cardIds.forEach((id, index) => {
-        const n = tally.get(id);
-        const current = cardSnaps[index].exists() ? cardSnaps[index].data() : null;
-        const update = { count: (Number(current?.count) || 0) + n, lastAt: serverTimestamp() };
-        if (!current) {
-          update.cardId = id;
-          update.firstAt = serverTimestamp();
-        } else {
-          if (current.cardId !== undefined) update.cardId = current.cardId;
-          if (current.firstAt !== undefined) update.firstAt = current.firstAt;
-        }
-        tx.set(cardRefs[index], update);
-      });
+    const cardIds = [...tally.keys()];
+    const cardRefs = cardIds.map((id) => doc(db, 'users', uid, 'collection', id));
+    const [logSnap, userSnap, ...cardSnaps] = await Promise.all([
+      getDoc(logRef), getDoc(userRef), ...cardRefs.map((ref) => getDoc(ref))
+    ]);
+    if (!adminOpening && logSnap.exists()) throw new Error('already');
+    if (!adminOpening && (userSnap.data()?.lastBoosterDay || 0) >= day) throw new Error('already');
+    const batch = writeBatch(db);
+    batch.set(logRef, { uid, day, cards: [...tally.keys()], counts: Object.fromEntries(tally), model, packSize: pack.length, adminOpening, createdAt: serverTimestamp() });
+    if (!adminOpening) batch.update(userRef, { lastBoosterDay: day });
+    cardIds.forEach((id, index) => {
+      const n = tally.get(id);
+      const current = cardSnaps[index].exists() ? cardSnaps[index].data() : null;
+      const update = { count: (Number(current?.count) || 0) + n, lastAt: serverTimestamp() };
+      if (!current) {
+        update.cardId = id;
+        update.firstAt = serverTimestamp();
+      } else {
+        if (current.cardId !== undefined) update.cardId = current.cardId;
+        if (current.firstAt !== undefined) update.firstAt = current.firstAt;
+      }
+      batch.set(cardRefs[index], update);
     });
+    await batch.commit();
+
   } catch (e) {
     S.loading = false;
     if (e.message === 'already') return toast('Booster déjà ouvert aujourd’hui. Reviens demain !');
