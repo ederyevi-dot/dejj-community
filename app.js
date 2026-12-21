@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 50221)
-Total output lines: 2934
-
 // DEJJ Community — application principale
 // Un mouvement pour tous. 0 € d'abonnement : hébergement GitHub Pages + offre gratuite Firebase (Spark).
 import { firebaseConfig } from './firebase-config.js';
@@ -1164,7 +1161,512 @@ function showStage(pack, wasNew) {
   const sparks = (n, col, power = 1) => {
     const L = fxLayer(); if (!L) return;
     for (let k = 0; k < n; k++) {
- …10221 tokens truncated…F('quoteBy', 'Auteur de la citation', 'text', { opt: 1 }),
+      const s = document.createElement('i'); s.className = 'spark';
+      const ang = Math.random() * Math.PI * 2, d = (80 + Math.random() * 260) * power;
+      s.style.setProperty('--dx', Math.cos(ang) * d + 'px');
+      s.style.setProperty('--dy', Math.sin(ang) * d + 'px');
+      s.style.setProperty('--c', col); s.style.animationDuration = (0.8 + Math.random() * 0.9) + 's';
+      s.style.width = s.style.height = (4 + Math.random() * 8) + 'px';
+      L.appendChild(s); setTimeout(() => s.remove(), 1900);
+    }
+  };
+  const ring = (col) => { const L = fxLayer(); if (!L) return; const r = document.createElement('i'); r.className = 'ring'; r.style.setProperty('--c', col); L.appendChild(r); setTimeout(() => r.remove(), 1100); };
+  const flash = () => { const f = document.createElement('div'); f.className = 'flash'; st.appendChild(f); setTimeout(() => f.remove(), 900); };
+  const shake = (cls) => { st.classList.add(cls); setTimeout(() => st.classList.remove(cls), 700); };
+  const fx = (r) => {
+    const col = FX_COL[r];
+    if (r === 'commune') { sparks(8, col, 0.5); return; }
+    if (r === 'rare') { sparks(20, col, 0.9); ring(col); return; }
+    if (r === 'epique') { sparks(38, col, 1.1); ring(col); shake('shake1'); $('#rays')?.classList.add('on', 'purple'); return; }
+    // Légendaire : flash, pluie d'étincelles, rayons or et secousse
+    flash(); sparks(80, col, 1.6); sparks(34, '#ffffff', 1.2); ring(col); shake('shake2'); $('#rays')?.classList.add('on');
+  };
+  const showPack = () => {
+    body.innerHTML = `<div class="st-center pack-opening-scene"><div class="pk-cards-under" aria-hidden="true"><i></i><i></i><i></i></div>${packHTML('pack')}<p class="hint">Tourne le sachet à 360°, puis déchire la bande du haut pour révéler les 3 cartes.</p><button class="btn ghost btn-small" type="button" data-act="toggle-pack-spin" data-pack="pack" aria-pressed="false">Pause rotation</button><button class="btn" id="tear">Déchirer et ouvrir</button></div>`;
+    let started = false;
+    const start = async () => {
+      if (started) return; started = true;
+      const pk = $('#pack'); const tb = $('#tear'); if (tb) tb.disabled = true;
+      const h = $('.hint', body); if (h) h.textContent = '';
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      pk.classList.add('charge'); await sleep(reduceMotion ? 0 : 650);
+      pk.classList.remove('charge'); pk.classList.add('tear'); body.querySelector('.pk-cards-under')?.classList.add('emerge');
+      sparks(18, '#ffdca0', .75); await sleep(900);
+      pk.classList.add('out'); await sleep(500);
+      showDeck();
+    };
+    enablePackRotation($('#pack'));
+    $('#pack').onclick = () => { if (Date.now() < Number($('#pack').dataset.draggedUntil || 0)) return; start(); };
+    $('#tear').onclick = start;
+  };
+  const showDeck = () => {
+    body.innerHTML = `<div class="st-center"><div class="banner" id="banner"></div><div class="deck" id="deck"></div><p class="hint" id="hint"></p><div class="dots" id="dots"></div><button class="btn ghost light" id="skip">Tout révéler</button></div>`;
+    $('#skip').onclick = showSummary;
+    drawTop();
+  };
+  const drawTop = () => {
+    if (i >= items.length) return showSummary();
+    const { c, dup } = items[i]; flipped = false;
+    const left = items.length - i;
+    $('#deck').innerHTML = (left > 2 ? '<div class="stk s2"></div>' : '') + (left > 1 ? '<div class="stk s1"></div>' : '') +
+      `<div class="flip hint-${c.rarity}" id="top"><div class="flip-in"><div class="fl-back">${backHTML()}</div><div class="fl-front">${cardHTML(c, { full: true, num: all.indexOf(c) + 1, total: all.length })}<span class="rv-badge ${dup ? 'dup' : ''}">${dup ? 'Doublon' : 'Nouvelle'}</span></div></div></div>`;
+    $('#dots').innerHTML = items.map((_, k) => `<i class="${k < i ? 'done' : k === i ? 'cur' : ''}"></i>`).join('');
+    $('#hint').textContent = `Carte ${i + 1} sur ${items.length} · touche pour la retourner`;
+    $('#banner').innerHTML = '';
+    $('#rays').className = 'rays';
+    $('#top').onclick = onTop;
+  };
+  const onTop = async () => {
+    if (busy) return; busy = true;
+    const top = $('#top'); if (!top) { busy = false; return; }
+    const { c } = items[i];
+    if (!flipped) {
+      flipped = true; top.classList.add('on');
+      await sleep(320); fx(c.rarity);
+      if (c.rarity === 'legendaire') $('#banner').innerHTML = cut('Légendaire', 'mid');
+      $('#hint').textContent = i === items.length - 1 ? 'Touche pour voir le résumé' : 'Touche pour la carte suivante';
+      await sleep(c.rarity === 'legendaire' ? 1100 : 350);
+      busy = false;
+    } else {
+      top.classList.add('gone'); await sleep(450);
+      i++; busy = false; drawTop();
+    }
+  };
+  const showSummary = () => {
+    $('#rays')?.classList.remove('on', 'purple');
+    body.innerHTML = `<div class="st-center wide"><div class="banner">${cut('Ton booster', 'mid')}</div>
+      <div class="sum">${items.map(({ c, dup }) => `<div class="sum-item" data-act="card" data-id="${esc(c.id)}">${cardHTML(c, { num: all.indexOf(c) + 1, total: all.length })}<span class="rv-badge ${dup ? 'dup' : ''}">${dup ? 'Doublon' : 'Nouvelle'}</span></div>`).join('')}</div>
+      <p class="type" style="color:var(--yellow);margin:0">${esc(nextBoosterText())} Les cartes sont déjà ajoutées à ton album.</p>
+      <div class="row" style="justify-content:center"><a class="btn alt" href="#/album" data-act="closestage">Voir mon album</a><button class="btn ghost light" data-act="closestage">Fermer</button></div></div>`;
+  };
+  showPack();
+}
+function closeStage() { S.lock = false; const st = $('#stage'); st.hidden = true; st.innerHTML = ''; refresh(true); }
+
+/* ============================== Carte du jour ============================== */
+function dailyCard() {
+  const cards = visibleCards(); if (!cards.length) return null;
+  if (S.dayCard) return S.dayCard;
+  // Rotation automatique si aucune carte n'est programmée pour aujourd'hui.
+  return cards[dayNumber() % cards.length];
+}
+
+/* ============================== Bibliothèque pédagogique des animateurs ============================== */
+const animatorState = { query: '', theme: 'tous', age: 'redef' };
+const AGE_LABELS = { redef: 'Redef', pionniers: 'Pionniers', jac: 'JAC' };
+const ficheThemes = () => [...new Map(FICHES_JUIVES.map(f => [f.theme_num, f.theme_name])).entries()].sort((a,b)=>a[0]-b[0]);
+function ficheContentBlock(block) {
+  const content = (block.contenu || []).map(c => c.type === 'bullets'
+    ? `<ul>${(c.items || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`
+    : `<p>${esc(c.text || '')}</p>`).join('');
+  return `<section class="fiche-section"><h4>${esc(block.titre || '')}</h4>${content}</section>`;
+}
+function ficheCard(f) {
+  const level = f[animatorState.age] || f.redef || {};
+  const note = f.note_animateur || {};
+  const history = (f.histoire?.paragraphes || []).map(x => `<p>${esc(x)}</p>`).join('');
+  return `<article class="block fiche-card" id="fiche-page-${f.theme_num}-${f.page_num}"><div class="fiche-meta"><span class="chip">Thème ${f.theme_num} · ${esc(f.theme_name)}</span><span class="muted type">Page ${f.page_num}/${f.pages_total}</span></div><h3 class="serif">${esc(f.titre)}</h3>${f.sous_titre ? `<p class="muted">${esc(f.sous_titre)}</p>` : ''}<details><summary>Ouvrir la page de contenu</summary>
+    ${note.points_cles?.length ? `<div class="fiche-section"><h4>Repères pour l’animateur</h4><ul>${note.points_cles.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${note.morale ? `<p><span class="fiche-label">À retenir :</span> ${esc(note.morale)}</p>` : ''}</div>` : ''}
+    ${history ? `<div class="fiche-section"><h4>Histoire et mise en contexte</h4>${history}${f.histoire?.question_pivot ? `<p class="fiche-question"><span class="fiche-label">Question pivot :</span> ${esc(f.histoire.question_pivot)}</p>` : ''}</div>` : ''}
+    <div class="fiche-section"><h4>Contenu · ${AGE_LABELS[animatorState.age]}</h4>${(level.questions || []).length ? `<h5>Questions pour lancer l’échange</h5><ol>${level.questions.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>` : ''}${(level.sections || []).map(ficheContentBlock).join('')}</div>
+    ${f.citation?.texte ? `<blockquote class="fiche-quote">« ${esc(f.citation.texte)} »<cite>${esc(f.citation.source || '')}</cite></blockquote>` : ''}
+    </details></article>`;
+}
+const ACTIVITY_SHEET_LAYOUT = {
+  title: { left: '5.6%', top: '17.3%', width: '37.5%', height: '2.5%' },
+  age: { left: '46.8%', top: '17.3%', width: '19.1%', height: '2.5%' },
+  duration: { left: '70.1%', top: '17.3%', width: '17.9%', height: '2.5%' },
+  objectives: { left: '11.4%', top: '24.6%', width: '82.5%', height: '5.7%' },
+  theme: { left: '11.4%', top: '34.5%', width: '34.1%', height: '5.8%' },
+  place: { left: '53.4%', top: '34.5%', width: '40.5%', height: '5.8%' },
+  materials: { left: '7.5%', top: '48.1%', width: '37.2%', height: '20.2%' },
+  steps: { left: '51.2%', top: '47.6%', width: '42.9%', height: '20.5%' },
+  roles: { left: '11.4%', top: '73.9%', width: '82.5%', height: '5.4%' },
+  safety: { left: '11.4%', top: '83.6%', width: '36.1%', height: '8.5%' },
+  assessment: { left: '54.2%', top: '83.6%', width: '40.2%', height: '8.5%' }
+};
+function activityPrepDraft() {
+  try { return JSON.parse(localStorage.getItem('dejj-activity-prep') || '{}') || {}; } catch { return {}; }
+}
+function activityPrepValues(form) {
+  return Object.fromEntries([...form.querySelectorAll('[data-prep-field]')].map(el => [el.name, String(el.value || '')]));
+}
+async function downloadActivityTemplate(button) {
+  if (!button) return;
+  const original = button.textContent;
+  button.disabled = true;
+  button.textContent = 'Téléchargement…';
+  try {
+    const response = await fetch(assetUrl('fiche-activite-dejj.pdf'), { cache: 'no-store' });
+    if (!response.ok) throw new Error(`PDF indisponible (${response.status})`);
+    const blob = await response.blob();
+    const objectUrl = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
+    const link = document.createElement('a');
+    link.href = objectUrl;
+    link.download = 'fiche-activite-dejj.pdf';
+    link.rel = 'noopener';
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 30000);
+    const status = $('#prep-saved');
+    if (status) { status.textContent = 'PDF vierge téléchargé ✓'; status.classList.add('is-saved'); }
+    toast('Le PDF vierge a été téléchargé.');
+  } catch (error) {
+    console.error('activity template download failed', error);
+    const fallback = assetUrl('fiche-activite-dejj.pdf');
+    window.open(fallback, '_blank', 'noopener,noreferrer');
+    toast('Le téléchargement direct a échoué : le PDF vierge a été ouvert dans un nouvel onglet.');
+  } finally {
+    button.disabled = false;
+    button.textContent = original;
+  }
+}
+async function saveActivityDraft(form) {
+  const data = activityPrepValues(form);
+  try { localStorage.setItem('dejj-activity-prep', JSON.stringify(data)); } catch {}
+  if (!DEMO && db && S.user?.uid) {
+    try {
+      await setDoc(doc(db, 'users', S.user.uid, 'activitySheets', 'current'), {
+        ...data,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+      return { data, cloud: true };
+    } catch (error) {
+      console.warn('activity sheet Firestore save failed', error?.code || error?.message || error);
+      return { data, cloud: false, error };
+    }
+  }
+  return { data, cloud: false };
+}
+function activityPrepField(name, label, type = 'text', rows = 2) {
+  const d = activityPrepDraft();
+  const value = esc(d[name] || '');
+  const p = ACTIVITY_SHEET_LAYOUT[name];
+  const style = `left:${p.left};top:${p.top};width:${p.width};height:${p.height};`;
+  const control = type === 'textarea'
+    ? `<textarea id="prep-${name}" name="${name}" rows="${rows}" data-prep-field>${value}</textarea>`
+    : `<input id="prep-${name}" name="${name}" type="${type}" value="${value}" data-prep-field>`;
+  return `<label class="activity-sheet-slot slot-${name}" style="${style}"><span class="activity-sheet-label">${label}</span>${control}</label>`;
+}
+function pageAnimateurs() {
+  if (!can('animateur')) return `<span class="kicker">Espace réservé à l’équipe</span>${cut('Boîte à outils des animateurs','big')}<section class="block"><p>Cette bibliothèque est réservée aux animateurs, responsables et administrateurs. Connecte-toi avec un compte autorisé pour consulter les fiches.</p><a class="btn" href="#/compte">Connexion / Mon compte</a></section>`;
+  const q = norm(animatorState.query);
+  const selectedTheme = animatorState.theme;
+  const items = FICHES_JUIVES.filter(f => (selectedTheme === 'tous' || String(f.theme_num) === selectedTheme) && (!q || norm([f.titre,f.sous_titre,f.theme_name,...(f.note_animateur?.points_cles||[]),...(f[animatorState.age]?.questions||[])].join(' ')).includes(q)));
+  const themes = ficheThemes();
+  return `<span class="kicker">Espace équipe · bibliothèque pédagogique</span><h2 class="cut big animator-page-title" aria-label="Boîte à outils des animateurs">${['Boîte','à','outils','des','animateurs'].map(w=>'<span class="cut-word">'+[...w].map(ch=>'<span>'+esc(ch)+'</span>').join('')+'</span>').join(' ')}</h2>
+    <p class="serif" style="font-size:1.08rem;max-width:52rem">La boîte à outils distingue les activités à préparer des pages de contenu juif. Ces pages sont proposées le matin aux enfants qui ne souhaitent pas participer à la tephila.</p>
+    <section class="block animator-activities"><span class="kicker">Priorité · activités</span><h2 class="serif">Préparer une activité</h2><p>La fiche d’activité sert à concevoir une activité à part entière. Elle reste indépendante des pages de contenu juif : on ne transforme pas une page en activité et une activité n’est pas une page de contenu.</p></section>
+    <details class="block animator-downloads activity-prep-print" style="margin:1rem 0"><summary class="activity-prep-summary"><strong>Fiche officielle DEJJ</strong><span>Ouvrir pour préparer ou imprimer une activité</span></summary>
+      <p>Renseigne la fiche puis télécharge-la remplie en PDF sur le modèle officiel. Le brouillon reste aussi enregistré sur cet appareil.</p><button class="btn ghost activity-pdf-link" type="button" data-act="download-activity-template">Télécharger le PDF vierge</button>
+      <form id="activity-prep-form" class="activity-prep-form">
+        <div class="activity-sheet" role="group" aria-label="Fiche d’activité DEJJ">
+          <img class="activity-sheet-art" src="${esc(assetUrl('fiche-activite-dejj.jpg'))}" alt="Aperçu de la fiche officielle d’activité DEJJ">
+          ${activityPrepField('title','Nom de l’activité')}
+          ${activityPrepField('age','Tranche d’âge')}
+          ${activityPrepField('duration','Durée','text')}
+          ${activityPrepField('objectives','Objectif(s)','textarea',3)}
+          ${activityPrepField('theme','Thème / message','textarea',3)}
+          ${activityPrepField('place','Lieu','textarea',3)}
+          ${activityPrepField('materials','Matériel / ressources nécessaires','textarea',9)}
+          ${activityPrepField('steps','Déroulement / étapes','textarea',5)}
+          ${activityPrepField('roles','Rôle de l’animateur','textarea',2)}
+          ${activityPrepField('safety','Points de vigilance / adaptations','textarea',3)}
+          ${activityPrepField('assessment','Évaluation / critères de réussite','textarea',3)}
+        </div>
+        <div class="form-actions prep-actions">
+          <button class="btn" type="button" data-act="save-activity">Télécharger la fiche remplie en PDF</button>
+          <button class="btn alt" type="button" data-act="print-activity">Imprimer la fiche</button>
+          <button class="btn ghost" type="button" data-act="clear-activity">Effacer la fiche</button>
+          <span class="prep-saved" id="prep-saved" role="status" aria-live="polite">Enregistrement automatique sur cet appareil</span>
+        </div>
+      </form>
+    </details>
+
+    <section class="block jewish-pages-intro" style="margin:2rem 0 1rem"><span class="kicker">Ressources distinctes · pas des activités</span><h2 class="serif">Pages de contenu juif</h2><p>Le matin, tu peux proposer une de ces pages aux enfants qui ne souhaitent pas participer à la tephila. Elles apportent un contenu à lire ou à découvrir avec l’animateur ; elles ne sont pas des activités et ne servent pas à remplir la fiche d’activité.</p><p>Choisis un thème et un niveau (Redef, Pionniers ou JAC), puis ouvre une page pour consulter son contenu et les repères destinés à l’animateur.</p></section>
+    <section class="block fiche-examples"><h3 class="serif">Exemples de pages à proposer</h3><div class="fiche-example-list">${FICHES_JUIVES.slice(0,3).map(f => `<button class="btn ghost" type="button" data-act="open-jewish-page" data-target="fiche-page-${f.theme_num}-${f.page_num}">${esc(f.titre)} · ${esc(f.theme_name)}</button>`).join("")}</div></section>
+    <section class="block fiche-tools"><form id="fiche-search" class="fiche-search"><label for="fiche-q">Rechercher dans les pages de contenu</label><div class="row"><input id="fiche-q" type="search" value="${esc(animatorState.query)}" placeholder="Ex. Chabbat, Israël, tsédaka…"><button class="btn" type="submit">Rechercher</button></div></form>
+    <div class="fiche-filters"><label for="fiche-theme">Thème</label><select id="fiche-theme"><option value="tous">Tous les thèmes</option>${themes.map(([n,t])=>`<option value="${n}" ${selectedTheme===String(n)?'selected':''}>${esc(t.replace(/_/g,' '))}</option>`).join('')}</select>
+    <label for="fiche-age">Niveau</label><select id="fiche-age">${Object.entries(AGE_LABELS).map(([v,l])=>`<option value="${v}" ${animatorState.age===v?'selected':''}>${l}</option>`).join('')}</select></div></section>
+    <p class="type muted">${items.length} page${items.length>1?'s':''} affichée${items.length>1?'s':''} sur ${FICHES_JUIVES.length} · ${themes.length} thèmes</p>
+    <div class="fiche-grid">${items.map(ficheCard).join('') || '<div class="empty">Aucune fiche ne correspond à cette recherche. Essaie un autre mot-clé ou un autre thème.</div>'}</div>`;
+}
+
+/* ============================== Chabbat ============================== */
+const shabbatCacheKey = (del) => 'dejj-shabbat-' + del;
+const shabbatCities = () => (S.cfgChabbat?.cities?.length ? S.cfgChabbat.cities : Object.entries(DELS).map(([name, geonameid]) => ({ name, geonameid })));
+const cityId = (name) => (shabbatCities().find((c) => c.name === name) || {}).geonameid || DELS[name] || DELS.Marseille;
+
+async function fetchShabbat(del, { force = false } = {}) {
+  const key = shabbatCacheKey(del);
+  const cfg = S.cfgChabbat || {};
+  const cached = (() => { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch { return null; } })();
+  if (!force && cached && Date.now() - cached.t < 6 * 36e5) return { ...cached.out, cached: true, age: Date.now() - cached.t };
+  const params = new URLSearchParams({ cfg: 'json', geonameid: String(cityId(del)), M: cfg.havdalah === 'off' ? 'off' : 'on', lg: 's', tzid: CITY_TZ });
+  if (cfg.candleMinutes) params.set('b', String(cfg.candleMinutes));
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 9000);
+  try {
+    const r = await fetch(`https://www.hebcal.com/shabbat?${params}`, { signal: ctrl.signal, cache: 'no-store' });
+    if (!r.ok) throw new Error('hebcal HTTP ' + r.status);
+    const j = await r.json();
+    const it = j.items || [];
+    const c = it.find((i) => i.category === 'candles');
+    const h = it.find((i) => i.category === 'havdalah');
+    const p = it.find((i) => i.category === 'parashat');
+    if (!c && !h) throw new Error('réponse Hebcal sans horaire');
+    const out = {
+      candles: c?.date || null, havdalah: h?.date || null,
+      parasha: p ? String(p.title).replace(/^Parashat\s+/i, '') : '', hebrew: p?.hebrew || '', link: p?.link || '',
+      place: j.location?.title || del, fetchedAt: new Date().toISOString()
+    };
+    localStorage.setItem(key, JSON.stringify({ t: Date.now(), out }));
+    return out;
+  } catch (e) {
+    console.warn('shabbat', e);
+    if (cached) return { ...cached.out, cached: true, stale: true, age: Date.now() - cached.t };
+    return { error: e.name === 'AbortError' ? 'Délai dépassé' : (e.message || 'réseau indisponible') };
+  } finally { clearTimeout(timer); }
+}
+const hhmm = (iso) => (iso ? new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: CITY_TZ }) : null);
+const dayOf = (iso) => (iso ? cap(new Date(iso).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: CITY_TZ })) : '');
+
+function shabbatBlock(d, { mini = false, city = '' } = {}) {
+  if (!d) return '<p>Chargement…</p>';
+  if (d.error) return `<p class="err">Horaires indisponibles pour le moment (${esc(d.error)}). Aucun horaire n’est affiché pour ne pas risquer une erreur : réessaie en te connectant à Internet ou consulte le calendrier de ta communauté.</p><button class="btn btn-small alt" data-act="shabbat-reload">Réessayer</button>`;
+  const inTime = hhmm(d.candles), outTime = hhmm(d.havdalah);
+  return `${d.parasha ? `<p class="serif" style="font-size:1.1rem;margin:0 0 .4rem">Paracha <b>${esc(d.parasha)}</b> ${esc(d.hebrew)}</p>` : ''}
+    <div class="times">
+      <div class="time-box"><small>Allumage des bougies</small><b>${esc(inTime || '—')}</b><small>${esc(dayOf(d.candles))}</small></div>
+      <div class="time-box"><small>Havdala</small><b>${esc(outTime || '—')}</b><small>${esc(dayOf(d.havdalah))}</small></div>
+    </div>
+    <p class="muted" style="font-size:.8rem">${esc(city || d.place || '')} · source Hebcal${d.stale ? ' · données enregistrées (hors ligne)' : ''}${d.age ? '' : ''}. Vérifie auprès de ta communauté en cas de doute.</p>`;
+}
+
+function pageChabbat() {
+  const cities = shabbatCities();
+  if (!cities.some((c) => c.name === S.del)) S.del = cities[0]?.name || 'Marseille';
+  return `<span class="kicker">Horaires automatiques</span>${cut('Chabbat', 'big')}
+  <div class="tabs" style="margin-top:1rem">${cities.map((c) => `<button class="${S.del === c.name ? 'on' : ''}" data-act="del" data-v="${esc(c.name)}">${esc(c.name)}</button>`).join('')}</div>
+  <div class="grid g2">
+    <section class="block dark"><span class="kicker" style="background:var(--yellow);color:var(--navy)">${esc(S.del)}</span><div id="js-shabbat" style="margin-top:.8rem">Chargement des horaires…</div></section>
+    <section class="block"><span class="kicker">Paracha de la semaine</span><div id="js-parasha" style="margin-top:.8rem">Chargement…</div></section>
+  </div>
+  <p class="muted" style="margin-top:1rem">Horaires calculés automatiquement selon la ville, la date et le fuseau horaire Europe/Paris (source : <a href="https://www.hebcal.com/" target="_blank" rel="noopener">Hebcal</a>, qui gère les changements d’heure). En cas d’indisponibilité, un message clair s’affiche : aucune heure n’est inventée. <button class="btn btn-small alt" data-act="shabbat-reload">Actualiser</button></p>`;
+}
+
+async function hydrateChabbat() {
+  const boxes = [...document.querySelectorAll('#js-shabbat, #js-shabbat-mobile, #js-shabbat-desktop')];
+  if (boxes.length) {
+    const del = S.del;
+    boxes.forEach((box) => { box.innerHTML = '<p>Chargement…</p>'; });
+    const d = await fetchShabbat(del);
+    if (del !== S.del) return;
+    boxes.forEach((box) => {
+      if (box.isConnected) box.innerHTML = shabbatBlock(d, { mini: box.dataset.mini === '1', city: del });
+    });
+  }
+  const pb = $('#js-parasha');
+  if (pb) {
+    const del = S.del;
+    const d = await fetchShabbat(del);
+    const el = $('#js-parasha'); if (!el) return;
+    if (d.error || !d.parasha) { el.innerHTML = `<p>${d.error ? `Paracha indisponible (${esc(d.error)}).` : 'Paracha indisponible pour le moment.'}</p>`; return; }
+    let story = null;
+    if (db) { try { const s = await getDoc(doc(db, 'parashot', norm(d.parasha))); if (s.exists()) story = s.data(); } catch (e) { /* lecture publique facultative */ } }
+    const el2 = $('#js-parasha'); if (!el2) return;
+    const hebcalUrl = safeHttpsUrl(d.link);
+    el2.innerHTML = `<h3 class="serif" style="font-size:1.6rem">${esc(d.parasha)} ${esc(d.hebrew)}</h3>
+      ${story && story.story ? `<p class="story">${esc(story.story).replace(/\n/g, '<br>')}</p>${story.source ? `<p class="muted">Source : ${esc(story.source)}</p>` : ''}`
+        : `<p class="muted">L’explication de cette paracha n’a pas encore été publiée par l’équipe (elle peut être programmée depuis l’administration, onglet Paracha).</p>`}
+      <div class="row"><a class="btn btn-small alt" href="https://www.torah-box.com/" target="_blank" rel="noopener">Lire sur Torah-Box</a>${hebcalUrl ? `<a class="btn btn-small ghost" href="${esc(hebcalUrl)}" target="_blank" rel="noopener">Résumé Hebcal</a>` : ''}</div>`;
+  }
+}
+
+async function hydrate() {
+  hydrateChabbat();
+  if (route().startsWith('#/admin') && (can('animateur'))) {
+    if (DEMO && !(S.adm.docs || []).length) loadAdmin(S.adm.tab); else hydrateAdmin();
+  }
+}
+
+/* ============================== Espace membre ============================== */
+function photoField(v = '', name = 'image') {
+  return `<label class="f">Photo d’origine (fichier personnel ou visuel officiel)</label>
+    <div class="photo-row">
+      ${v ? `<img src="${esc(v)}" alt="Aperçu de la photo sélectionnée" class="photo-prev">` : '<span class="photo-prev empty-prev">?</span>'}
+      <div style="flex:1;min-width:190px">
+        <input type="file" accept="image/*" data-photo-input="${esc(name)}" aria-label="Choisir une photo">
+        <input name="${esc(name)}" id="f-${esc(name)}" value="${esc(v)}" placeholder="Choisir un fichier ou coller une URL publique" style="margin-top:.35rem">
+        <small class="muted">Choisis une image depuis ton appareil. Elle sera automatiquement allégée et enregistrée avec la carte ou l’événement, sans Firebase Storage. Pour une image très lourde, utilise plutôt une URL ou un chemin GitHub.</small>
+      </div>
+    </div>`;
+}
+
+function pageAccount() {
+  if (!S.user) {
+    const reg = S.authMode === 'register';
+    const cities = shabbatCities().map((c) => c.name);
+    return `<div class="auth block tape"><span class="kicker">${reg ? 'Rejoindre' : 'Bon retour'}</span>${cut(reg ? 'Inscription' : 'Connexion', 'mid')}
+      ${!CONFIGURED && !DEMO ? '<p class="err">Firebase n’est pas encore configuré (firebase-config.js).</p>' : ''}
+      ${DEMO ? `<div class="demo-box"><b>Mode démo</b><p>Choisis un compte de test (aucune donnée réelle) :</p>
+        <div class="row"><button class="btn btn-small" type="button" data-act="demosignin" data-v="member">Membre</button><button class="btn btn-small navy" type="button" data-act="demosignin" data-v="admin">Administrateur</button></div></div>` : ''}
+      <form data-form="auth">
+        ${reg ? `<label class="f" for="a-first-name">Prénom</label><input id="a-first-name" name="firstName" required maxlength="60" autocomplete="given-name">
+        <label class="f" for="a-last-name">Nom de famille</label><input id="a-last-name" name="lastName" required maxlength="80" autocomplete="family-name">
+        <label class="f" for="a-del">Délégation</label><select id="a-del" name="delegation" required><option value="" selected disabled>Choisir une délégation</option>${cities.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join('')}</select>
+        <label class="f" for="a-animator-since">Depuis combien de temps es-tu animateur ?</label><select id="a-animator-since" name="animatorSince" required>
+          <option value="" selected disabled>Choisir une réponse</option><option value="not-yet">Je ne suis pas encore animateur</option><option value="under-1">Moins d’un an</option><option value="1-3">Entre 1 et 3 ans</option><option value="over-3">Plus de 3 ans</option>
+        </select>
+        <label class="f" for="a-training">Formation envisagée</label><select id="a-training" name="trainingPlan" required>
+          <option value="none">Aucune pour le moment</option><option value="bafa">Je vais passer le BAFA</option><option value="maayan">Je vais passer Maayan</option><option value="both">Je vais passer le BAFA et Maayan</option>
+        </select>` : ''}
+        <label class="f" for="a-mail">E-mail</label><input id="a-mail" name="email" type="email" required autocomplete="email">
+        <label class="f" for="a-pw">Mot de passe</label><input id="a-pw" name="password" type="password" required minlength="6" autocomplete="${reg ? 'new-password' : 'current-password'}">
+        <p class="muted" style="font-size:.82rem">En créant un compte, tu acceptes l’enregistrement de ton prénom, de ton nom de famille, de ton e-mail, de ta délégation, de ton ancienneté et de tes projets de formation pour le fonctionnement de l’application. Ces réponses sont réservées aux administrateurs ; les animateurs et responsables voient ton nom et ta délégation.</p>
+        <p class="err" id="auth-err" hidden></p>
+        <div class="form-actions"><button class="btn" type="submit">${reg ? 'Créer mon compte' : 'Me connecter'}</button>
+          <button class="btn ghost" type="button" data-act="authmode">${reg ? 'J’ai déjà un compte' : 'Créer un compte'}</button></div>
+        ${!reg ? '<p><button class="btn ghost btn-small" type="button" data-act="resetpw" style="box-shadow:none;padding-left:0">Mot de passe oublié</button></p>' : ''}
+      </form></div>`;
+  }
+  const p = S.profile || {};
+  const cards = visibleCards();
+  const owned = cards.filter((c) => S.collection.has(c.id));
+  const dups = [...S.collection.values()].reduce((s, c) => s + Math.max(0, (Number(c.count) || 1) - 1), 0);
+  const pct = cards.length ? Math.round((owned.length / cards.length) * 100) : 0;
+  const myEvents = S.events.filter((e) => evStats(e).myStatus === 'yes' || evStats(e).myStatus === 'wait');
+  return `<span class="kicker">Mon espace</span>${cut('Mon compte', 'big')}
+  <div class="grid g2" style="margin-top:1rem">
+    <section class="block">
+      <h3 class="serif" style="font-size:1.5rem">${esc(p.name || S.user.email)}</h3>
+      <p class="type">${esc(S.user.email)}</p>
+      <p><span class="chip ${isAdmin() ? 'o' : ''}">${esc(ROLES[myRole()]?.label || 'Membre')}</span> <span class="chip y">${esc(p.delegation || S.del)}</span>${p.photoURL ? '' : ''}</p>
+      <form data-form="profile">
+        <label class="f" for="pf-name">Prénom ou pseudo</label><input id="pf-name" name="name" value="${esc(p.name || '')}" required maxlength="60">
+        <label class="f" for="pf-del">Délégation</label><select id="pf-del" name="delegation">${shabbatCities().map((c) => `<option ${(p.delegation || S.del) === c.name ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
+        ${photoField(p.photoURL || '', 'photoURL')}
+        <h4 class="type" style="margin:1rem 0 .3rem">Préférences d’alertes</h4>
+        <label class="chk"><input type="checkbox" name="notifyEvents" ${p.notifyEvents !== false ? 'checked' : ''}> Rappels d’événements (J-7, J-3, jour J)</label>
+        <label class="chk"><input type="checkbox" name="notifyCards" ${p.notifyCards !== false ? 'checked' : ''}> Nouvelle carte et carte du jour</label>
+        <label class="chk"><input type="checkbox" name="notifyContent" ${p.notifyContent !== false ? 'checked' : ''}> Nouveaux contenus (anecdotes et quiz)</label>
+        <div class="form-actions"><button class="btn" type="submit">Enregistrer</button><button class="btn navy" type="button" data-act="logout">Se déconnecter</button></div>
+      </form>
+    </section>
+    <section class="block alt">
+      <h3 class="serif">Mes statistiques</h3>
+      <div class="stats"><div><b>${owned.length}</b><small>cartes découvertes</small></div><div><b>${pct} %</b><small>album complété</small></div><div><b>${dups}</b><small>doublons</small></div><div><b>${myEvents.length}</b><small>événements</small></div></div>
+      <h3 class="serif" style="margin-top:1.2rem">Mes inscriptions</h3>
+      ${myEvents.length ? myEvents.map((e) => { const st = evStats(e); return `<div class="admin-item"><span><b>${esc(e.title)}</b><br><small class="muted">${esc(fmtDay(toDate(e.date)))} · ${esc(st.myStatus === 'wait' ? `liste d’attente (n°${st.waitRank})` : 'confirmé')}</small></span><button class="btn btn-small navy" data-act="rsvp" data-id="${esc(e.id)}" data-ans="no">Me désister</button></div>`; }).join('') : '<p class="muted">Aucune inscription pour le moment.</p>'}
+      <h3 class="serif" style="margin-top:1.2rem">Alertes et installation</h3>
+      <p>Les alertes de l’application (rappels, nouveautés) s’affichent dans la cloche. Pour recevoir les alertes sur l’appareil, active-les ici.</p>
+      <button class="btn btn-small" data-act="askperm">Activer les alertes locales</button>
+      <p class="muted" style="font-size:.85rem">Les notifications push quand l’application est fermée demandent Firebase Cloud Messaging et un serveur d’envoi (gratuit dans l’offre Spark pour un volume normal, voir Admin Règles &amp; limites).</p>
+      <p class="muted">Installer sur téléphone : menu du navigateur « Ajouter à l’écran d’accueil ».</p>
+      <a class="btn btn-small alt" href="#/album">Mon album</a>
+    </section>
+  </div>`;
+}
+
+/* ============================== Notifications ============================== */
+function notifications() {
+  const list = [];
+  if (!S.user) return list;
+  const p = S.profile || {};
+  const today0 = new Date(); today0.setHours(0, 0, 0, 0);
+  if (p.notifyEvents !== false) {
+    upcomingEvents().forEach((ev) => {
+      const st = evStats(ev);
+      if (st.myStatus !== 'yes' && st.myStatus !== 'wait') return;
+      const d = toDate(ev.date); const e0 = new Date(d); e0.setHours(0, 0, 0, 0);
+      const diff = Math.round((e0 - today0) / 864e5);
+      const label = { 7: 'J-7', 3: 'J-3', 0: 'Aujourd’hui', 1: 'Demain' }[diff];
+      if (label) list.push({ key: `ev-${ev.id}-${diff}`, icon: '📅', text: `${label} : ${ev.title} (${fmtTime(d)})`, href: '#/agenda' });
+    });
+    const seenEv = Number(localStorage.getItem('dejj-seen-events') || 0);
+    if (seenEv) S.events.forEach((ev) => { const c = toDate(ev.createdAt); if (c && c.getTime() > seenEv) list.push({ key: `new-${ev.id}`, icon: '🆕', text: `Nouvel événement : ${ev.title}`, href: '#/agenda' }); });
+  }
+  if (p.notifyCards !== false) {
+    if (canOpenBooster()) list.push({ key: `boost-${localDay()}`, icon: '🎴', text: 'Ton booster gratuit du jour est disponible.', href: '#/boosters' });
+    const dc = dailyCard(); if (dc) list.push({ key: `card-${localDay()}-${dc.id}`, icon: '▣', text: `Carte du jour : ${dc.name}`, href: '#/' });
+  }
+  if (p.notifyContent !== false) {
+    const an = anecdoteOfDay(); if (an) list.push({ key: `an-${localDay()}-${an.id}`, icon: '📖', text: `Anecdote du jour : ${an.title}`, href: '#/' });
+  }
+  return list;
+}
+function fireBrowserNotifs() {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  const done = (() => { try { return JSON.parse(localStorage.getItem('dejj-notified') || '[]'); } catch { return []; } })();
+  const fresh = notifications().filter((n) => !done.includes(n.key));
+  if (!fresh.length) return;
+  fresh.forEach((n) => {
+    navigator.serviceWorker?.getRegistration()
+      .then((reg) => (reg ? reg.showNotification('DEJJ Community', { body: n.text, icon: 'icon.svg', badge: 'icon.svg', tag: n.key })
+        : new Notification('DEJJ Community', { body: n.text, icon: 'icon.svg' })))
+      .catch(() => {});
+    done.push(n.key);
+  });
+  localStorage.setItem('dejj-notified', JSON.stringify(done.slice(-120)));
+}
+async function askPermission() {
+  if (!('Notification' in window)) return toast('Les alertes ne sont pas disponibles sur ce navigateur.');
+  const r = await Notification.requestPermission();
+  toast(r === 'granted' ? 'Alertes activées sur cet appareil.' : 'Alertes refusées.');
+  if (r === 'granted') { fireBrowserNotifs(); registerPushToken(); }
+  refresh(true);
+}
+// Push réel (facultatif) : nécessite FCM + clé VAPID + un serveur d'envoi. Voir Admin Règles & limites.
+async function registerPushToken() {
+  const vapidKey = S.cfgApp?.vapidKey;
+  if (!vapidKey || !app || !S.user || !('serviceWorker' in navigator)) return;
+  try {
+    const { getMessaging, getToken } = await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js');
+    const messaging = getMessaging(app);
+    const reg = await navigator.serviceWorker.ready;
+    const token = await getToken(messaging, { vapidKey, serviceWorkerRegistration: reg });
+    if (token) await setDoc(doc(db, 'users', S.user.uid, 'pushTokens', token.slice(0, 60)), { token, at: serverTimestamp(), ua: navigator.userAgent.slice(0, 120) }, { merge: true });
+  } catch (e) { console.warn('push', e?.code || e?.message); }
+}
+
+/* ============================== Administration ============================== */
+const F = (n, l, t = 'text', o = {}) => ({ n, l, t, ...o });
+const CITY_OPTS = () => [['', 'Toutes'], ...shabbatCities().map((c) => [c.name, c.name])];
+const TABS = {
+  events: {
+    label: 'Événements', coll: 'events', min: 'responsable', stamp: true,
+    title: (d) => d.title, sub: (d) => (toDate(d.date) ? `${localDay(toDate(d.date))} · ${d.place || ''}${d.capacity ? ` · ${d.capacity} places` : ' · illimité'}` : ''),
+    sort: (a, b) => (toDate(b.date) || 0) - (toDate(a.date) || 0),
+    fields: [F('title', 'Titre'), F('date', 'Date et heure de début', 'datetime'), F('endDate', 'Fin (facultatif)', 'datetime', { opt: 1 }),
+      F('place', 'Lieu'), F('delegation', 'Délégation', 'select', { options: CITY_OPTS(), opt: 1 }),
+      F('capacity', 'Places (0 = illimité, liste d’attente possible)', 'number', { def: 0 }),
+      F('animators', 'Animateurs (facultatif, un nom par ligne)', 'lines', { rows: 3, opt: 1 }),
+      F('registrationOpen', 'Activer les inscriptions sur l’application', 'bool', { def: true }),
+      F('registrationUrl', 'Lien externe d’inscription (facultatif)', 'text', { opt: 1, ph: 'https://…' }),
+      F('description', 'Description (visible sur la fiche)', 'textarea'),
+      F('image', 'Visuel (photo)', 'photo', { opt: 1 }),
+      F('published', 'Publié', 'bool', { def: true })]
+  },
+  rsvps: { label: 'Inscriptions', coll: 'events', min: 'animateur', special: 'rsvps' },
+  news: {
+    label: 'Actualités', coll: 'news', min: 'responsable', stamp: true, title: (d) => d.title, sub: (d) => `${(d.body || '').slice(0, 55)} · ${d.durationDays || 7} jours`,
+    sort: (a, b) => (toDate(b.createdAt) || 0) - (toDate(a.createdAt) || 0),
+    fields: [F('title', 'Titre'), F('body', 'Texte', 'textarea', { rows: 6 }), F('durationDays', 'Durée de publication (en jours)', 'number', { def: 7 }), F('published', 'Publié', 'bool', { def: true })]
+  },
+  cards: {
+    label: 'Cartes', coll: 'cards', min: 'admin', id: { label: 'Identifiant (sans espace, ex. animateur-boucles)', from: 'name' },
+    title: (d) => d.name, sub: (d) => `${RAR[d.rarity]?.label || ''} · ${d.collection || ''}${d.published === false ? ' · masquée' : ''}${d.inPack === false ? ' · hors booster' : ''}`,
+    sort: (a, b) => (a.order ?? 999) - (b.order ?? 999),
+    fields: [F('name', 'Nom (à confirmer par l’auteur de la fiche)'), F('nickname', 'Surnom ou totem', 'text', { opt: 1 }),
+      F('role', 'Fonction', 'text', { opt: 1, ph: 'ex. Animatrice, Vice-présidente, Fondateur' }),
+      F('category', 'Catégorie', 'select', { options: [['', '—'], ...Object.entries(CATS)] }),
+      F('anecdote', '1 · Anecdote (mise en avant sur la carte)', 'textarea', { rows: 4, required: true }),
+      F('career', '2 · Parcours (une étape par ligne, ex. 2019 : Animatrice)', 'lines', { rows: 5, opt: 1 }),
+      F('joinYear', '3 · Année d’arrivée au DEJJ (uniquement si confirmée)', 'number', { opt: 1, ok: 1 }),
+      F('years', 'Période affichée si année inconnue (ex. 1921-2007)', 'text', { opt: 1 }),
+      F('quote', 'Citation exacte (facultatif)', 'textarea', { rows: 2, opt: 1 }), F('quoteBy', 'Auteur de la citation', 'text', { opt: 1 }),
       F('rarity', 'Rareté', 'select', { options: Object.entries(RAR).map(([k, v]) => [k, v.label]) }),
       F('collection', 'Collection (ex. Légendes du DEJJ, Animateurs, Souvenirs)', 'text', { def: 'Animateurs' }),
       F('order', 'Ordre d’affichage dans la collection', 'number', { opt: 1, ok: 1 }),
@@ -2429,4 +2931,3 @@ setInterval(() => {
 
 // Pré-chauffe des horaires de Chabbat (mise en cache 6 h)
 if (CONFIGURED && db) fetchShabbat(S.del).then(() => { const el = $('#js-shabbat'); if (el) refresh(true); }).catch(() => {});
-
