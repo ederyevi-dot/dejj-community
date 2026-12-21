@@ -131,7 +131,8 @@ service cloud.firestore {
     // Lecture publique des contenus publiés (published != false). Écriture par rôle.
     match /events/{id} {
       allow read: if resource.data.get('published', true) != false || isAnimateur();
-      allow create, update: if isResponsable();
+      allow create, update: if isResponsable()
+        && request.resource.data.get('published', false) is bool;
       allow delete: if isResponsable();
     }
     match /news/{id} {
